@@ -1,0 +1,361 @@
+{
+  "$schema": "../../../core/schema/module.schema.json",
+  "id": "golf",
+  "title": "Golf",
+  "targetLanguage": "en",
+  "appearance": {
+    "hue": 150
+  },
+  "items": [
+    {
+      "id": "swing",
+      "lemma": "swing",
+      "partOfSpeech": "verb",
+      "definition": "To move the golf club through the dynamic arc of a backswing, downswing, and follow-through to strike the ball.",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/swing.mp4",
+        "poster": "/media/swing-poster.jpg"
+      }
+    },
+    {
+      "id": "putt",
+      "lemma": "putt",
+      "partOfSpeech": "verb",
+      "definition": "To strike the ball gently along the grass of the putting green, causing it to roll cleanly toward or into the cup.",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/putt.mp4",
+        "poster": "/media/putt-poster.jpg"
+      }
+    },
+    {
+      "id": "drive",
+      "lemma": "drive",
+      "partOfSpeech": "verb",
+      "definition": "To hit the ball with maximum power from the tee box using a driver, aiming to send it as far down the fairway as possible.",
+      "diagram": {
+        "kind": "ball-flight-side",
+        "lie": "tee",
+        "start": 0.05,
+        "shot": {
+          "carry": 0.72,
+          "apex": 0.62,
+          "roll": 0.16
+        },
+        "caption": "from the tee, as far as possible"
+      }
+    },
+    {
+      "id": "grip",
+      "lemma": "grip",
+      "partOfSpeech": "verb",
+      "definition": "To hold the golf club handles using a specific hand placement technique (like the interlocking or overlapping styles).",
+      "diagram": {
+        "kind": "closeup",
+        "subject": "grip"
+      }
+    },
+    {
+      "id": "tee-up",
+      "lemma": "tee up",
+      "partOfSpeech": "verb",
+      "definition": "To place the golf ball on top of a small wooden or plastic peg pushed into the ground, used exclusively for the first shot of a hole.",
+      "diagram": {
+        "kind": "closeup",
+        "subject": "tee-up"
+      }
+    },
+    {
+      "id": "chip",
+      "lemma": "chip",
+      "partOfSpeech": "verb",
+      "definition": "To hit a short, low-trajectory shot from just off the green, causing the ball to pop into the air briefly and then roll toward the pin.",
+      "diagram": {
+        "kind": "ball-flight-side",
+        "lie": "fringe",
+        "start": 0.14,
+        "green": {
+          "from": 0.24,
+          "to": 0.98
+        },
+        "pin": 0.82,
+        "shot": {
+          "carry": 0.13,
+          "apex": 0.1,
+          "roll": 0.52
+        },
+        "caption": "short hop, then a long roll"
+      }
+    },
+    {
+      "id": "sink",
+      "lemma": "sink",
+      "partOfSpeech": "verb",
+      "definition": "To successfully hit the ball directly into the cup, completing the hole.",
+      "diagram": {
+        "kind": "ball-flight-side",
+        "lie": "green",
+        "club": "putter",
+        "start": 0.3,
+        "green": {
+          "from": 0,
+          "to": 1
+        },
+        "pin": 0.78,
+        "shot": {
+          "carry": 0,
+          "apex": 0,
+          "roll": 0.48
+        },
+        "holed": true,
+        "caption": "into the cup"
+      },
+      "notes": "Source definition was cut off after \"directly into t…\"; the ending was completed by the dev team. Confirm wording with MH."
+    },
+    {
+      "id": "pitch",
+      "lemma": "pitch",
+      "partOfSpeech": "verb",
+      "definition": "To hit a lofted, high-arcing shot over a short distance, designed to fly high and stop quickly upon hitting the green.",
+      "diagram": {
+        "kind": "ball-flight-side",
+        "lie": "fairway",
+        "start": 0.1,
+        "green": {
+          "from": 0.56,
+          "to": 0.98
+        },
+        "pin": 0.72,
+        "shot": {
+          "carry": 0.58,
+          "apex": 0.78,
+          "roll": 0.03
+        },
+        "caption": "high arc, stops quickly"
+      }
+    },
+    {
+      "id": "approach",
+      "lemma": "approach",
+      "partOfSpeech": "verb",
+      "definition": "To strike a shot specifically intended to land the ball directly onto the putting green.",
+      "diagram": {
+        "kind": "ball-flight-side",
+        "lie": "fairway",
+        "start": 0.05,
+        "green": {
+          "from": 0.68,
+          "to": 0.96
+        },
+        "pin": 0.84,
+        "shot": {
+          "carry": 0.74,
+          "apex": 0.5,
+          "roll": 0.04
+        },
+        "caption": "lands on the green"
+      }
+    },
+    {
+      "id": "address",
+      "lemma": "address",
+      "partOfSpeech": "verb",
+      "definition": "To position your body and rest the clubhead on the ground behind the ball in preparation for taking a swing.",
+      "diagram": {
+        "kind": "golfer",
+        "motion": "address"
+      }
+    },
+    {
+      "id": "align",
+      "lemma": "align",
+      "partOfSpeech": "verb",
+      "definition": "To adjust your body, feet, and clubface relative to the target line to ensure the ball flies in the intended direction.",
+      "diagram": {
+        "kind": "golfer",
+        "motion": "align"
+      }
+    },
+    {
+      "id": "draw",
+      "lemma": "draw",
+      "partOfSpeech": "verb",
+      "definition": "To intentionally hit a controlled shot that curves gently from right to left in the air (for a right-handed golfer).",
+      "diagram": {
+        "kind": "ball-flight-top",
+        "launch": 16,
+        "curve": -36,
+        "distance": 0.82,
+        "caption": "curves right → left"
+      }
+    },
+    {
+      "id": "fade",
+      "lemma": "fade",
+      "partOfSpeech": "verb",
+      "definition": "To intentionally hit a controlled shot that curves gently from left to right in the air (for a right-handed golfer).",
+      "diagram": {
+        "kind": "ball-flight-top",
+        "launch": -16,
+        "curve": 36,
+        "distance": 0.82,
+        "caption": "curves left → right"
+      }
+    },
+    {
+      "id": "shank",
+      "lemma": "shank",
+      "partOfSpeech": "verb",
+      "definition": "To mishit the ball off the hosel (the joint where the clubhead meets the shaft), causing the ball to shoot sharply and uncontrollably to the right.",
+      "diagram": {
+        "kind": "ball-flight-top",
+        "launch": 62,
+        "curve": 6,
+        "distance": 0.5,
+        "intended": true,
+        "tone": "mishit",
+        "caption": "shoots off sharply right"
+      }
+    },
+    {
+      "id": "whiff",
+      "lemma": "whiff",
+      "partOfSpeech": "verb",
+      "variants": [
+        {
+          "form": "air shot"
+        }
+      ],
+      "definition": "To swing at the ball with the intention of hitting it, but completely miss it; this still counts as a stroke on your scorecard.",
+      "diagram": {
+        "kind": "ball-flight-side",
+        "lie": "fairway",
+        "start": 0.14,
+        "contact": "miss",
+        "shot": {
+          "carry": 0,
+          "apex": 0,
+          "roll": 0
+        },
+        "intended": {
+          "carry": 0.62,
+          "apex": 0.5,
+          "roll": 0.05
+        },
+        "tone": "mishit",
+        "caption": "missed the ball — still a stroke"
+      }
+    },
+    {
+      "id": "pivot",
+      "lemma": "pivot",
+      "partOfSpeech": "verb",
+      "definition": "To rotate your torso and shift your weight over your hips during the backswing and downswing.",
+      "diagram": {
+        "kind": "golfer",
+        "motion": "pivot"
+      }
+    },
+    {
+      "id": "punch",
+      "lemma": "punch",
+      "partOfSpeech": "verb",
+      "definition": "To hit a controlled, low-flying shot intentionally kept under the wind or below low-hanging tree branches.",
+      "diagram": {
+        "kind": "ball-flight-side",
+        "lie": "fairway",
+        "start": 0.05,
+        "obstacle": {
+          "type": "tree",
+          "at": 0.32
+        },
+        "shot": {
+          "carry": 0.5,
+          "apex": 0.14,
+          "roll": 0.3
+        },
+        "caption": "kept low, under the branches"
+      }
+    },
+    {
+      "id": "chunk",
+      "lemma": "chunk",
+      "partOfSpeech": "verb",
+      "variants": [
+        {
+          "form": "fat",
+          "label": "hit it fat"
+        }
+      ],
+      "definition": "To strike the ground with your clubhead well behind the ball, digging up too much turf and resulting in a severely short shot.",
+      "diagram": {
+        "kind": "ball-flight-side",
+        "lie": "fairway",
+        "start": 0.12,
+        "contact": "fat",
+        "green": {
+          "from": 0.62,
+          "to": 0.9
+        },
+        "pin": 0.74,
+        "shot": {
+          "carry": 0.08,
+          "apex": 0.06,
+          "roll": 0.02
+        },
+        "intended": {
+          "carry": 0.6,
+          "apex": 0.5,
+          "roll": 0.03
+        },
+        "tone": "mishit",
+        "caption": "hits the ground first — far too short"
+      }
+    },
+    {
+      "id": "skull",
+      "lemma": "skull",
+      "partOfSpeech": "verb",
+      "variants": [
+        {
+          "form": "thin",
+          "label": "hit it thin"
+        }
+      ],
+      "definition": "To hit the top half or equator of the golf ball with the leading edge of the club blade, sending it flying too low and too fast past the target.",
+      "diagram": {
+        "kind": "ball-flight-side",
+        "lie": "fairway",
+        "start": 0.05,
+        "green": {
+          "from": 0.5,
+          "to": 0.72
+        },
+        "pin": 0.6,
+        "shot": {
+          "carry": 0.68,
+          "apex": 0.07,
+          "roll": 0.22
+        },
+        "intended": {
+          "carry": 0.53,
+          "apex": 0.48,
+          "roll": 0.02
+        },
+        "tone": "mishit",
+        "caption": "too low, too fast, past the target"
+      }
+    },
+    {
+      "id": "waggle",
+      "lemma": "waggle",
+      "partOfSpeech": "verb",
+      "definition": "To move the clubhead back and forth slightly before swinging to relieve tension and establish rhythm.",
+      "diagram": {
+        "kind": "closeup",
+        "subject": "waggle"
+      }
+    }
+  ]
+}

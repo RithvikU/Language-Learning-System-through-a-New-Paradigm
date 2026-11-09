@@ -1,2 +1,78 @@
 # Language-Learning-System-through-a-New-Paradigm
+
 A learner-centered language learning system built on second-language acquisition research, with collaborative learning, multiple proficiency levels, and web/mobile support.
+
+## Current prototype
+
+Frontend prototype for MH's language-learning system: a single learning page
+that presents a module's words (Golf, 20 verbs) with a moving diagram each, in
+three learner-switchable display modes. How modules fit into a larger
+structure is deliberately left out until MH describes it.
+
+## Quick start
+
+```bash
+pnpm install
+pnpm dev          # web app → http://localhost:5173
+pnpm check        # format + lint + type-check (Oxfmt, Oxlint, tsgo) via Vite+
+pnpm test         # all package tests (Vitest)
+pnpm build        # production build of the web app
+pnpm schema       # regenerate JSON Schema for the content model
+pnpm -F @mh/diagrams playground   # gallery of every moving diagram
+```
+
+Toolchain: [Vite+](https://viteplus.dev) (`vp`: Vite 8 / Rolldown, Vitest,
+Oxlint, Oxfmt, tsgo type-checking, Vite Task caching), pnpm workspaces,
+TypeScript 7, React 19, TanStack Router + Query, Tailwind 4, shadcn/ui (Base UI),
+Motion, Zod 4. `vp` is installed per-project, so no global install is needed —
+`pnpm exec vp <cmd>` works anywhere in the repo.
+
+## Layout
+
+```
+apps/
+  web/              Learner-facing SPA (React). Composes everything below.
+packages/
+  core/             Domain model: zod schemas + types, the ContentSource port,
+                    pure sequencing logic. No React, no DOM (enforced by tsconfig
+                    lib + a lint rule) — reusable by a mobile app or a TS backend.
+  content/          Word lists as plain JSON (one file per module) + a
+                    ContentSource that serves it. Language-agnostic data.
+  diagrams/         "Moving diagram" renderers: kind → React/SVG component.
+  ui/               Design system: shadcn/ui components and theme tokens.
+```
+
+Dependency direction: `web → diagrams/ui/content → core`. Nothing depends on `web`.
+
+## Where to extend
+
+| You want to…                 | Change                                                                                                                                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Add a module                 | Add `packages/content/src/modules/<id>.json`, list it in `packages/content/src/index.ts`; it is served at `/<id>`.                                                                                                                               |
+| Add / reorder words          | Edit the module JSON; `items` order is presentation order. `pnpm test` validates it.                                                                                                                                                             |
+| Add a display mode ("taste") | New component in `apps/web/src/features/presentation/modes/`, register in `modes/registry.tsx`.                                                                                                                                                  |
+| Add a diagram kind           | Add its schema to `packages/core/src/schema/diagram.ts`, write + register a renderer in `packages/diagrams`.                                                                                                                                     |
+| Connect a real backend       | Implement `ContentSource` (`packages/core/src/ports/content-source.ts`) over HTTP and return it from `apps/web/src/app/content.ts`. Use `packages/core/schema/*.schema.json` (from `pnpm schema`) to validate the same content in Go/Python/etc. |
+
+## Concepts
+
+- **Module** — one topic's word list (e.g. the golf verbs), in presentation order.
+- **Item** — a word/phrase: lemma, part of speech, variants ("air shot" for
+  _whiff_), definition, optional diagram spec, editor-only `notes`.
+- **Presentation modes ("tastes")** — learner-switchable ways to present the words; the
+  choice is persisted locally. All modes share one cursor, so switching keeps
+  your place, and the current word is in the URL (`?at=chunk`).
+  - _One at a time_ — one word fills the screen; ←/→ to step.
+  - _All at once_ — grid of every word; diagrams animate on hover; click to enlarge.
+  - _Build up_ — each step adds a word while earlier ones stay listed (our
+    proposal for the third taste; easy to swap).
+- **Diagram spec** — data describing a moving diagram (`kind` + parameters);
+  renderers in `@mh/diagrams` draw it. Respects `prefers-reduced-motion`.
+
+## Open questions for MH
+
+- How modules are organised beyond a single word list.
+- Word order: we follow the whiteboard order (swing, putt, drive, …); the
+  definitions list used a different (process-based) order.
+- _sink_: the provided definition was cut off; we completed it — needs confirming.
+- What the third "taste" should be, if not _Build up_.

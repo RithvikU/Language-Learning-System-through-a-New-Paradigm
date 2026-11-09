@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "lemma": {
+      "type": "string",
+      "minLength": 1
+    },
+    "partOfSpeech": {
+      "type": "string",
+      "enum": [
+        "verb",
+        "noun",
+        "adjective",
+        "adverb",
+        "phrase"
+      ]
+    },
+    "variants": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "form": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "form"
+        ]
+      }
+    },
+    "definition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "diagram": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "ball-flight-side"
+            },
+            "lie": {
+              "default": "fairway",
+              "type": "string",
+              "enum": [
+                "tee",
+                "fairway",
+                "fringe",
+                "green"
+              ]
+            },
+            "start": {
+              "default": 0.08,
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "shot": {
+              "type": "object",
+              "properties": {
+                "carry": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "apex": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "roll": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "carry",
+                "apex",
+                "roll"
+              ]
+            },
+            "intended": {
+              "type": "object",
+              "properties": {
+                "carry": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "apex": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "roll": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "carry",
+                "apex",
+                "roll"
+              ]
+            },
+            "contact": {
+              "default": "clean",
+              "type": "string",
+              "enum": [
+                "clean",
+                "fat",
+                "miss"
+              ]
+            },
+            "club": {
+              "default": "iron",
+              "type": "string",
+              "enum": [
+                "iron",
+                "putter"
+              ]
+            },
+            "green": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "to": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ]
+            },
+            "pin": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "holed": {
+              "default": false,
+              "type": "boolean"
+            },
+            "obstacle": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "tree"
+                },
+                "at": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "type",
+                "at"
+              ]
+            },
+            "tone": {
+              "default": "normal",
+              "type": "string",
+              "enum": [
+                "normal",
+                "mishit"
+              ]
+            },
+            "caption": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "kind",
+            "shot"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "ball-flight-top"
+            },
+            "launch": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "curve": {
+              "type": "number",
+              "minimum": -120,
+              "maximum": 120
+            },
+            "distance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "intended": {
+              "default": false,
+              "type": "boolean"
+            },
+            "tone": {
+              "default": "normal",
+              "type": "string",
+              "enum": [
+                "normal",
+                "mishit"
+              ]
+            },
+            "caption": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "kind",
+            "launch",
+            "curve",
+            "distance"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "golfer"
+            },
+            "motion": {
+              "type": "string",
+              "enum": [
+                "swing",
+                "address",
+                "pivot",
+                "align"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "motion"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "closeup"
+            },
+            "subject": {
+              "type": "string",
+              "enum": [
+                "grip",
+                "waggle",
+                "tee-up"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "subject"
+          ]
+        }
+      ]
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "lemma",
+    "partOfSpeech",
+    "definition"
+  ]
+}

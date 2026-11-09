@@ -1,0 +1,21 @@
+{
+  "name": "@mh/content",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Curriculum content (modules, items, phases) as plain JSON, plus a ContentSource over it.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./modules/*.json": "./src/modules/*.json"
+  },
+  "scripts": {
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@mh/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

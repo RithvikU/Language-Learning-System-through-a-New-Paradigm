@@ -1,0 +1,34 @@
+import { z } from "zod";
+import { SlugSchema } from "./common.ts";
+import { DiagramSpecSchema } from "./diagram.ts";
+
+export const PartOfSpeechSchema = z.enum(["verb", "noun", "adjective", "adverb", "phrase"]);
+export type PartOfSpeech = z.infer<typeof PartOfSpeechSchema>;
+
+/** An alternative form of the same item, e.g. "air shot" for "whiff". */
+export const VariantSchema = z.object({
+  form: z.string().min(1),
+  /** Why the variant exists: register, region, … Free text for now. */
+  label: z.string().optional(),
+});
+export type Variant = z.infer<typeof VariantSchema>;
+
+/**
+ * One thing a learner is taught: a word or phrase plus how to understand it.
+ * Ids are unique within their module; use {@link itemKey} for a global key.
+ */
+export const LexicalItemSchema = z.object({
+  id: SlugSchema,
+  /** Citation form, as it should be displayed: "tee up", "swing". */
+  lemma: z.string().min(1),
+  partOfSpeech: PartOfSpeechSchema,
+  variants: z.array(VariantSchema).default([]),
+  definition: z.string().min(1),
+  diagram: DiagramSpecSchema.optional(),
+  /** Editorial notes for authors/reviewers. Never shown to learners. */
+  notes: z.string().optional(),
+});
+export type LexicalItem = z.infer<typeof LexicalItemSchema>;
+export type LexicalItemInput = z.input<typeof LexicalItemSchema>;
+
+export const itemKey = (moduleId: string, itemId: string) => `${moduleId}/${itemId}`;

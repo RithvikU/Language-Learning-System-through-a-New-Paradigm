@@ -1,0 +1,29 @@
+@import "@mh/ui/globals.css";
+
+/*
+ * Module theming: a module page sets `--module-hue` (from its content) on a
+ * `.module-scope` wrapper, and the accent tokens below tint buttons, rings,
+ * progress and highlights inside it. Diagrams read the same variable.
+ */
+.module-scope {
+  --module-accent: oklch(0.5 0.12 var(--module-hue, 250));
+  --module-accent-soft: oklch(0.95 0.035 var(--module-hue, 250));
+  --module-accent-fg: oklch(0.38 0.09 var(--module-hue, 250));
+  --primary: var(--module-accent);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.65 0.11 var(--module-hue, 250));
+}
+
+.dark .module-scope {
+  --module-accent: oklch(0.72 0.13 var(--module-hue, 250));
+  --module-accent-soft: oklch(0.3 0.05 var(--module-hue, 250));
+  --module-accent-fg: oklch(0.85 0.1 var(--module-hue, 250));
+  --primary-foreground: oklch(0.18 0.02 var(--module-hue, 250));
+  --ring: oklch(0.6 0.11 var(--module-hue, 250));
+}
+
+@theme inline {
+  --color-module: var(--module-accent);
+  --color-module-soft: var(--module-accent-soft);
+  --color-module-foreground: var(--module-accent-fg);
+}

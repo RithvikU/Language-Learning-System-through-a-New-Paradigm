@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Deliberately no "DOM" lib: core must run anywhere (web, React Native, Node backend).
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src", "tests"]
+}

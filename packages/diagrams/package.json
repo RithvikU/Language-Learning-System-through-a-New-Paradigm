@@ -1,0 +1,36 @@
+{
+  "name": "@mh/diagrams",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Animated SVG \"moving diagrams\" for lexical items, rendered from DiagramSpec data via a kind → renderer registry.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "playground": "vp dev",
+    "test": "vp test --passWithNoTests"
+  },
+  "dependencies": {
+    "@mh/core": "workspace:*",
+    "motion": "catalog:"
+  },
+  "devDependencies": {
+    "@mh/content": "workspace:*",
+    "@mh/ui": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
+}
