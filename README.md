@@ -5,8 +5,9 @@ A learner-centered language learning system built on second-language acquisition
 ## Current prototype
 
 Frontend prototype for MH's language-learning system: a single learning page
-that presents a module's words (Golf, 20 verbs) with a moving diagram each, in
-three learner-switchable display modes. How modules fit into a larger
+that presents a module's words (Kitchen, 21 verbs, at `/#/kitchen`; Golf, 20
+verbs, at `/#/golf`) with a moving diagram or video clip each, in four
+learner-switchable display modes. How modules fit into a larger
 structure is deliberately left out until MH describes it.
 
 ## Quick start
@@ -58,10 +59,12 @@ Dependency direction: `web → diagrams/ui/content → core`. Nothing depends on
 
 - **Module** — one topic's word list (e.g. the golf verbs), in presentation order.
 - **Item** — a word/phrase: lemma, part of speech, variants ("air shot" for
-  _whiff_), definition, optional diagram spec, editor-only `notes`.
+  _whiff_), optional definition, optional diagram spec, editor-only `notes`.
 - **Presentation modes ("tastes")** — learner-switchable ways to present the words; the
   choice is persisted locally. All modes share one cursor, so switching keeps
   your place, and the current word is in the URL (`?at=chunk`).
+  - _Word grid_ (default) — numbered grid of the words alone; click a word to
+    pop out its clip.
   - _One at a time_ — one word fills the screen; ←/→ to step.
   - _All at once_ — grid of every word; diagrams animate on hover; click to enlarge.
   - _Build up_ — each step adds a word while earlier ones stay listed (our

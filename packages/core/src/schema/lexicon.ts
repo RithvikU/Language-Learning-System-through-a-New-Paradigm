@@ -23,7 +23,8 @@ export const LexicalItemSchema = z.object({
   lemma: z.string().min(1),
   partOfSpeech: PartOfSpeechSchema,
   variants: z.array(VariantSchema).default([]),
-  definition: z.string().min(1),
+  /** Omitted until the client supplies one; learners then see only the diagram. */
+  definition: z.string().min(1).optional(),
   diagram: DiagramSpecSchema.optional(),
   /** Editorial notes for authors/reviewers. Never shown to learners. */
   notes: z.string().optional(),

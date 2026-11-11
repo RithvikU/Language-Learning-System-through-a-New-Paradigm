@@ -82,16 +82,18 @@ export function TermCard({
           )}
         </div>
 
-        <p
-          className={cn(
-            "text-pretty text-foreground/85",
-            size === "lg" && "max-w-prose text-lg leading-relaxed sm:text-xl",
-            size === "md" && "text-base leading-relaxed",
-            size === "sm" && "line-clamp-3 text-sm leading-snug",
-          )}
-        >
-          {item.definition}
-        </p>
+        {item.definition && (
+          <p
+            className={cn(
+              "text-pretty text-foreground/85",
+              size === "lg" && "max-w-prose text-lg leading-relaxed sm:text-xl",
+              size === "md" && "text-base leading-relaxed",
+              size === "sm" && "line-clamp-3 text-sm leading-snug",
+            )}
+          >
+            {item.definition}
+          </p>
+        )}
       </div>
     </article>
   );

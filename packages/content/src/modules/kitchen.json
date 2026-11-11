@@ -1,0 +1,242 @@
+{
+  "$schema": "../../../core/schema/module.schema.json",
+  "id": "kitchen",
+  "title": "Kitchen",
+  "targetLanguage": "en",
+  "appearance": {
+    "hue": 45
+  },
+  "items": [
+    {
+      "id": "open",
+      "lemma": "open",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/open.mp4",
+        "poster": "/media/kitchen/open-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "unscrew",
+      "lemma": "unscrew",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/unscrew.mp4",
+        "poster": "/media/kitchen/unscrew-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "screw",
+      "lemma": "screw",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/screw.mp4",
+        "poster": "/media/kitchen/screw-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "close",
+      "lemma": "close",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/close.mp4",
+        "poster": "/media/kitchen/close-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "blend",
+      "lemma": "blend",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/blend.mp4",
+        "poster": "/media/kitchen/blend-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "put",
+      "lemma": "put",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/put.mp4",
+        "poster": "/media/kitchen/put-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "defrost",
+      "lemma": "defrost",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/defrost.mp4",
+        "poster": "/media/kitchen/defrost-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "mix",
+      "lemma": "mix",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/mix.mp4",
+        "poster": "/media/kitchen/mix-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "unplug",
+      "lemma": "unplug",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/unplug.mp4",
+        "poster": "/media/kitchen/unplug-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "push",
+      "lemma": "push",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/push.mp4",
+        "poster": "/media/kitchen/push-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "plug-in",
+      "lemma": "plug in",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/plug-in.mp4",
+        "poster": "/media/kitchen/plug-in-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "add",
+      "lemma": "add",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/add.mp4",
+        "poster": "/media/kitchen/add-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "scrape",
+      "lemma": "scrape",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/scrape.mp4",
+        "poster": "/media/kitchen/scrape-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "make",
+      "lemma": "make",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/make.mp4",
+        "poster": "/media/kitchen/make-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "stir",
+      "lemma": "stir",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/stir.mp4",
+        "poster": "/media/kitchen/stir-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "drink",
+      "lemma": "drink",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/drink.mp4",
+        "poster": "/media/kitchen/drink-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "pour",
+      "lemma": "pour",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/pour.mp4",
+        "poster": "/media/kitchen/pour-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "cut",
+      "lemma": "cut",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/cut.mp4",
+        "poster": "/media/kitchen/cut-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "peel",
+      "lemma": "peel",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/peel.mp4",
+        "poster": "/media/kitchen/peel-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "wash",
+      "lemma": "wash",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/wash.mp4",
+        "poster": "/media/kitchen/wash-poster.jpg",
+        "audio": true
+      }
+    },
+    {
+      "id": "enjoy",
+      "lemma": "enjoy",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/enjoy.mp4",
+        "poster": "/media/kitchen/enjoy-poster.jpg",
+        "audio": true
+      }
+    }
+  ]
+}

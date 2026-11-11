@@ -14,16 +14,16 @@ interface PreferencesState {
 export const usePreferences = create<PreferencesState>()(
   persist(
     (set) => ({
-      presentationMode: "overview",
+      presentationMode: "words",
       setPresentationMode: (presentationMode) => set({ presentationMode }),
     }),
     {
       name: "mh.preferences",
-      // v2 made "overview" the default; reset earlier saved choices to it.
-      version: 2,
+      // v3 made "words" (the word grid) the default; reset earlier saved choices to it.
+      version: 3,
       migrate: (persisted) => ({
         ...(persisted as PreferencesState),
-        presentationMode: "overview",
+        presentationMode: "words",
       }),
       storage: createJSONStorage(() => localStorage),
     },

@@ -18,9 +18,20 @@ describe("bundled content", () => {
     expect(golf.items.slice(0, 3).map((item) => item.lemma)).toEqual(["swing", "putt", "drive"]);
   });
 
+  test("kitchen module has the 21 verbs, each with a clip", async () => {
+    const kitchen = await createBundledContentSource().getModule("kitchen");
+    expect(kitchen.items).toHaveLength(21);
+    expect(kitchen.items.every((item) => item.diagram?.kind === "video")).toBe(true);
+    expect(kitchen.items.slice(0, 3).map((item) => item.lemma)).toEqual([
+      "open",
+      "unscrew",
+      "screw",
+    ]);
+  });
+
   test("lists the bundled modules", async () => {
     const list = await createBundledContentSource().listModules();
-    expect(list.map((m) => m.id)).toEqual(["golf"]);
+    expect(list.map((m) => m.id)).toEqual(["kitchen", "golf"]);
   });
 
   test("unknown modules reject with ContentNotFoundError", async () => {

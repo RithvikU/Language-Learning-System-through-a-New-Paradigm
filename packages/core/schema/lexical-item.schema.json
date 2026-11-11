@@ -287,6 +287,57 @@
             "kind",
             "subject"
           ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "frames"
+            },
+            "frames": {
+              "minItems": 2,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "interval": {
+              "default": 0.8,
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "frames"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "video"
+            },
+            "src": {
+              "type": "string",
+              "minLength": 1
+            },
+            "poster": {
+              "type": "string",
+              "minLength": 1
+            },
+            "audio": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "src"
+          ]
         }
       ]
     },
@@ -297,7 +348,6 @@
   "required": [
     "id",
     "lemma",
-    "partOfSpeech",
-    "definition"
+    "partOfSpeech"
   ]
 }

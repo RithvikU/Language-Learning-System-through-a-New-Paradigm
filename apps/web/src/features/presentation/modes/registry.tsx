@@ -1,8 +1,9 @@
-import { GalleryHorizontalIcon, LayoutGridIcon, ListPlusIcon } from "lucide-react";
+import { GalleryHorizontalIcon, LayoutGridIcon, ListPlusIcon, TableIcon } from "lucide-react";
 import type { PresentationMode } from "../types.ts";
 import { BuildUpMode } from "./build-up-mode.tsx";
 import { FocusMode } from "./focus-mode.tsx";
 import { OverviewMode } from "./overview-mode.tsx";
+import { WordsMode } from "./words-mode.tsx";
 
 /**
  * The available "tastes". Order here is the order in the switcher; the first
@@ -10,6 +11,13 @@ import { OverviewMode } from "./overview-mode.tsx";
  * To add a taste: write a component taking `PresentationModeProps`, add it here.
  */
 export const presentationModes: readonly [PresentationMode, ...PresentationMode[]] = [
+  {
+    id: "words",
+    label: "Word grid",
+    description: "See every word in a numbered grid; click one to play its clip.",
+    icon: TableIcon,
+    render: (props) => <WordsMode {...props} />,
+  },
   {
     id: "focus",
     label: "One at a time",

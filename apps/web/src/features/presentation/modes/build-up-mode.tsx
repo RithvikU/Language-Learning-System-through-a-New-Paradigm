@@ -75,9 +75,11 @@ export function BuildUpMode({ items, controller }: PresentationModeProps) {
                   </span>
                   <span className="min-w-0">
                     <span className="block font-medium">{entry.lemma}</span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {entry.definition}
-                    </span>
+                    {entry.definition && (
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {entry.definition}
+                      </span>
+                    )}
                   </span>
                 </button>
               </motion.li>

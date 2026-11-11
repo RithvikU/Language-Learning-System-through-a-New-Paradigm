@@ -112,6 +112,8 @@ export const VideoDiagramSchema = z.object({
   src: z.string().min(1),
   /** Still image shown before playback and while paused. */
   poster: z.string().min(1).optional(),
+  /** The clip has a soundtrack: show playback controls so learners can unmute it. */
+  audio: z.boolean().default(false),
 });
 
 export const DiagramSpecSchema = z.discriminatedUnion("kind", [
