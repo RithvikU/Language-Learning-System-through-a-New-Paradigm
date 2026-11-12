@@ -10,6 +10,12 @@ import { newId } from "@/app/activity-log.ts";
 /** How long a right answer stays green before the next word appears. */
 const ADVANCE_MS = 900;
 
+/**
+ * Words per quiz. Michael's initial model asks one random word at a time;
+ * raise this (or remove it to ask all of them) when the design changes.
+ */
+const QUESTIONS_PER_QUIZ = 1;
+
 interface Run {
   id: string;
   questions: quiz.QuizQuestion[];
@@ -23,7 +29,11 @@ interface Run {
  */
 export function QuizView({ module, activity }: { module: Module; activity: ActivityLog }) {
   const newRun = useCallback(
-    (): Run => ({ id: newId(), questions: quiz.buildQuiz(module.items), startedAt: Date.now() }),
+    (): Run => ({
+      id: newId(),
+      questions: quiz.buildQuiz(module.items, { questionCount: QUESTIONS_PER_QUIZ }),
+      startedAt: Date.now(),
+    }),
     [module.items],
   );
   const [run, setRun] = useState(newRun);
@@ -121,11 +131,19 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
     return (
       <section className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center">
         <p className="text-sm text-muted-foreground">Finished</p>
-        <p className="text-6xl font-semibold tabular-nums">
-          {score.firstTry}
-          <span className="text-muted-foreground">/{score.total}</span>
-        </p>
-        <p className="text-muted-foreground">right on the first try</p>
+        {score.total === 1 ? (
+          <p className="text-3xl font-semibold">
+            {score.firstTry === 1 ? "Right on the first try!" : "Got it!"}
+          </p>
+        ) : (
+          <>
+            <p className="text-6xl font-semibold tabular-nums">
+              {score.firstTry}
+              <span className="text-muted-foreground">/{score.total}</span>
+            </p>
+            <p className="text-muted-foreground">right on the first try</p>
+          </>
+        )}
         {score.missed.length > 0 && (
           <div className="w-full rounded-2xl border bg-card p-4 text-left">
             <p className="mb-3 text-sm font-medium">Worth another look</p>
@@ -149,7 +167,7 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
         )}
         <Button size="lg" onClick={restart}>
           <RotateCcwIcon data-icon="inline-start" />
-          Try again
+          {score.total === 1 ? "Another word" : "Try again"}
         </Button>
       </section>
     );

@@ -30,6 +30,8 @@ export interface QuizSettings {
   optionCount?: number;
   /** Shuffle the question order. Default true. */
   shuffleQuestions?: boolean;
+  /** Ask about only this many words (picked after shuffling). Default: all of them. */
+  questionCount?: number;
   random?: Random;
 }
 
@@ -57,7 +59,12 @@ export function buildQuiz(
   items: readonly LexicalItem[],
   settings: QuizSettings = {},
 ): QuizQuestion[] {
-  const { optionCount = 3, shuffleQuestions = true, random = Math.random } = settings;
+  const {
+    optionCount = 3,
+    shuffleQuestions = true,
+    questionCount = Number.POSITIVE_INFINITY,
+    random = Math.random,
+  } = settings;
   if (!Number.isInteger(optionCount) || optionCount < 2) {
     throw new RangeError(`optionCount must be an integer ≥ 2, got ${optionCount}`);
   }
@@ -69,7 +76,11 @@ export function buildQuiz(
     );
   }
 
-  const ordered = shuffleQuestions ? shuffle(quizzable, random) : quizzable;
+  const ordered = (shuffleQuestions ? shuffle(quizzable, random) : quizzable).slice(
+    0,
+    Math.max(1, questionCount),
+  );
+  // Wrong options still come from the whole list, not just the words asked about.
   return ordered.map((item) => {
     // Every option on screen must read differently, or the question is unfair.
     const seen = new Set([item.translation!.text]);
