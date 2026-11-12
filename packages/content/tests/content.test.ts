@@ -29,6 +29,19 @@ describe("bundled content", () => {
     ]);
   });
 
+  test("every kitchen verb has its Chinese word and pinyin", async () => {
+    const kitchen = await createBundledContentSource().getModule("kitchen");
+    for (const item of kitchen.items) {
+      expect(item.translation, item.id).toMatchObject({ language: "zh" });
+      expect(item.translation?.romanization, item.id).toBeTruthy();
+    }
+    expect(kitchen.items.find((item) => item.id === "unscrew")?.translation).toEqual({
+      language: "zh",
+      text: "拧开",
+      romanization: "nǐng kāi",
+    });
+  });
+
   test("lists the bundled modules", async () => {
     const list = await createBundledContentSource().listModules();
     expect(list.map((m) => m.id)).toEqual(["kitchen", "golf"]);

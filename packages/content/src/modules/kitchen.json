@@ -16,6 +16,11 @@
         "src": "/media/kitchen/open.mp4",
         "poster": "/media/kitchen/open-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "打开",
+        "romanization": "dǎ kāi"
       }
     },
     {
@@ -27,6 +32,11 @@
         "src": "/media/kitchen/unscrew.mp4",
         "poster": "/media/kitchen/unscrew-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "拧开",
+        "romanization": "nǐng kāi"
       }
     },
     {
@@ -38,6 +48,11 @@
         "src": "/media/kitchen/screw.mp4",
         "poster": "/media/kitchen/screw-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "拧上",
+        "romanization": "nǐng shàng"
       }
     },
     {
@@ -49,6 +64,11 @@
         "src": "/media/kitchen/close.mp4",
         "poster": "/media/kitchen/close-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "关上",
+        "romanization": "guān shàng"
       }
     },
     {
@@ -60,6 +80,11 @@
         "src": "/media/kitchen/blend.mp4",
         "poster": "/media/kitchen/blend-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "搅打",
+        "romanization": "jiǎo dǎ"
       }
     },
     {
@@ -71,6 +96,11 @@
         "src": "/media/kitchen/put.mp4",
         "poster": "/media/kitchen/put-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "放入",
+        "romanization": "fàng rù"
       }
     },
     {
@@ -82,6 +112,11 @@
         "src": "/media/kitchen/defrost.mp4",
         "poster": "/media/kitchen/defrost-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "解冻",
+        "romanization": "jiě dòng"
       }
     },
     {
@@ -93,6 +128,11 @@
         "src": "/media/kitchen/mix.mp4",
         "poster": "/media/kitchen/mix-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "混合",
+        "romanization": "hùn hé"
       }
     },
     {
@@ -104,6 +144,11 @@
         "src": "/media/kitchen/unplug.mp4",
         "poster": "/media/kitchen/unplug-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "拔掉插头",
+        "romanization": "bá diào chā tóu"
       }
     },
     {
@@ -115,6 +160,11 @@
         "src": "/media/kitchen/push.mp4",
         "poster": "/media/kitchen/push-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "推",
+        "romanization": "tuī"
       }
     },
     {
@@ -126,6 +176,11 @@
         "src": "/media/kitchen/plug-in.mp4",
         "poster": "/media/kitchen/plug-in-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "插上电源",
+        "romanization": "chā shàng diàn yuán"
       }
     },
     {
@@ -137,6 +192,11 @@
         "src": "/media/kitchen/add.mp4",
         "poster": "/media/kitchen/add-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "加入",
+        "romanization": "jiā rù"
       }
     },
     {
@@ -148,6 +208,11 @@
         "src": "/media/kitchen/scrape.mp4",
         "poster": "/media/kitchen/scrape-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "刮下",
+        "romanization": "guā xià"
       }
     },
     {
@@ -159,6 +224,11 @@
         "src": "/media/kitchen/make.mp4",
         "poster": "/media/kitchen/make-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "制作",
+        "romanization": "zhì zuò"
       }
     },
     {
@@ -170,6 +240,11 @@
         "src": "/media/kitchen/stir.mp4",
         "poster": "/media/kitchen/stir-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "搅拌",
+        "romanization": "jiǎo bàn"
       }
     },
     {
@@ -181,6 +256,11 @@
         "src": "/media/kitchen/drink.mp4",
         "poster": "/media/kitchen/drink-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "饮用",
+        "romanization": "yǐn yòng"
       }
     },
     {
@@ -192,6 +272,11 @@
         "src": "/media/kitchen/pour.mp4",
         "poster": "/media/kitchen/pour-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "倒",
+        "romanization": "dào"
       }
     },
     {
@@ -203,6 +288,11 @@
         "src": "/media/kitchen/cut.mp4",
         "poster": "/media/kitchen/cut-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "切",
+        "romanization": "qiē"
       }
     },
     {
@@ -214,6 +304,11 @@
         "src": "/media/kitchen/peel.mp4",
         "poster": "/media/kitchen/peel-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "去皮",
+        "romanization": "qù pí"
       }
     },
     {
@@ -225,6 +320,11 @@
         "src": "/media/kitchen/wash.mp4",
         "poster": "/media/kitchen/wash-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "清洗",
+        "romanization": "qīng xǐ"
       }
     },
     {
@@ -236,6 +336,11 @@
         "src": "/media/kitchen/enjoy.mp4",
         "poster": "/media/kitchen/enjoy-poster.jpg",
         "audio": true
+      },
+      "translation": {
+        "language": "zh",
+        "text": "享用",
+        "romanization": "xiǎng yòng"
       }
     }
   ]
