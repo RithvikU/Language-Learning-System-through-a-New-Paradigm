@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SlugSchema } from "./common.ts";
+import { LanguageTagSchema, SlugSchema } from "./common.ts";
 import { DiagramSpecSchema } from "./diagram.ts";
 
 export const PartOfSpeechSchema = z.enum(["verb", "noun", "adjective", "adverb", "phrase"]);
@@ -14,6 +14,18 @@ export const VariantSchema = z.object({
 export type Variant = z.infer<typeof VariantSchema>;
 
 /**
+ * The item in the language being learned, e.g. 拧开 / nǐng kāi for "unscrew".
+ * `romanization` is how to say it in Latin letters (pinyin for Chinese).
+ */
+export const TranslationSchema = z.object({
+  /** Language of `text`, e.g. "zh". */
+  language: LanguageTagSchema,
+  text: z.string().min(1),
+  romanization: z.string().min(1).optional(),
+});
+export type Translation = z.infer<typeof TranslationSchema>;
+
+/**
  * One thing a learner is taught: a word or phrase plus how to understand it.
  * Ids are unique within their module; use {@link itemKey} for a global key.
  */
@@ -26,6 +38,8 @@ export const LexicalItemSchema = z.object({
   /** Omitted until the client supplies one; learners then see only the diagram. */
   definition: z.string().min(1).optional(),
   diagram: DiagramSpecSchema.optional(),
+  /** The word in the language being learned; needed for quizzes. */
+  translation: TranslationSchema.optional(),
   /** Editorial notes for authors/reviewers. Never shown to learners. */
   notes: z.string().optional(),
 });
