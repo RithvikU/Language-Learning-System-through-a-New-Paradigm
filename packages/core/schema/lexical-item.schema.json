@@ -341,6 +341,27 @@
         }
       ]
     },
+    "translation": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string",
+          "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "romanization": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "language",
+        "text"
+      ]
+    },
     "notes": {
       "type": "string"
     }

@@ -3,5 +3,8 @@ export * from "./schema/diagram.ts";
 export * from "./schema/lexicon.ts";
 export * from "./schema/module.ts";
 export * from "./ports/content-source.ts";
+export * from "./ports/activity-log.ts";
+export * as quiz from "./quiz.ts";
+export type { QuestionOutcome, QuizOption, QuizQuestion, QuizScore } from "./quiz.ts";
 export * as sequence from "./sequence.ts";
 export type { Sequence } from "./sequence.ts";
