@@ -83,6 +83,20 @@ describe("buildQuiz", () => {
     }
   });
 
+  test("asks about only questionCount words, with options from the whole list", () => {
+    const quiz = buildQuiz(items, { questionCount: 1, random: seeded(8) });
+    expect(quiz).toHaveLength(1);
+    expect(quiz[0]!.options).toHaveLength(3);
+  });
+
+  test("picks a different word across runs", () => {
+    const random = seeded(9);
+    const asked = new Set(
+      Array.from({ length: 20 }, () => buildQuiz(items, { questionCount: 1, random })[0]!.itemId),
+    );
+    expect(asked.size).toBeGreaterThan(1);
+  });
+
   test("rejects lists too short to fill the options", () => {
     expect(() => buildQuiz(items.slice(0, 2))).toThrow(RangeError);
   });
