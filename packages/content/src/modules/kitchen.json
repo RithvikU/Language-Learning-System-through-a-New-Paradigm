@@ -343,5 +343,113 @@
         "romanization": "xiǎng yòng"
       }
     }
-  ]
+  ],
+  "matching": {
+    "groups": [
+      {
+        "id": "A",
+        "pairs": [
+          {
+            "itemId": "mix",
+            "phrase": "it all together"
+          },
+          {
+            "itemId": "wash",
+            "phrase": "the glasses"
+          },
+          {
+            "itemId": "close",
+            "phrase": "the fridge door"
+          },
+          {
+            "itemId": "open",
+            "phrase": "the sugar container"
+          },
+          {
+            "itemId": "push",
+            "phrase": "the blender button"
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "pairs": [
+          {
+            "itemId": "unplug",
+            "phrase": "the blender"
+          },
+          {
+            "itemId": "unscrew",
+            "phrase": "the jar lid"
+          },
+          {
+            "itemId": "peel",
+            "phrase": "the banana"
+          },
+          {
+            "itemId": "stir",
+            "phrase": "the ingredients"
+          },
+          {
+            "itemId": "add",
+            "phrase": "some sugar"
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "pairs": [
+          {
+            "itemId": "screw",
+            "phrase": "the lid back on"
+          },
+          {
+            "itemId": "enjoy",
+            "phrase": "yourself"
+          },
+          {
+            "itemId": "drink",
+            "phrase": "the milkshake"
+          },
+          {
+            "itemId": "blend",
+            "phrase": "the fruit and milk"
+          },
+          {
+            "itemId": "cut",
+            "phrase": "the strawberries"
+          }
+        ]
+      },
+      {
+        "id": "D",
+        "pairs": [
+          {
+            "itemId": "scrape",
+            "phrase": "the bowl"
+          },
+          {
+            "itemId": "pour",
+            "phrase": "it into the glasses"
+          },
+          {
+            "itemId": "plug-in",
+            "phrase": "the power cord"
+          },
+          {
+            "itemId": "defrost",
+            "phrase": "the frozen berries"
+          },
+          {
+            "itemId": "put",
+            "phrase": "the ice cream in"
+          },
+          {
+            "itemId": "make",
+            "phrase": "a milkshake"
+          }
+        ]
+      }
+    ]
+  }
 }

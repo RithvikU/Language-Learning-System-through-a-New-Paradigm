@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { LanguageTagSchema, SlugSchema } from "./common.ts";
 import { LexicalItemSchema } from "./lexicon.ts";
+import { MatchingSchema } from "./matching.ts";
 
 /**
  * A module: one topic's word list (e.g. the 20 golf verbs), in presentation
@@ -20,6 +21,8 @@ export const ModuleSchema = z
       })
       .default({ hue: 250 }),
     items: z.array(LexicalItemSchema).min(1),
+    /** Level 3: words paired with what they act on, in groups. */
+    matching: MatchingSchema.optional(),
   })
   .superRefine((module, ctx) => {
     const seen = new Set<string>();
@@ -32,6 +35,39 @@ export const ModuleSchema = z
         });
       }
       seen.add(item.id);
+    });
+
+    // Every match must point at a real word, each word is matched once, and
+    // phrases differ within a group so each match has exactly one answer.
+    const matched = new Set<string>();
+    module.matching?.groups.forEach((group, g) => {
+      const phrases = new Set<string>();
+      group.pairs.forEach((pair, p) => {
+        const path = ["matching", "groups", g, "pairs", p];
+        if (!seen.has(pair.itemId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "itemId"],
+            message: `unknown item "${pair.itemId}"`,
+          });
+        }
+        if (matched.has(pair.itemId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "itemId"],
+            message: `"${pair.itemId}" is matched twice`,
+          });
+        }
+        if (phrases.has(pair.phrase)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "phrase"],
+            message: `phrase "${pair.phrase}" repeats in group ${group.id}`,
+          });
+        }
+        matched.add(pair.itemId);
+        phrases.add(pair.phrase);
+      });
     });
   });
 

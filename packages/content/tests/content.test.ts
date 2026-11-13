@@ -42,6 +42,14 @@ describe("bundled content", () => {
     });
   });
 
+  test("kitchen matching covers all 21 verbs in groups A–D", async () => {
+    const kitchen = await createBundledContentSource().getModule("kitchen");
+    const groups = kitchen.matching?.groups ?? [];
+    expect(groups.map((group) => group.id)).toEqual(["A", "B", "C", "D"]);
+    const matched = groups.flatMap((group) => group.pairs.map((pair) => pair.itemId));
+    expect(matched.sort()).toEqual(kitchen.items.map((item) => item.id).sort());
+  });
+
   test("lists the bundled modules", async () => {
     const list = await createBundledContentSource().listModules();
     expect(list.map((m) => m.id)).toEqual(["kitchen", "golf"]);

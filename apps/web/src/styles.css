@@ -27,3 +27,26 @@
   --color-module-soft: var(--module-accent-soft);
   --color-module-foreground: var(--module-accent-fg);
 }
+
+/* A short side-to-side shake for a wrong match (Level 3). */
+@theme {
+  --animate-shake: shake 0.35s ease-in-out;
+  @keyframes shake {
+    0%,
+    100% {
+      translate: 0;
+    }
+    25% {
+      translate: -4px;
+    }
+    75% {
+      translate: 4px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shake {
+    animation: none;
+  }
+}
