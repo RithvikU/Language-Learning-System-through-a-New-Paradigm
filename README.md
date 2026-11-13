@@ -2,6 +2,16 @@
 
 A learner-centered language learning system built on second-language acquisition research, with collaborative learning, multiple proficiency levels, and web/mobile support.
 
+## Live site
+
+**https://YOUR-LINK.vercel.app/#/kitchen**
+
+- **Level 1 · Learn:** the 21 kitchen verbs with their videos
+- **Level 2 · Translate:** pick the Chinese for an English word
+- **Level 3 · Match:** match each verb with what it acts on
+
+The site redeploys automatically whenever `main` changes.
+
 ## Current prototype
 
 Frontend prototype for MH's language-learning system: a single learning page
