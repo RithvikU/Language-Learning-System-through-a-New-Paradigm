@@ -40,7 +40,48 @@ export interface QuizFinishedEvent extends ActivityBase {
   durationMs: number;
 }
 
-export type ActivityEvent = QuizStartedEvent | QuizAnswerEvent | QuizFinishedEvent;
+/** Level 3: a learner opened a matching group. */
+export interface MatchStartedEvent extends ActivityBase {
+  type: "match_started";
+  /** One id per visit to the matching page, shared by all its groups. */
+  sessionMatchId: string;
+  groupId: string;
+  pairCount: number;
+}
+
+/** Level 3: one try at pairing a word with a phrase. */
+export interface MatchAttemptEvent extends ActivityBase {
+  type: "match_attempt";
+  sessionMatchId: string;
+  groupId: string;
+  /** The word picked on the left. */
+  itemId: string;
+  /** The word whose phrase was picked on the right. */
+  chosenItemId: string;
+  correct: boolean;
+  /** 1 for the first try at this word, 2 for the second, … */
+  attempt: number;
+  /** Time from the group appearing to this try. */
+  msSinceShown: number;
+}
+
+/** Level 3: every pair in a group matched. */
+export interface MatchFinishedEvent extends ActivityBase {
+  type: "match_finished";
+  sessionMatchId: string;
+  groupId: string;
+  total: number;
+  firstTry: number;
+  durationMs: number;
+}
+
+export type ActivityEvent =
+  | QuizStartedEvent
+  | QuizAnswerEvent
+  | QuizFinishedEvent
+  | MatchStartedEvent
+  | MatchAttemptEvent
+  | MatchFinishedEvent;
 
 /** An event as callers hand it over; the log adds `at` and `sessionId`. */
 export type ActivityInput = ActivityEvent extends infer E

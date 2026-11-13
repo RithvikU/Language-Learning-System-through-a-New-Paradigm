@@ -406,6 +406,52 @@
           "partOfSpeech"
         ]
       }
+    },
+    "matching": {
+      "type": "object",
+      "properties": {
+        "groups": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pairs": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "itemId": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "phrase": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "itemId",
+                    "phrase"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "pairs"
+            ]
+          }
+        }
+      },
+      "required": [
+        "groups"
+      ]
     }
   },
   "required": [
