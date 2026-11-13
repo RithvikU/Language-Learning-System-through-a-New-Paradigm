@@ -4,7 +4,7 @@ A learner-centered language learning system built on second-language acquisition
 
 ## Live site
 
-**https://YOUR-LINK.vercel.app/#/kitchen**
+**https://cse472-language-learning.vercel.app/#/kitchen**
 
 - **Level 1 · Learn:** the 21 kitchen verbs with their videos
 - **Level 2 · Translate:** pick the Chinese for an English word
