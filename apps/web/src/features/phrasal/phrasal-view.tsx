@@ -19,8 +19,8 @@ interface GroupResult {
  * Level 5 — for each group of verbs:
  *   1. choose each verb's preposition ("put" → "in"), then
  *   2. tap a verb and the object it goes with ("put in" → "the ice cream").
- * Every wrong preposition or wrong match is a mistake. More than three in a
- * group and the group starts again, reshuffled, so guessing through it
+ * Every wrong preposition or wrong match is a mistake. The third one in a
+ * group starts the group again right away, reshuffled, so guessing through it
  * doesn't work. Every pick is logged.
  */
 export function PhrasalView({ module, activity }: { module: Module; activity: ActivityLog }) {
@@ -228,11 +228,11 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
           <span className="text-sm font-medium">Group {index + 1}</span>
           <span
             className="flex items-center gap-2 text-sm text-muted-foreground"
-            aria-label={`${mistakes} of ${phrasal.MAX_MISTAKES} mistakes allowed`}
+            aria-label={`${mistakes} of ${phrasal.MISTAKE_LIMIT} mistakes; the last one restarts the group`}
           >
             Mistakes
             <span className="flex gap-1">
-              {Array.from({ length: phrasal.MAX_MISTAKES }, (_, i) => (
+              {Array.from({ length: phrasal.MISTAKE_LIMIT }, (_, i) => (
                 <span
                   key={i}
                   className={cn(
@@ -254,8 +254,8 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
           {done
             ? "Every verb is matched."
             : restarted
-              ? `More than ${phrasal.MAX_MISTAKES} mistakes, so this group starts again.`
-              : `Choose each verb's preposition, then tap a verb and the object it goes with. More than ${phrasal.MAX_MISTAKES} mistakes and the group starts again.`}
+              ? `That was ${phrasal.MISTAKE_LIMIT} mistakes, so this group started again.`
+              : `Choose each verb's preposition, then tap a verb and the object it goes with. ${phrasal.MISTAKE_LIMIT} mistakes and the group starts again.`}
         </p>
       </div>
 

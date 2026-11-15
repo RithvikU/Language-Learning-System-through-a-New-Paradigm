@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 import {
-  MAX_MISTAKES,
+  MISTAKE_LIMIT,
   buildPhrasalRounds,
   phraseText,
   redealPhrasal,
@@ -109,9 +109,9 @@ describe("phrasal rounds", () => {
     );
   });
 
-  test("more than three mistakes is too many", () => {
-    expect(MAX_MISTAKES).toBe(3);
-    expect(tooManyMistakes(3)).toBe(false);
-    expect(tooManyMistakes(4)).toBe(true);
+  test("the third mistake restarts the group", () => {
+    expect(MISTAKE_LIMIT).toBe(3);
+    expect(tooManyMistakes(2)).toBe(false);
+    expect(tooManyMistakes(3)).toBe(true);
   });
 });

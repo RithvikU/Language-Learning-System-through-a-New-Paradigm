@@ -6,11 +6,12 @@ import { parseParticle, type PhrasalGroup } from "./schema/phrasal.ts";
  * Level 5 — choose the preposition, then match the object. Pure logic only.
  *
  * Each round is one group. Every mistake (a wrong preposition or a wrong
- * match) counts; more than `MAX_MISTAKES` in a group and the learner starts
+ * match) counts; the `MISTAKE_LIMIT`th mistake in a group and the learner starts
  * that group again, reshuffled, so guessing through it doesn't work.
  */
 
-export const MAX_MISTAKES = 3;
+/** The mistake that restarts a group: the third. */
+export const MISTAKE_LIMIT = 3;
 
 export interface PhraseRow {
   itemId: string;
@@ -82,5 +83,5 @@ export function phraseText(row: PhraseRow): string {
   return row.particle ? `${row.verb} ${row.particle.answer}` : row.verb;
 }
 
-/** True once a group has had more mistakes than allowed. */
-export const tooManyMistakes = (mistakes: number) => mistakes > MAX_MISTAKES;
+/** True once a group reaches the mistake limit and must start again. */
+export const tooManyMistakes = (mistakes: number) => mistakes >= MISTAKE_LIMIT;
