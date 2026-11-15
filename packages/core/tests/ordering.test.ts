@@ -1,9 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
 import {
-  MAX_WRONG,
+  MISTAKE_LIMIT,
   buildOrderingRounds,
   checkOrder,
   passes,
+  tooManyMistakes,
   redeal,
   stepText,
 } from "../src/ordering.ts";
@@ -104,11 +105,33 @@ describe("passes", () => {
   const result = (wrong: number) =>
     Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`X-${i + 1}`, i >= wrong]));
 
-  test("up to three wrong passes, more than three fails", () => {
-    expect(MAX_WRONG).toBe(3);
+  test("up to two wrong passes, three or more fails", () => {
+    expect(MISTAKE_LIMIT).toBe(3);
     expect(passes(result(0))).toBe(true);
-    expect(passes(result(3))).toBe(true);
-    expect(passes(result(4))).toBe(false);
+    expect(passes(result(2))).toBe(true);
+    expect(passes(result(3))).toBe(false);
     expect(passes(result(10))).toBe(false);
+  });
+});
+
+describe("verb mistakes", () => {
+  test("the third wrong verb is too many", () => {
+    expect(tooManyMistakes(2)).toBe(false);
+    expect(tooManyMistakes(3)).toBe(true);
+  });
+
+  test("dealing shuffles each blank's choices but keeps the answer", () => {
+    const sets = [{ id: "X", steps: ["[*Make|Close|Pour|Cut] a shake", "[*Drink|Wash] it"] }];
+    const firsts = new Set<string>();
+    for (let seed = 0; seed < 30; seed++) {
+      const [round] = buildOrderingRounds(sets, seeded(seed));
+      const card = round!.cards.find((c) => c.position === 1)!;
+      const blank = card.parts[0]!;
+      if (blank.kind !== "blank") throw new Error("expected a blank");
+      expect([...blank.choices].sort()).toEqual(["Close", "Cut", "Make", "Pour"]);
+      expect(blank.answer).toBe("Make");
+      firsts.add(blank.choices[0]!);
+    }
+    expect(firsts.size).toBeGreaterThan(1);
   });
 });

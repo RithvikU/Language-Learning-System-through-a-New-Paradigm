@@ -32,13 +32,14 @@ const blankKey = (cardId: string, blank: number) => `${cardId}:${blank}`;
 /**
  * Level 4 — for each group of steps (one per set):
  *   1. Choose the verbs: every step shows its sentence with a blank and the
- *      choices underneath. Wrong picks flash red and are crossed out.
+ *      choices underneath. Wrong picks flash red and are crossed out; the
+ *      third wrong pick starts the verbs again, cards and choices reshuffled.
  *   2. Put them in order: tap steps on the left to add them to the numbered
  *      order on the right; tap a placed step to take it back. Then check:
- *      - more than three steps wrong: every step goes back, reshuffled, and the
+ *      - three or more steps wrong: every step goes back, reshuffled, and the
  *        order starts again. Nothing shows which steps were right, so learners
  *        can't keep the right ones and guess the rest.
- *      - three or fewer wrong: the group is scored, each step is marked right
+ *      - fewer than three wrong: the group is scored, each step is marked right
  *        or wrong, and the right order is shown.
  * Every verb try and every check is logged.
  */
@@ -57,6 +58,12 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
   /** Blanks answered correctly. */
   const [solved, setSolved] = useState<Set<string>>(new Set());
   const [flash, setFlash] = useState<{ key: string; choice: string } | null>(null);
+  /** Wrong verbs in this try at the group's verbs. */
+  const [verbMistakes, setVerbMistakes] = useState(0);
+  /** 1 for the first try at the verbs, 2 after one restart, … */
+  const [verbTry, setVerbTry] = useState(1);
+  /** Shown after the verbs start again, until the next pick. */
+  const [verbsRestarted, setVerbsRestarted] = useState(false);
   /** The slot (1-based) each placed card is in. */
   const [numbers, setNumbers] = useState<Record<string, number>>({});
   /** After the one check: whether each card was in its right place. */
@@ -101,6 +108,8 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
     if (solved.has(key) || tried[key]?.includes(choice)) return;
     const correct = choice === answer;
     const attempt = (tried[key]?.length ?? 0) + 1;
+    const mistakes = correct ? verbMistakes : verbMistakes + 1;
+    setVerbsRestarted(false);
     activity.record({
       type: "order_verb",
       moduleId: module.id,
@@ -111,14 +120,35 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       chosen: choice,
       correct,
       attempt,
+      mistakes,
       msSinceShown: Date.now() - shownAt.current,
     });
     if (correct) {
       setSolved((prev) => new Set(prev).add(key));
-    } else {
-      setTried((prev) => ({ ...prev, [key]: [...(prev[key] ?? []), choice] }));
-      setFlash({ key, choice });
+      return;
     }
+    if (ordering.tooManyMistakes(mistakes)) {
+      // Third wrong verb: start the verbs again with cards and choices reshuffled.
+      activity.record({
+        type: "order_restart",
+        moduleId: module.id,
+        sessionOrderId,
+        setId: round.setId,
+        mistakes,
+        verbTry,
+      });
+      setTried({});
+      setSolved(new Set());
+      setFlash(null);
+      setVerbMistakes(0);
+      setVerbTry((n) => n + 1);
+      setVerbsRestarted(true);
+      setRounds((prev) => prev.map((r, i) => (i === index ? ordering.redeal(r) : r)));
+      return;
+    }
+    setVerbMistakes(mistakes);
+    setTried((prev) => ({ ...prev, [key]: [...(prev[key] ?? []), choice] }));
+    setFlash({ key, choice });
   };
 
   /** Moves a step into the first empty slot, or takes it back out. */
@@ -202,6 +232,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       orderCorrect,
       orderTotal,
       orderTries: attempt,
+      verbTries: verbTry,
       durationMs: now - shownAt.current,
     });
   };
@@ -210,6 +241,9 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
     setPhase("verbs");
     setTried({});
     setSolved(new Set());
+    setVerbMistakes(0);
+    setVerbTry(1);
+    setVerbsRestarted(false);
     setNumbers({});
     setChecked(null);
     setTries(0);
@@ -276,7 +310,30 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       {/* Where the learner is: round, part, and progress through both parts. */}
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-medium">Group {index + 1}</span>
+          <span className="flex items-center gap-4 text-sm">
+            <span className="font-medium">Group {index + 1}</span>
+            {phase === "verbs" && (
+              <span
+                className="flex items-center gap-2 text-muted-foreground"
+                aria-label={`${verbMistakes} of ${ordering.MISTAKE_LIMIT} mistakes; the last one restarts the verbs`}
+              >
+                Mistakes
+                <span className="flex gap-1">
+                  {Array.from({ length: ordering.MISTAKE_LIMIT }, (_, i) => (
+                    <span
+                      key={i}
+                      className={cn(
+                        "size-2.5 rounded-full border",
+                        i < verbMistakes
+                          ? "border-destructive bg-destructive"
+                          : "border-muted-foreground/40",
+                      )}
+                    />
+                  ))}
+                </span>
+              </span>
+            )}
+          </span>
           <ol className="flex flex-wrap gap-2 text-sm" aria-label="Parts">
             {(["verbs", "order"] as const).map((step, i) => {
               const current = phase === step || (phase === "done" && step === "order");
@@ -300,11 +357,19 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
           </ol>
         </div>
         <Progress value={progress} aria-label="Progress in this group" />
-        <p className="text-sm text-muted-foreground" aria-live="polite">
+        <p
+          className={cn(
+            "text-sm",
+            phase === "verbs" && verbsRestarted ? "text-destructive" : "text-muted-foreground",
+          )}
+          aria-live="polite"
+        >
           {phase === "verbs" &&
-            `Choose the right verb for each step · ${solved.size} of ${blankTotal} done`}
+            (verbsRestarted
+              ? `That was ${ordering.MISTAKE_LIMIT} wrong verbs, so the verbs started again.`
+              : `Choose the right verb for each step · ${solved.size} of ${blankTotal} done · ${ordering.MISTAKE_LIMIT} wrong and you start again`)}
           {phase === "order" &&
-            `Tap the steps in the order you'd do them. Tap a placed step to take it back. If more than ${ordering.MAX_WRONG} are in the wrong place, you start the order again.`}
+            `Tap the steps in the order you'd do them. Tap a placed step to take it back. If ${ordering.MISTAKE_LIMIT} or more are in the wrong place, you start the order again.`}
           {phase === "done" &&
             `${orderCorrect} of ${round.cards.length} steps in the right place. Compare your order with the right one.`}
         </p>
@@ -489,6 +554,8 @@ function VerbCard({
   const active = blanks.findIndex((_, b) => !solved.has(blankKey(card.id, b)));
   const done = active === -1;
   const current: Blank | undefined = done ? undefined : blanks[active]!.part;
+  const solvedCount = blanks.filter((_, b) => solved.has(blankKey(card.id, b))).length;
+  const multi = blanks.length > 1;
 
   return (
     <div
@@ -497,33 +564,52 @@ function VerbCard({
         done && "border-emerald-500/60 bg-emerald-500/5",
       )}
     >
-      <p className="flex flex-wrap items-baseline gap-x-1.5 text-lg leading-relaxed">
-        {card.parts.map((part, p) => {
-          if (part.kind === "text") return <Fragment key={p}>{part.text.trim()}</Fragment>;
-          const b = blanks.findIndex((x) => x.p === p);
-          if (solved.has(blankKey(card.id, b))) {
+      <div className="flex items-start justify-between gap-3">
+        <p className="flex flex-1 flex-wrap items-baseline gap-x-1.5 text-lg leading-relaxed">
+          {card.parts.map((part, p) => {
+            if (part.kind === "text") return <Fragment key={p}>{part.text.trim()}</Fragment>;
+            const b = blanks.findIndex((x) => x.p === p);
+            if (solved.has(blankKey(card.id, b))) {
+              return (
+                <span key={p} className="font-semibold text-emerald-700 dark:text-emerald-400">
+                  {part.answer}
+                </span>
+              );
+            }
             return (
-              <span key={p} className="font-semibold text-emerald-700 dark:text-emerald-400">
-                {part.answer}
-              </span>
+              <span
+                key={p}
+                aria-label="blank"
+                className={cn(
+                  "inline-block w-16 translate-y-0.5 border-b-2",
+                  b === active ? "border-primary" : "border-muted-foreground/40",
+                )}
+              />
             );
-          }
-          return (
-            <span
-              key={p}
-              aria-label="blank"
-              className={cn(
-                "inline-block w-16 translate-y-0.5 border-b-2",
-                b === active ? "border-primary" : "border-muted-foreground/40",
-              )}
-            />
-          );
-        })}
-        {done && <CheckIcon className="ml-auto size-4 self-center text-emerald-500" />}
-      </p>
+          })}
+        </p>
+        {/* Steps with two blanks say so up front, and count the answers found. */}
+        {multi && (
+          <span
+            className={cn(
+              "mt-1 shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium tabular-nums",
+              done
+                ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                : "border-primary/40 bg-primary/10 text-primary",
+            )}
+          >
+            {solvedCount}/{blanks.length} answers
+          </span>
+        )}
+        {done && !multi && <CheckIcon className="mt-2 size-4 shrink-0 text-emerald-500" />}
+      </div>
 
       {current && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a verb">
+        <div
+          className="flex flex-wrap gap-2"
+          role="group"
+          aria-label={multi ? `Choose verb ${active + 1} of ${blanks.length}` : "Choose a verb"}
+        >
           {current.choices.map((choice) => {
             const key = blankKey(card.id, active);
             const wrong = tried[key]?.includes(choice);
@@ -536,7 +622,7 @@ function VerbCard({
                 onClick={() => onPick(active, choice, current.answer)}
                 className={cn(
                   "min-w-20 flex-1 rounded-lg border px-3 py-1.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  !wrong && "hover:border-primary/60 hover:bg-primary/10",
+                  !wrong && "hover:border-foreground/25 hover:bg-muted",
                   wrong && "border-destructive/40 text-muted-foreground line-through opacity-60",
                   flashing && "animate-shake bg-destructive/15",
                 )}

@@ -9,10 +9,14 @@ import { parseStep, type OrderingSet, type StepPart } from "./schema/ordering.ts
  */
 
 /**
- * Level 4's limit: an order with more than this many steps in the wrong place
- * fails, and the learner starts the order again with the steps reshuffled.
+ * Level 4's limit, as MH set it: the third wrong verb in a group starts the
+ * verbs again, and an order with three or more steps in the wrong place starts
+ * the order again. Both come back reshuffled.
  */
-export const MAX_WRONG = 3;
+export const MISTAKE_LIMIT = 3;
+
+/** True once the verb mistakes in a group reach the limit. */
+export const tooManyMistakes = (mistakes: number) => mistakes >= MISTAKE_LIMIT;
 
 export interface StepCard {
   /** Stable within a set: "X-3" is the third step of set X. */
@@ -42,13 +46,24 @@ function toCards(set: OrderingSet): StepCard[] {
   });
 }
 
+/** Shuffles each blank's choices, so the right one isn't always in the same spot. */
+function shuffleChoices(card: StepCard, random: Random): StepCard {
+  return {
+    ...card,
+    parts: card.parts.map((part) =>
+      part.kind === "blank" ? { ...part, choices: shuffle(part.choices, random) } : part,
+    ),
+  };
+}
+
 /** Shuffles so the cards are never dealt already in order. */
 function deal(cards: readonly StepCard[], random: Random): StepCard[] {
+  const fresh = cards.map((card) => shuffleChoices(card, random));
   for (let tries = 0; tries < 20; tries++) {
-    const out = shuffle(cards, random);
+    const out = shuffle(fresh, random);
     if (out.some((card, i) => card.position !== i + 1)) return out;
   }
-  return [...cards.slice(1), cards[0]!];
+  return [...fresh.slice(1), fresh[0]!];
 }
 
 /** One round per set, in the sets' order, with the cards freshly shuffled. */
@@ -76,12 +91,12 @@ export function checkOrder(
   return Object.fromEntries(order.map((id, i) => [id, byId.get(id)?.position === i + 1]));
 }
 
-/** The same round with its cards shuffled again, for a fresh try at the order. */
+/** The same round with its cards and choices shuffled again, for a fresh try. */
 export function redeal(round: OrderingRound, random: Random = Math.random): OrderingRound {
   return { ...round, cards: deal(round.cards, random) };
 }
 
-/** Whether a checked order passes: no more than `MAX_WRONG` steps out of place. */
+/** Whether a checked order passes: fewer than `MISTAKE_LIMIT` steps out of place. */
 export function passes(result: Record<string, boolean>): boolean {
-  return Object.values(result).filter((right) => !right).length <= MAX_WRONG;
+  return Object.values(result).filter((right) => !right).length < MISTAKE_LIMIT;
 }
