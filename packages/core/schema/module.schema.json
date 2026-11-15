@@ -488,6 +488,59 @@
       "required": [
         "sets"
       ]
+    },
+    "phrasal": {
+      "type": "object",
+      "properties": {
+        "groups": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "items": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "itemId": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "verb": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "particle": {
+                      "type": "string"
+                    },
+                    "object": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "itemId",
+                    "object"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "items"
+            ]
+          }
+        }
+      },
+      "required": [
+        "groups"
+      ]
     }
   },
   "required": [

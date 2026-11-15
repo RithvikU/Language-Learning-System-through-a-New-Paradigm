@@ -3,6 +3,7 @@ import { LanguageTagSchema, SlugSchema } from "./common.ts";
 import { LexicalItemSchema } from "./lexicon.ts";
 import { MatchingSchema } from "./matching.ts";
 import { OrderingSchema } from "./ordering.ts";
+import { PhrasalSchema } from "./phrasal.ts";
 
 /**
  * A module: one topic's word list (e.g. the 20 golf verbs), in presentation
@@ -26,6 +27,8 @@ export const ModuleSchema = z
     matching: MatchingSchema.optional(),
     /** Level 4: pick the verbs, then put the steps in order. */
     ordering: OrderingSchema.optional(),
+    /** Level 5: choose each verb's preposition, then match its object. */
+    phrasal: PhrasalSchema.optional(),
   })
   .superRefine((module, ctx) => {
     const seen = new Set<string>();
@@ -70,6 +73,39 @@ export const ModuleSchema = z
         }
         matched.add(pair.itemId);
         phrases.add(pair.phrase);
+      });
+    });
+
+    // Level 5 follows the same rules: real words, each used once, and objects
+    // that differ within a group so each match has exactly one answer.
+    const phrased = new Set<string>();
+    module.phrasal?.groups.forEach((group, g) => {
+      const objects = new Set<string>();
+      group.items.forEach((entry, i) => {
+        const path = ["phrasal", "groups", g, "items", i];
+        if (!seen.has(entry.itemId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "itemId"],
+            message: `unknown item "${entry.itemId}"`,
+          });
+        }
+        if (phrased.has(entry.itemId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "itemId"],
+            message: `"${entry.itemId}" is used twice`,
+          });
+        }
+        if (objects.has(entry.object)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "object"],
+            message: `object "${entry.object}" repeats in group ${group.id}`,
+          });
+        }
+        phrased.add(entry.itemId);
+        objects.add(entry.object);
       });
     });
   });
