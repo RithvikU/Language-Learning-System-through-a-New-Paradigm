@@ -8,17 +8,25 @@ A learner-centered language learning system built on second-language acquisition
 
 - **Level 1 · Learn:** the 21 kitchen verbs with their videos
 - **Level 2 · Translate:** pick the Chinese for an English word
-- **Level 3 · Match:** match each verb with what it acts on
+- **Level 3 · Match:** match each verb with what it acts on, one group at a time
+- **Level 4 · Sequence:** choose the right verbs, then put the steps of a recipe in order
 
 The site redeploys automatically whenever `main` changes.
 
-## Current prototype
+## What it does
 
-Frontend prototype for MH's language-learning system: a single learning page
-that presents a module's words (Kitchen, 21 verbs, at `/#/kitchen`; Golf, 20
-verbs, at `/#/golf`) with a moving diagram or video clip each, in four
-learner-switchable display modes. How modules fit into a larger
-structure is deliberately left out until MH describes it.
+A learning system built with Dr. Michael Hadzantonis (MH), our project mentor.
+Each module is one topic (Kitchen: 21 verbs at `/#/kitchen`; Golf: 20 verbs at
+`/#/golf`), and each word comes with a video clip or a moving diagram instead of
+a translation. Kitchen has four levels that build on each other: learn the
+words, translate them into Chinese, match them with what they act on, and use
+them in the steps of a recipe. Golf has Level 1 so far.
+
+Every answer is recorded (which word, what the learner chose, right or wrong,
+which try, how long it took) through the activity log in
+`apps/web/src/app/activity-log.ts`. For now the records stay in the browser's
+localStorage; see the browser console with
+`JSON.parse(localStorage.getItem("mh.activity"))`.
 
 ## Quick start
 
@@ -60,6 +68,8 @@ Dependency direction: `web → diagrams/ui/content → core`. Nothing depends on
 | You want to…                 | Change                                                                                                                                                                                                                                           |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Add a module                 | Add `packages/content/src/modules/<id>.json`, list it in `packages/content/src/index.ts`; it is served at `/<id>`.                                                                                                                               |
+| Change Level 3 pairs         | Edit `"matching"` in the module JSON: groups of `{ itemId, phrase }`. Tests reject unknown words and repeated phrases.                                                                                                                           |
+| Change Level 4 steps         | Edit `"ordering"` in the module JSON. One line per step, in the right order; `[Wash\|Push\|*Pour] the milk` marks the right verb with `*`.                                                                                                       |
 | Add / reorder words          | Edit the module JSON; `items` order is presentation order. `pnpm test` validates it.                                                                                                                                                             |
 | Add a display mode ("taste") | New component in `apps/web/src/features/presentation/modes/`, register in `modes/registry.tsx`.                                                                                                                                                  |
 | Add a diagram kind           | Add its schema to `packages/core/src/schema/diagram.ts`, write + register a renderer in `packages/diagrams`.                                                                                                                                     |
@@ -84,7 +94,6 @@ Dependency direction: `web → diagrams/ui/content → core`. Nothing depends on
 
 ## Open questions for MH
 
-- How modules are organised beyond a single word list.
 - Word order: we follow the whiteboard order (swing, putt, drive, …); the
   definitions list used a different (process-based) order.
 - _sink_: the provided definition was cut off; we completed it — needs confirming.

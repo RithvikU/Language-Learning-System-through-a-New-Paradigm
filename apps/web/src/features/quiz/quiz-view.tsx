@@ -177,16 +177,19 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
 
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-8">
-      <div className="flex items-center gap-3">
-        <Progress
-          value={(index / run.questions.length) * 100}
-          className="flex-1"
-          aria-label="Questions answered"
-        />
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">
-          {index + 1}/{run.questions.length}
-        </span>
-      </div>
+      {/* A counter only means something when a quiz has more than one word. */}
+      {run.questions.length > 1 && (
+        <div className="flex items-center gap-3">
+          <Progress
+            value={(index / run.questions.length) * 100}
+            className="flex-1"
+            aria-label="Questions answered"
+          />
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+            {index + 1}/{run.questions.length}
+          </span>
+        </div>
+      )}
 
       <div className="flex flex-col items-center gap-2 py-6 text-center">
         <p className="text-sm text-muted-foreground">Pick the Chinese for</p>

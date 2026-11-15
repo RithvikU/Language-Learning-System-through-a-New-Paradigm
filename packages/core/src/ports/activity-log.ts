@@ -104,16 +104,18 @@ export interface OrderCheckEvent extends ActivityBase {
   type: "order_check";
   sessionOrderId: string;
   setId: string;
-  /** 1 for the first check of this set, 2 for the second, … */
+  /** 1 for the first try at this set's order, 2 for the second, … */
   attempt: number;
   /** Step ids in the order the learner put them. */
   order: string[];
   correctCount: number;
   total: number;
+  /** False when more than three steps were wrong and the learner starts the order again. */
+  passed: boolean;
   msSinceShown: number;
 }
 
-/** Level 4: a set finished, every verb right and every step in place. */
+/** Level 4: a set finished: every verb chosen and the order checked. */
 export interface OrderFinishedEvent extends ActivityBase {
   type: "order_finished";
   sessionOrderId: string;
@@ -121,8 +123,11 @@ export interface OrderFinishedEvent extends ActivityBase {
   /** Verbs right on the first try, out of `verbTotal`. */
   verbFirstTry: number;
   verbTotal: number;
-  /** How many checks it took to get the order right. */
-  orderChecks: number;
+  /** Steps in the right place at the passing check, out of `orderTotal`. */
+  orderCorrect: number;
+  orderTotal: number;
+  /** Checks it took to pass (each failed check started the order again). */
+  orderTries: number;
   durationMs: number;
 }
 

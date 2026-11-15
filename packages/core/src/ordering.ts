@@ -8,6 +8,12 @@ import { parseStep, type OrderingSet, type StepPart } from "./schema/ordering.ts
  * are dealt shuffled, and the learner's order is checked against `position`.
  */
 
+/**
+ * Level 4's limit: an order with more than this many steps in the wrong place
+ * fails, and the learner starts the order again with the steps reshuffled.
+ */
+export const MAX_WRONG = 3;
+
 export interface StepCard {
   /** Stable within a set: "X-3" is the third step of set X. */
   id: string;
@@ -68,4 +74,14 @@ export function checkOrder(
 ): Record<string, boolean> {
   const byId = new Map(round.cards.map((card) => [card.id, card]));
   return Object.fromEntries(order.map((id, i) => [id, byId.get(id)?.position === i + 1]));
+}
+
+/** The same round with its cards shuffled again, for a fresh try at the order. */
+export function redeal(round: OrderingRound, random: Random = Math.random): OrderingRound {
+  return { ...round, cards: deal(round.cards, random) };
+}
+
+/** Whether a checked order passes: no more than `MAX_WRONG` steps out of place. */
+export function passes(result: Record<string, boolean>): boolean {
+  return Object.values(result).filter((right) => !right).length <= MAX_WRONG;
 }
