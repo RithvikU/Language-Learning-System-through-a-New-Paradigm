@@ -29,7 +29,7 @@ function MatchPage() {
 
   return (
     <ModuleScope module={module} className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6">
-      <ModuleHeader module={module} current={3} subtitle="Match the phrases" />
+      <ModuleHeader module={module} current={3} subtitle="Match" />
       {/* Keyed so a fresh set of groups starts when switching modules. */}
       <MatchView key={module.id} module={module} activity={activity} />
     </ModuleScope>

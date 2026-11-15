@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
-import { buildOrderingRounds, checkOrder, stepText } from "../src/ordering.ts";
+import {
+  MAX_WRONG,
+  buildOrderingRounds,
+  checkOrder,
+  passes,
+  redeal,
+  stepText,
+} from "../src/ordering.ts";
 import { OrderingSchema, parseStep } from "../src/schema/ordering.ts";
 
 function seeded(seed: number) {
@@ -80,5 +87,28 @@ describe("rounds", () => {
       "X-1": false,
       "X-3": true,
     });
+  });
+
+  test("redeal keeps every card and never deals them in order", () => {
+    const [round] = buildOrderingRounds(sets, seeded(3));
+    for (let seed = 0; seed < 50; seed++) {
+      const again = redeal(round!, seeded(seed));
+      expect(again.setId).toBe("X");
+      expect(again.cards.map((c) => c.id).sort()).toEqual(["X-1", "X-2", "X-3"]);
+      expect(again.cards.map((c) => c.position)).not.toEqual([1, 2, 3]);
+    }
+  });
+});
+
+describe("passes", () => {
+  const result = (wrong: number) =>
+    Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`X-${i + 1}`, i >= wrong]));
+
+  test("up to three wrong passes, more than three fails", () => {
+    expect(MAX_WRONG).toBe(3);
+    expect(passes(result(0))).toBe(true);
+    expect(passes(result(3))).toBe(true);
+    expect(passes(result(4))).toBe(false);
+    expect(passes(result(10))).toBe(false);
   });
 });

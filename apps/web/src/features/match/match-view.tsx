@@ -12,7 +12,7 @@ const WRONG_FLASH_MS = 700;
 type Pick = { side: "word" | "phrase"; itemId: string };
 
 /**
- * Level 3 — match each word with what it acts on, one group at a time.
+ * Level 3 — match each word with what it acts on, one round (group) at a time.
  *
  * Tap a word, then a phrase (or the other way round). A right pair locks in
  * and the phrase takes the word's number, like filling the blank on a
@@ -139,7 +139,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
     const firstTry = scores.reduce((sum, s) => sum + s.firstTry, 0);
     return (
       <section className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center">
-        <p className="text-sm text-muted-foreground">All groups matched</p>
+        <p className="text-sm text-muted-foreground">All rounds matched</p>
         <p className="text-6xl font-semibold tabular-nums">
           {firstTry}
           <span className="text-muted-foreground">/{total}</span>
@@ -148,7 +148,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
         <ul className="flex w-full flex-col divide-y rounded-2xl border bg-card px-4 text-left">
           {rounds.map((r, i) => (
             <li key={r.groupId} className="flex justify-between py-2">
-              <span>Group {r.groupId}</span>
+              <span>Round {i + 1}</span>
               <span className="text-muted-foreground tabular-nums">
                 {scores[i]?.firstTry ?? 0}/{scores[i]?.total ?? r.words.length}
               </span>
@@ -171,17 +171,11 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   return (
     <section className="mx-auto flex max-w-3xl flex-col gap-6">
       <div className="flex items-center gap-3">
-        <span className="text-sm font-medium whitespace-nowrap">
-          Group {round.groupId}
-          <span className="text-muted-foreground">
-            {" "}
-            · {index + 1} of {rounds.length}
-          </span>
-        </span>
+        <span className="text-sm font-medium whitespace-nowrap">Round {index + 1}</span>
         <Progress
           value={(matched.length / round.words.length) * 100}
           className="flex-1"
-          aria-label="Pairs matched in this group"
+          aria-label="Pairs matched in this round"
         />
         <span className="font-mono text-xs text-muted-foreground tabular-nums">
           {matched.length}/{round.words.length}
@@ -266,9 +260,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
               {score.firstTry}/{score.total} on the first try
             </span>
             <Button onClick={nextGroup}>
-              {index + 1 < rounds.length
-                ? `Next: group ${rounds[index + 1]!.groupId}`
-                : "See results"}
+              {index + 1 < rounds.length ? "Next round" : "See results"}
               <ArrowRightIcon data-icon="inline-end" />
             </Button>
           </>
