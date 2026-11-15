@@ -451,5 +451,40 @@
         ]
       }
     ]
+  },
+  "ordering": {
+    "title": "Make a milkshake",
+    "sets": [
+      {
+        "id": "X",
+        "steps": [
+          "Let's [scrape|*make|close] a milkshake",
+          "[Open|*Defrost|Pour] the ice cream",
+          "[Push|*Cut|Drink] and [close|mix|*peel] some fruit",
+          "[*Plug in|Wash|Pour] the electrical cord",
+          "[*Put|Close|Defrost] in the fruit",
+          "[Close|Drink|*Scrape] the ice cream",
+          "[Wash|Push|*Pour] the milk",
+          "[Cut|Stir|*Open] the jar of honey",
+          "[*Unscrew|Plug in|Peel] the sugar-jar lid",
+          "[Defrost|Unscrew|*Add] in the sugar"
+        ]
+      },
+      {
+        "id": "Y",
+        "steps": [
+          "[Blend|*Screw|Pour] the sugar-jar lid",
+          "[Enjoy|Peel|*Stir] a little with a big spoon",
+          "[Unplug|*Mix|Drink] everything together",
+          "[*Push|Open|Peel] the blend button",
+          "[Defrost|*Blend|Pour] everything for 1 minute",
+          "[*Unplug|Mix|Pour] the electrical cord",
+          "[*Scrape|Mix|Close] the milkshake out of the container",
+          "[Defrost|Make|*Pour] the mixture into a glass",
+          "[*Drink|Wash|Unscrew] the shake and [defrost|mix|*enjoy]",
+          "[Mix|Blend|*Wash] the dirty glass containers"
+        ]
+      }
+    ]
   }
 }

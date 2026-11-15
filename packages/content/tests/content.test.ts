@@ -50,6 +50,14 @@ describe("bundled content", () => {
     expect(matched.sort()).toEqual(kitchen.items.map((item) => item.id).sort());
   });
 
+  test("kitchen sequences X and Y each have 10 steps", async () => {
+    const kitchen = await createBundledContentSource().getModule("kitchen");
+    expect(kitchen.ordering?.sets.map((set) => [set.id, set.steps.length])).toEqual([
+      ["X", 10],
+      ["Y", 10],
+    ]);
+  });
+
   test("lists the bundled modules", async () => {
     const list = await createBundledContentSource().listModules();
     expect(list.map((m) => m.id)).toEqual(["kitchen", "golf"]);

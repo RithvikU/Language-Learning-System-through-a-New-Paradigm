@@ -2,6 +2,7 @@ import { z } from "zod";
 import { LanguageTagSchema, SlugSchema } from "./common.ts";
 import { LexicalItemSchema } from "./lexicon.ts";
 import { MatchingSchema } from "./matching.ts";
+import { OrderingSchema } from "./ordering.ts";
 
 /**
  * A module: one topic's word list (e.g. the 20 golf verbs), in presentation
@@ -23,6 +24,8 @@ export const ModuleSchema = z
     items: z.array(LexicalItemSchema).min(1),
     /** Level 3: words paired with what they act on, in groups. */
     matching: MatchingSchema.optional(),
+    /** Level 4: pick the verbs, then put the steps in order. */
+    ordering: OrderingSchema.optional(),
   })
   .superRefine((module, ctx) => {
     const seen = new Set<string>();

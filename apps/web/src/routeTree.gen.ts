@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ModuleIdRouteImport } from './routes/$moduleId'
 import { Route as ModuleIdMatchRouteImport } from './routes/$moduleId_.match'
 import { Route as ModuleIdQuizRouteImport } from './routes/$moduleId_.quiz'
+import { Route as ModuleIdSequenceRouteImport } from './routes/$moduleId_.sequence'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const ModuleIdQuizRoute = ModuleIdQuizRouteImport.update({
   path: '/$moduleId/quiz',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModuleIdSequenceRoute = ModuleIdSequenceRouteImport.update({
+  id: '/$moduleId_/sequence',
+  path: '/$moduleId/sequence',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$moduleId': typeof ModuleIdRoute
   '/$moduleId/match': typeof ModuleIdMatchRoute
   '/$moduleId/quiz': typeof ModuleIdQuizRoute
+  '/$moduleId/sequence': typeof ModuleIdSequenceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$moduleId': typeof ModuleIdRoute
   '/$moduleId/match': typeof ModuleIdMatchRoute
   '/$moduleId/quiz': typeof ModuleIdQuizRoute
+  '/$moduleId/sequence': typeof ModuleIdSequenceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,30 @@ export interface FileRoutesById {
   '/$moduleId': typeof ModuleIdRoute
   '/$moduleId_/match': typeof ModuleIdMatchRoute
   '/$moduleId_/quiz': typeof ModuleIdQuizRoute
+  '/$moduleId_/sequence': typeof ModuleIdSequenceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$moduleId' | '/$moduleId/match' | '/$moduleId/quiz'
+  fullPaths:
+    | '/'
+    | '/$moduleId'
+    | '/$moduleId/match'
+    | '/$moduleId/quiz'
+    | '/$moduleId/sequence'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$moduleId' | '/$moduleId/match' | '/$moduleId/quiz'
-  id: '__root__' | '/' | '/$moduleId' | '/$moduleId_/match' | '/$moduleId_/quiz'
+  to:
+    | '/'
+    | '/$moduleId'
+    | '/$moduleId/match'
+    | '/$moduleId/quiz'
+    | '/$moduleId/sequence'
+  id:
+    | '__root__'
+    | '/'
+    | '/$moduleId'
+    | '/$moduleId_/match'
+    | '/$moduleId_/quiz'
+    | '/$moduleId_/sequence'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +92,7 @@ export interface RootRouteChildren {
   ModuleIdRoute: typeof ModuleIdRoute
   ModuleIdMatchRoute: typeof ModuleIdMatchRoute
   ModuleIdQuizRoute: typeof ModuleIdQuizRoute
+  ModuleIdSequenceRoute: typeof ModuleIdSequenceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +125,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModuleIdQuizRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$moduleId_/sequence': {
+      id: '/$moduleId_/sequence'
+      path: '/$moduleId/sequence'
+      fullPath: '/$moduleId/sequence'
+      preLoaderRoute: typeof ModuleIdSequenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +140,7 @@ const rootRouteChildren: RootRouteChildren = {
   ModuleIdRoute: ModuleIdRoute,
   ModuleIdMatchRoute: ModuleIdMatchRoute,
   ModuleIdQuizRoute: ModuleIdQuizRoute,
+  ModuleIdSequenceRoute: ModuleIdSequenceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
