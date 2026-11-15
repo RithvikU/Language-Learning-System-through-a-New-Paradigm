@@ -131,6 +131,64 @@ export interface OrderFinishedEvent extends ActivityBase {
   durationMs: number;
 }
 
+/** Level 5: a group of verbs appeared. */
+export interface PhraseStartedEvent extends ActivityBase {
+  type: "phrase_started";
+  /** One id per visit to the page, shared by all its groups. */
+  sessionPhraseId: string;
+  groupId: string;
+  itemCount: number;
+  /** 1 the first time, 2 after one restart, … */
+  tryNumber: number;
+}
+
+/** Level 5: one preposition picked. */
+export interface PhraseParticleEvent extends ActivityBase {
+  type: "phrase_particle";
+  sessionPhraseId: string;
+  groupId: string;
+  itemId: string;
+  chosen: string;
+  correct: boolean;
+  /** Mistakes in this try of the group, counting this one. */
+  mistakes: number;
+  msSinceShown: number;
+}
+
+/** Level 5: one verb matched with an object. */
+export interface PhraseMatchEvent extends ActivityBase {
+  type: "phrase_match";
+  sessionPhraseId: string;
+  groupId: string;
+  itemId: string;
+  /** The verb the chosen object belongs to. */
+  objectItemId: string;
+  correct: boolean;
+  mistakes: number;
+  msSinceShown: number;
+}
+
+/** Level 5: too many mistakes, so the group starts again. */
+export interface PhraseRestartEvent extends ActivityBase {
+  type: "phrase_restart";
+  sessionPhraseId: string;
+  groupId: string;
+  mistakes: number;
+  tryNumber: number;
+}
+
+/** Level 5: a group finished, every preposition chosen and every object matched. */
+export interface PhraseFinishedEvent extends ActivityBase {
+  type: "phrase_finished";
+  sessionPhraseId: string;
+  groupId: string;
+  /** Mistakes in the try that finished. */
+  mistakes: number;
+  /** Tries it took (each restart adds one). */
+  tries: number;
+  durationMs: number;
+}
+
 export type ActivityEvent =
   | QuizStartedEvent
   | QuizAnswerEvent
@@ -141,7 +199,12 @@ export type ActivityEvent =
   | OrderStartedEvent
   | OrderVerbEvent
   | OrderCheckEvent
-  | OrderFinishedEvent;
+  | OrderFinishedEvent
+  | PhraseStartedEvent
+  | PhraseParticleEvent
+  | PhraseMatchEvent
+  | PhraseRestartEvent
+  | PhraseFinishedEvent;
 
 /** An event as callers hand it over; the log adds `at` and `sessionId`. */
 export type ActivityInput = ActivityEvent extends infer E

@@ -10,6 +10,7 @@ A learner-centered language learning system built on second-language acquisition
 - **Level 2 · Translate:** pick the Chinese for an English word
 - **Level 3 · Match:** match each verb with what it acts on, one group at a time
 - **Level 4 · Sequence:** choose the right verbs, then put the steps of a recipe in order
+- **Level 5 · Phrases:** choose each verb's preposition, then match it with its object
 
 The site redeploys automatically whenever `main` changes.
 
@@ -18,9 +19,10 @@ The site redeploys automatically whenever `main` changes.
 A learning system built with Dr. Michael Hadzantonis (MH), our project mentor.
 Each module is one topic (Kitchen: 21 verbs at `/#/kitchen`; Golf: 20 verbs at
 `/#/golf`), and each word comes with a video clip or a moving diagram instead of
-a translation. Kitchen has four levels that build on each other: learn the
-words, translate them into Chinese, match them with what they act on, and use
-them in the steps of a recipe. Golf has Level 1 so far.
+a translation. Kitchen has five levels that build on each other: learn the
+words, translate them into Chinese, match them with what they act on, use them
+in the steps of a recipe, and add the right preposition and object ("put in
+the ice cream"). Golf has Level 1 so far.
 
 Every answer is recorded (which word, what the learner chose, right or wrong,
 which try, how long it took) through the activity log in
@@ -70,6 +72,7 @@ Dependency direction: `web → diagrams/ui/content → core`. Nothing depends on
 | Add a module                 | Add `packages/content/src/modules/<id>.json`, list it in `packages/content/src/index.ts`; it is served at `/<id>`.                                                                                                                               |
 | Change Level 3 pairs         | Edit `"matching"` in the module JSON: groups of `{ itemId, phrase }`. Tests reject unknown words and repeated phrases.                                                                                                                           |
 | Change Level 4 steps         | Edit `"ordering"` in the module JSON. One line per step, in the right order; `[Wash\|Push\|*Pour] the milk` marks the right verb with `*`.                                                                                                       |
+| Change Level 5 phrases       | Edit `"phrasal"` in the module JSON: groups of `{ itemId, particle, object }`, e.g. `"particle": "[*in\|around\|to]"`. Leave out `particle` for a verb with no preposition.                                                                      |
 | Add / reorder words          | Edit the module JSON; `items` order is presentation order. `pnpm test` validates it.                                                                                                                                                             |
 | Add a display mode ("taste") | New component in `apps/web/src/features/presentation/modes/`, register in `modes/registry.tsx`.                                                                                                                                                  |
 | Add a diagram kind           | Add its schema to `packages/core/src/schema/diagram.ts`, write + register a renderer in `packages/diagrams`.                                                                                                                                     |

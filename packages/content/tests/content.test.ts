@@ -58,6 +58,14 @@ describe("bundled content", () => {
     ]);
   });
 
+  test("kitchen Level 5 uses every verb once, in four groups", async () => {
+    const kitchen = await createBundledContentSource().getModule("kitchen");
+    const groups = kitchen.phrasal?.groups ?? [];
+    expect(groups).toHaveLength(4);
+    const used = groups.flatMap((group) => group.items.map((entry) => entry.itemId));
+    expect(used.sort()).toEqual(kitchen.items.map((item) => item.id).sort());
+  });
+
   test("lists the bundled modules", async () => {
     const list = await createBundledContentSource().listModules();
     expect(list.map((m) => m.id)).toEqual(["kitchen", "golf"]);

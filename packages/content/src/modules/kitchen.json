@@ -486,5 +486,129 @@
         ]
       }
     ]
+  },
+  "phrasal": {
+    "groups": [
+      {
+        "id": "1",
+        "items": [
+          {
+            "itemId": "put",
+            "particle": "[*in|around|to]",
+            "object": "the ice cream"
+          },
+          {
+            "itemId": "wash",
+            "particle": "[*up|in|to]",
+            "object": "the glasses"
+          },
+          {
+            "itemId": "push",
+            "particle": "[*down|off|around]",
+            "object": "the blender button"
+          },
+          {
+            "itemId": "peel",
+            "particle": "[*off|in|on]",
+            "object": "the banana skin"
+          },
+          {
+            "itemId": "close",
+            "object": "the fridge door"
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "items": [
+          {
+            "itemId": "pour",
+            "particle": "[*in|off|up]",
+            "object": "the milk"
+          },
+          {
+            "itemId": "cut",
+            "particle": "[*up|around|on]",
+            "object": "the strawberries"
+          },
+          {
+            "itemId": "screw",
+            "particle": "[*on|around|to]",
+            "object": "the bottle top"
+          },
+          {
+            "itemId": "open",
+            "particle": "[*up|around|to]",
+            "object": "the bag of berries"
+          },
+          {
+            "itemId": "unplug",
+            "object": "the blender"
+          }
+        ]
+      },
+      {
+        "id": "3",
+        "items": [
+          {
+            "itemId": "mix",
+            "particle": "[*in|off|down]",
+            "object": "the vanilla"
+          },
+          {
+            "itemId": "scrape",
+            "particle": "[*out|on|to]",
+            "object": "the bowl"
+          },
+          {
+            "itemId": "defrost",
+            "object": "the frozen berries"
+          },
+          {
+            "itemId": "stir",
+            "particle": "[*up|off|to]",
+            "object": "the ingredients"
+          },
+          {
+            "itemId": "drink",
+            "particle": "[*up|off|on]",
+            "object": "your milkshake"
+          }
+        ]
+      },
+      {
+        "id": "4",
+        "items": [
+          {
+            "itemId": "add",
+            "particle": "[*in|around|off]",
+            "object": "the sugar"
+          },
+          {
+            "itemId": "plug-in",
+            "verb": "plug",
+            "particle": "[*in|down|on]",
+            "object": "the power cord"
+          },
+          {
+            "itemId": "blend",
+            "particle": "[*up|off|on]",
+            "object": "the fruit and milk"
+          },
+          {
+            "itemId": "unscrew",
+            "object": "the honey jar"
+          },
+          {
+            "itemId": "enjoy",
+            "object": "the sweet taste"
+          },
+          {
+            "itemId": "make",
+            "object": "a milkshake"
+          }
+        ]
+      }
+    ]
   }
 }
