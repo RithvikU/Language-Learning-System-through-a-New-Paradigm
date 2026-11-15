@@ -96,7 +96,19 @@ export interface OrderVerbEvent extends ActivityBase {
   chosen: string;
   correct: boolean;
   attempt: number;
+  /** Wrong verbs in this try of the group, counting this one. */
+  mistakes: number;
   msSinceShown: number;
+}
+
+/** Level 4, part 1: the third wrong verb, so the group's verbs start again. */
+export interface OrderRestartEvent extends ActivityBase {
+  type: "order_restart";
+  sessionOrderId: string;
+  setId: string;
+  mistakes: number;
+  /** 1 for the first try at the verbs, 2 after one restart, … */
+  verbTry: number;
 }
 
 /** Level 4, part 2: the learner checked their order. */
@@ -110,7 +122,7 @@ export interface OrderCheckEvent extends ActivityBase {
   order: string[];
   correctCount: number;
   total: number;
-  /** False when more than three steps were wrong and the learner starts the order again. */
+  /** False when three or more steps were wrong and the learner starts the order again. */
   passed: boolean;
   msSinceShown: number;
 }
@@ -128,6 +140,8 @@ export interface OrderFinishedEvent extends ActivityBase {
   orderTotal: number;
   /** Checks it took to pass (each failed check started the order again). */
   orderTries: number;
+  /** Tries at the verbs (each restart after three wrong verbs adds one). */
+  verbTries: number;
   durationMs: number;
 }
 
@@ -198,6 +212,7 @@ export type ActivityEvent =
   | MatchFinishedEvent
   | OrderStartedEvent
   | OrderVerbEvent
+  | OrderRestartEvent
   | OrderCheckEvent
   | OrderFinishedEvent
   | PhraseStartedEvent
