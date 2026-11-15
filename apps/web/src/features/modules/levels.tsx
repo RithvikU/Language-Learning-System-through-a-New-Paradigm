@@ -7,12 +7,14 @@ import { Link } from "@tanstack/react-router";
  *   1 — learn the words (grid + videos)
  *   2 — pick the translation (quiz)
  *   3 — match each word with what it acts on
+ *   4 — choose the verbs, then put the steps in order
  * A level only appears when the module has the data it needs.
  */
 const LEVELS = [
   { level: 1, label: "Learn", to: "/$moduleId" },
   { level: 2, label: "Translate", to: "/$moduleId/quiz" },
   { level: 3, label: "Match", to: "/$moduleId/match" },
+  { level: 4, label: "Sequence", to: "/$moduleId/sequence" },
 ] as const;
 
 export type Level = (typeof LEVELS)[number]["level"];
@@ -22,9 +24,12 @@ export const canQuiz = (module: Module) =>
 
 export const canMatch = (module: Module) => (module.matching?.groups.length ?? 0) > 0;
 
+export const canOrder = (module: Module) => (module.ordering?.sets.length ?? 0) > 0;
+
 function available(module: Module, level: Level) {
   if (level === 2) return canQuiz(module);
   if (level === 3) return canMatch(module);
+  if (level === 4) return canOrder(module);
   return true;
 }
 

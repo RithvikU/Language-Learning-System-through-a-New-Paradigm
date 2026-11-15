@@ -75,13 +75,68 @@ export interface MatchFinishedEvent extends ActivityBase {
   durationMs: number;
 }
 
+/** Level 4: a learner opened a set of steps. */
+export interface OrderStartedEvent extends ActivityBase {
+  type: "order_started";
+  /** One id per visit to the page, shared by all its sets. */
+  sessionOrderId: string;
+  setId: string;
+  stepCount: number;
+}
+
+/** Level 4, part 1: one try at a missing verb. */
+export interface OrderVerbEvent extends ActivityBase {
+  type: "order_verb";
+  sessionOrderId: string;
+  setId: string;
+  /** The step, e.g. "X-3". */
+  stepId: string;
+  /** Which blank in the step (0 for the first). */
+  blank: number;
+  chosen: string;
+  correct: boolean;
+  attempt: number;
+  msSinceShown: number;
+}
+
+/** Level 4, part 2: the learner checked their order. */
+export interface OrderCheckEvent extends ActivityBase {
+  type: "order_check";
+  sessionOrderId: string;
+  setId: string;
+  /** 1 for the first check of this set, 2 for the second, … */
+  attempt: number;
+  /** Step ids in the order the learner put them. */
+  order: string[];
+  correctCount: number;
+  total: number;
+  msSinceShown: number;
+}
+
+/** Level 4: a set finished, every verb right and every step in place. */
+export interface OrderFinishedEvent extends ActivityBase {
+  type: "order_finished";
+  sessionOrderId: string;
+  setId: string;
+  /** Verbs right on the first try, out of `verbTotal`. */
+  verbFirstTry: number;
+  verbTotal: number;
+  /** How many checks it took to get the order right. */
+  orderChecks: number;
+  durationMs: number;
+}
+
 export type ActivityEvent =
   | QuizStartedEvent
   | QuizAnswerEvent
   | QuizFinishedEvent
   | MatchStartedEvent
   | MatchAttemptEvent
-  | MatchFinishedEvent;
+  | MatchFinishedEvent
+  | OrderStartedEvent
+  | OrderVerbEvent
+  | OrderCheckEvent
+  | OrderFinishedEvent;
 
 /** An event as callers hand it over; the log adds `at` and `sessionId`. */
 export type ActivityInput = ActivityEvent extends infer E

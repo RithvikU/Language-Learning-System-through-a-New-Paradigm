@@ -452,6 +452,42 @@
       "required": [
         "groups"
       ]
+    },
+    "ordering": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sets": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "steps": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "steps"
+            ]
+          }
+        }
+      },
+      "required": [
+        "sets"
+      ]
     }
   },
   "required": [
