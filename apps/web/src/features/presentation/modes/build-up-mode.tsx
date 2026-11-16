@@ -30,24 +30,14 @@ export function BuildUpMode({ items, controller }: PresentationModeProps) {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
           >
-            <TermCard
-              item={item}
-              size="lg"
-              layout="split"
-              position={{ number: index + 1, total: length }}
-            />
+            <TermCard item={item} size="lg" layout="split" />
           </motion.div>
         </AnimatePresence>
         <SequenceNav controller={controller} nextLabel={atFrontier ? "Add next" : "Next"} />
       </div>
 
       <aside aria-label="Revealed so far" className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between">
-          <h3 className="text-sm font-medium">Revealed so far</h3>
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">
-            {revealed} / {length}
-          </span>
-        </div>
+        <h3 className="text-sm font-medium">Revealed so far</h3>
         <ol className="flex flex-col gap-1.5">
           <AnimatePresence initial={false}>
             {items.slice(0, revealed).map((entry, i) => (
@@ -86,13 +76,11 @@ export function BuildUpMode({ items, controller }: PresentationModeProps) {
             ))}
           </AnimatePresence>
         </ol>
-        {allRevealed ? (
+        {allRevealed && (
           <Button variant="outline" onClick={controller.restart} className="self-start">
             <RotateCcwIcon data-icon="inline-start" />
             Start over
           </Button>
-        ) : (
-          <p className="px-3 text-xs text-muted-foreground">{length - revealed} more to come</p>
         )}
       </aside>
     </div>

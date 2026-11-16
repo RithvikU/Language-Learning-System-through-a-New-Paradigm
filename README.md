@@ -6,11 +6,11 @@ A learner-centered language learning system built on second-language acquisition
 
 **https://cse472-language-learning.vercel.app/#/kitchen**
 
-- **Level 1 · Learn:** the 21 kitchen verbs with their videos
-- **Level 2 · Translate:** pick the Chinese for an English word
-- **Level 3 · Match:** match each verb with what it acts on, one group at a time
-- **Level 4 · Sequence:** choose the right verbs, then put the steps of a recipe in order
-- **Level 5 · Phrases:** choose each verb's preposition, then match it with its object
+- **Stage 1 · Learn:** the 21 kitchen verbs with their videos
+- **Stage 2 · Translate:** pick the Chinese for an English word
+- **Stage 3 · Match:** match each verb with what it acts on, one group at a time
+- **Stage 4 · Sequence:** choose the right verbs, then put the steps of a recipe in order
+- **Stage 5 · Phrases:** choose each verb's preposition, then match it with its object
 
 The site redeploys automatically whenever `main` changes.
 
@@ -93,7 +93,8 @@ Dependency direction: `web → diagrams/ui/content → core`. Nothing depends on
   - _Build up_ — each step adds a word while earlier ones stay listed (our
     proposal for the third taste; easy to swap).
 - **Diagram spec** — data describing a moving diagram (`kind` + parameters);
-  renderers in `@mh/diagrams` draw it. Respects `prefers-reduced-motion`.
+  renderers in `@mh/diagrams` draw it. Respects `prefers-reduced-motion`, except
+  video clips, which still play when the learner taps a word.
 
 ## Open questions for MH
 

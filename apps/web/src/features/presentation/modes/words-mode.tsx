@@ -50,12 +50,7 @@ export function WordsMode({ items, controller }: PresentationModeProps) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[calc(100svh-2rem)] gap-6 overflow-y-auto p-5 sm:max-w-2xl sm:p-6">
           <DialogTitle className="sr-only">{current.lemma}</DialogTitle>
-          <TermCard
-            key={current.id}
-            item={current}
-            size="lg"
-            position={{ number: index + 1, total: items.length }}
-          />
+          <TermCard key={current.id} item={current} size="lg" />
           <SequenceNav controller={controller} />
         </DialogContent>
       </Dialog>

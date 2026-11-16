@@ -52,7 +52,7 @@ export function LearnView({
               className="flex-1"
               aria-label="Words seen"
             />
-            <span className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+            <span className="text-base font-medium whitespace-nowrap tabular-nums">
               {revealed}/{length} seen
             </span>
           </div>
