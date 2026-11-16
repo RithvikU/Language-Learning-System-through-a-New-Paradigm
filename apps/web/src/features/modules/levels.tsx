@@ -13,6 +13,9 @@ import { ModuleScope } from "./module-scope.tsx";
  *   5 — choose each verb's preposition, then match its object
  * A level only appears when the module has the data it needs.
  */
+/** What the learner sees each level called. Michael's 11/16 spec: "Stage 1: …". */
+const LEVEL_WORD = "Stage";
+
 const LEVELS = [
   { level: 1, label: "Learn", to: "/$moduleId" },
   { level: 2, label: "Translate", to: "/$moduleId/quiz" },
@@ -63,7 +66,7 @@ export function LevelPage({
       <header className="flex flex-col items-center gap-4 pb-6 text-center sm:gap-5">
         {levels.length > 1 && (
           <nav
-            aria-label="Levels"
+            aria-label={`${LEVEL_WORD}s`}
             className="flex max-w-full items-center overflow-x-auto rounded-full border bg-card p-1 text-sm shadow-xs"
           >
             {levels.map((entry) => {
@@ -85,7 +88,7 @@ export function LevelPage({
                   )}
                 >
                   <span className="font-semibold whitespace-nowrap">
-                    <span className="sr-only sm:not-sr-only">Level </span>
+                    <span className="sr-only sm:not-sr-only">{LEVEL_WORD} </span>
                     {entry.level}
                   </span>
                   <span className="hidden sm:inline">· {entry.label}</span>
@@ -99,7 +102,7 @@ export function LevelPage({
             {module.title}
           </p>
           <h1 className="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            Level {here.level}: {here.label}
+            {LEVEL_WORD} {here.level}: {here.label}
           </h1>
           {subtitle && <p className="text-muted-foreground">{subtitle}</p>}
         </div>
