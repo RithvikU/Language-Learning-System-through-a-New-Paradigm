@@ -2,14 +2,7 @@ import { type ActivityLog, type Module, type StepCard, type StepPart, ordering }
 import { Button } from "@mh/ui/components/button";
 import { Progress } from "@mh/ui/components/progress";
 import { cn } from "@mh/ui/lib/utils";
-import {
-  ArrowRightIcon,
-  CheckIcon,
-  ListOrderedIcon,
-  RotateCcwIcon,
-  Undo2Icon,
-  XIcon,
-} from "lucide-react";
+import { ArrowRightIcon, CheckIcon, ListOrderedIcon, RotateCcwIcon, Undo2Icon } from "lucide-react";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { newId } from "@/app/activity-log.ts";
 
@@ -22,8 +15,7 @@ interface SetResult {
   setId: string;
   verbFirstTry: number;
   verbTotal: number;
-  orderCorrect: number;
-  orderTotal: number;
+  orderChecks: number;
   orderTries: number;
 }
 
@@ -35,12 +27,10 @@ const blankKey = (cardId: string, blank: number) => `${cardId}:${blank}`;
  *      choices underneath. Wrong picks flash red and are crossed out; the
  *      third wrong pick starts the verbs again, cards and choices reshuffled.
  *   2. Put them in order: tap steps on the left to add them to the numbered
- *      order on the right; tap a placed step to take it back. Then check:
- *      - three or more steps wrong: every step goes back, reshuffled, and the
- *        order starts again. Nothing shows which steps were right, so learners
- *        can't keep the right ones and guess the rest.
- *      - fewer than three wrong: the group is scored, each step is marked right
- *        or wrong, and the right order is shown.
+ *      order on the right; tap a placed step to take it back, then check.
+ *      A check that isn't all right is a mistake: it only says how many steps
+ *      are out of place, never which ones. The third wrong check starts the
+ *      order again with the steps reshuffled; the verbs stay done.
  * Every verb try and every check is logged.
  */
 export function OrderingView({ module, activity }: { module: Module; activity: ActivityLog }) {
@@ -66,12 +56,16 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
   const [verbsRestarted, setVerbsRestarted] = useState(false);
   /** The slot (1-based) each placed card is in. */
   const [numbers, setNumbers] = useState<Record<string, number>>({});
-  /** After the one check: whether each card was in its right place. */
-  const [checked, setChecked] = useState<Record<string, boolean> | null>(null);
-  /** Checks made on this group's order so far. */
-  const [tries, setTries] = useState(0);
-  /** Steps wrong at the last failed check, shown until the learner moves a step. */
-  const [failedWrong, setFailedWrong] = useState(0);
+  /** Checks of this group's order, across restarts. */
+  const [orderChecks, setOrderChecks] = useState(0);
+  /** Wrong checks in this try at the order. */
+  const [failedChecks, setFailedChecks] = useState(0);
+  /** 1 for the first try at the order, 2 after one restart, … */
+  const [orderTry, setOrderTry] = useState(1);
+  /** What the last check said, shown until the learner moves a step. */
+  const [orderNote, setOrderNote] = useState<
+    { kind: "wrong"; wrong: number } | { kind: "restart" } | null
+  >(null);
   /** The steps' order in the Steps list after a failed check reshuffles them. */
   const [dealt, setDealt] = useState<StepCard[] | null>(null);
   const [results, setResults] = useState<SetResult[]>([]);
@@ -134,8 +128,9 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
         moduleId: module.id,
         sessionOrderId,
         setId: round.setId,
+        part: "verbs",
         mistakes,
-        verbTry,
+        tryNumber: verbTry,
       });
       setTried({});
       setSolved(new Set());
@@ -154,7 +149,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
   /** Moves a step into the first empty slot, or takes it back out. */
   const toggleCard = (cardId: string) => {
     if (!round || phase !== "order") return;
-    setFailedWrong(0);
+    setOrderNote(null);
     setNumbers((prev) => {
       if (prev[cardId]) {
         const { [cardId]: _removed, ...rest } = prev;
@@ -168,8 +163,9 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
   };
 
   /**
-   * Checks the order. More than three wrong: start the order again, reshuffled.
-   * Otherwise: score it, mark each step, and show the right order.
+   * Checks the order. All in place: the group is done. Otherwise it's a
+   * mistake: say how many are out of place (not which), and on the third
+   * wrong check start the order again, reshuffled.
    */
   const check = () => {
     if (!round || !allPlaced) return;
@@ -177,12 +173,11 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       .sort(([, a], [, b]) => a - b)
       .map(([id]) => id);
     const result = ordering.checkOrder(round, order);
-    const orderCorrect = Object.values(result).filter(Boolean).length;
-    const orderTotal = round.cards.length;
-    const passed = ordering.passes(result);
-    const attempt = tries + 1;
+    const correctCount = Object.values(result).filter(Boolean).length;
+    const passed = ordering.allInPlace(result);
+    const attempt = orderChecks + 1;
     const now = Date.now();
-    setTries(attempt);
+    setOrderChecks(attempt);
     activity.record({
       type: "order_check",
       moduleId: module.id,
@@ -190,17 +185,36 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       setId: round.setId,
       attempt,
       order,
-      correctCount: orderCorrect,
-      total: orderTotal,
+      correctCount,
+      total: round.cards.length,
       passed,
       msSinceShown: now - shownAt.current,
     });
+
     if (!passed) {
-      setNumbers({});
-      setDealt(ordering.redeal(round).cards);
-      setFailedWrong(orderTotal - orderCorrect);
+      const failed = failedChecks + 1;
+      if (ordering.tooManyMistakes(failed)) {
+        activity.record({
+          type: "order_restart",
+          moduleId: module.id,
+          sessionOrderId,
+          setId: round.setId,
+          part: "order",
+          mistakes: failed,
+          tryNumber: orderTry,
+        });
+        setNumbers({});
+        setDealt(ordering.redeal(round).cards);
+        setFailedChecks(0);
+        setOrderTry((n) => n + 1);
+        setOrderNote({ kind: "restart" });
+      } else {
+        setFailedChecks(failed);
+        setOrderNote({ kind: "wrong", wrong: round.cards.length - correctCount });
+      }
       return;
     }
+
     const verbFirstTry = round.cards.reduce(
       (sum, card) =>
         sum +
@@ -215,12 +229,11 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
         setId: round.setId,
         verbFirstTry,
         verbTotal: blankTotal,
-        orderCorrect,
-        orderTotal,
-        orderTries: attempt,
+        orderChecks: attempt,
+        orderTries: orderTry,
       },
     ]);
-    setChecked(result);
+    setOrderNote(null);
     setPhase("done");
     activity.record({
       type: "order_finished",
@@ -229,10 +242,9 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       setId: round.setId,
       verbFirstTry,
       verbTotal: blankTotal,
-      orderCorrect,
-      orderTotal,
-      orderTries: attempt,
       verbTries: verbTry,
+      orderChecks: attempt,
+      orderTries: orderTry,
       durationMs: now - shownAt.current,
     });
   };
@@ -245,9 +257,10 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
     setVerbTry(1);
     setVerbsRestarted(false);
     setNumbers({});
-    setChecked(null);
-    setTries(0);
-    setFailedWrong(0);
+    setOrderChecks(0);
+    setFailedChecks(0);
+    setOrderTry(1);
+    setOrderNote(null);
     setDealt(null);
   };
 
@@ -268,17 +281,14 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
     return (
       <section className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center">
         <p className="text-sm text-muted-foreground">All groups done</p>
-        <p className="text-3xl font-semibold tabular-nums">
-          {results.reduce((sum, r) => sum + r.orderCorrect, 0)} of{" "}
-          {results.reduce((sum, r) => sum + r.orderTotal, 0)} steps in the right place
-        </p>
+        <p className="text-3xl font-semibold">All in order!</p>
         <ul className="flex w-full flex-col divide-y rounded-2xl border bg-card px-4 text-left">
           {results.map((r, i) => (
             <li key={r.setId} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
               <span className="font-medium">Group {i + 1}</span>
               <span className="text-sm text-muted-foreground tabular-nums">
-                verbs {r.verbFirstTry}/{r.verbTotal} first try · order {r.orderCorrect}/
-                {r.orderTotal} · {r.orderTries} {r.orderTries === 1 ? "try" : "tries"}
+                verbs {r.verbFirstTry}/{r.verbTotal} first try · order in {r.orderChecks}{" "}
+                {r.orderChecks === 1 ? "check" : "checks"}
               </span>
             </li>
           ))}
@@ -299,7 +309,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       : phase === "order"
         ? 50 + (Object.keys(numbers).length / round.cards.length) * 50
         : 100;
-  const orderCorrect = checked ? Object.values(checked).filter(Boolean).length : 0;
+  const mistakes = phase === "verbs" ? verbMistakes : failedChecks;
   const pool = (dealt ?? round.cards).filter((card) => !numbers[card.id]);
   const bySlot = new Map(
     round.cards.filter((card) => numbers[card.id]).map((card) => [numbers[card.id]!, card]),
@@ -312,10 +322,10 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="flex items-center gap-4 text-sm">
             <span className="font-medium">Group {index + 1}</span>
-            {phase === "verbs" && (
+            {phase !== "done" && (
               <span
                 className="flex items-center gap-2 text-muted-foreground"
-                aria-label={`${verbMistakes} of ${ordering.MISTAKE_LIMIT} mistakes; the last one restarts the verbs`}
+                aria-label={`${mistakes} of ${ordering.MISTAKE_LIMIT} mistakes; the last one restarts the ${phase === "verbs" ? "verbs" : "order"}`}
               >
                 Mistakes
                 <span className="flex gap-1">
@@ -324,7 +334,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
                       key={i}
                       className={cn(
                         "size-2.5 rounded-full border",
-                        i < verbMistakes
+                        i < mistakes
                           ? "border-destructive bg-destructive"
                           : "border-muted-foreground/40",
                       )}
@@ -360,7 +370,9 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
         <p
           className={cn(
             "text-sm",
-            phase === "verbs" && verbsRestarted ? "text-destructive" : "text-muted-foreground",
+            (phase === "verbs" && verbsRestarted) || (phase === "order" && orderNote)
+              ? "text-destructive"
+              : "text-muted-foreground",
           )}
           aria-live="polite"
         >
@@ -369,9 +381,12 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
               ? `That was ${ordering.MISTAKE_LIMIT} wrong verbs, so the verbs started again.`
               : `Choose the right verb for each step · ${solved.size} of ${blankTotal} done · ${ordering.MISTAKE_LIMIT} wrong and you start again`)}
           {phase === "order" &&
-            `Tap the steps in the order you'd do them. Tap a placed step to take it back. If ${ordering.MISTAKE_LIMIT} or more are in the wrong place, you start the order again.`}
-          {phase === "done" &&
-            `${orderCorrect} of ${round.cards.length} steps in the right place. Compare your order with the right one.`}
+            (orderNote?.kind === "restart"
+              ? `That was ${ordering.MISTAKE_LIMIT} wrong checks, so the order started again with the steps shuffled.`
+              : orderNote?.kind === "wrong"
+                ? `${orderNote.wrong} ${orderNote.wrong === 1 ? "step is" : "steps are"} in the wrong place. Move some and check again.`
+                : `Tap the steps in the order you'd do them. Tap a placed step to take it back. ${ordering.MISTAKE_LIMIT} wrong checks and the order starts again.`)}
+          {phase === "done" && "All in order!"}
         </p>
       </div>
 
@@ -452,56 +467,22 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
         </div>
       )}
 
-      {phase === "done" && checked && (
-        <div className="grid items-start gap-5 md:grid-cols-2">
-          <Panel title="Your order" note={`${orderCorrect}/${round.cards.length} right`}>
-            <ol className="flex flex-col gap-2">
-              {[...bySlot.entries()]
-                .sort(([a], [b]) => a - b)
-                .map(([slot, card]) => {
-                  const right = checked[card.id];
-                  return (
-                    <li
-                      key={slot}
-                      aria-label={`Step ${slot}: ${ordering.stepText(card)}, ${right ? "right place" : `belongs at step ${card.position}`}`}
-                      className={cn(
-                        "flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2",
-                        right
-                          ? "border-emerald-500/60 bg-emerald-500/10"
-                          : "border-destructive/50 bg-destructive/10",
-                      )}
-                    >
-                      <SlotNumber value={slot} state={right ? "right" : "wrong"} />
-                      <span className="flex-1">{ordering.stepText(card)}</span>
-                      {right ? (
-                        <CheckIcon className="size-4 shrink-0 text-emerald-500" />
-                      ) : (
-                        <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                          <XIcon className="size-4 text-destructive" />
-                          step {card.position}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-            </ol>
-          </Panel>
-          <Panel title="Right order">
-            <ol className="flex flex-col gap-2">
-              {[...round.cards]
-                .sort((a, b) => a.position - b.position)
-                .map((card) => (
-                  <li
-                    key={card.id}
-                    className="flex min-h-12 items-center gap-3 rounded-xl border bg-card px-3 py-2"
-                  >
-                    <SlotNumber value={card.position} state="set" />
-                    <span>{ordering.stepText(card)}</span>
-                  </li>
-                ))}
-            </ol>
-          </Panel>
-        </div>
+      {phase === "done" && (
+        <Panel title="In order">
+          <ol className="flex flex-col gap-2">
+            {[...round.cards]
+              .sort((a, b) => a.position - b.position)
+              .map((card) => (
+                <li
+                  key={card.id}
+                  className="flex min-h-12 items-center gap-3 rounded-xl border border-emerald-500/60 bg-emerald-500/10 px-3 py-2"
+                >
+                  <SlotNumber value={card.position} state="right" />
+                  <span>{ordering.stepText(card)}</span>
+                </li>
+              ))}
+          </ol>
+        </Panel>
       )}
 
       <div className="flex min-h-10 flex-wrap items-center justify-center gap-4">
@@ -513,12 +494,8 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
         )}
         {phase === "order" && (
           <>
-            {failedWrong > 0 && (
-              <span className="text-sm text-destructive" aria-live="polite">
-                {failedWrong} steps were in the wrong place, so the order starts again.
-              </span>
-            )}
-            <Button onClick={check} disabled={!allPlaced}>
+            {/* After a wrong check, move a step before checking again. */}
+            <Button onClick={check} disabled={!allPlaced || orderNote?.kind === "wrong"}>
               Check order
             </Button>
           </>
@@ -660,13 +637,7 @@ function Panel({
 }
 
 /** The step number at the start of a slot. */
-function SlotNumber({
-  value,
-  state,
-}: {
-  value: number;
-  state: "empty" | "set" | "right" | "wrong";
-}) {
+function SlotNumber({ value, state }: { value: number; state: "empty" | "set" | "right" }) {
   return (
     <span
       className={cn(
@@ -674,7 +645,6 @@ function SlotNumber({
         state === "empty" && "border-dashed border-muted-foreground/50",
         state === "set" && "border-primary bg-primary text-primary-foreground",
         state === "right" && "border-emerald-500 bg-emerald-500 text-white",
-        state === "wrong" && "border-destructive bg-destructive text-white",
       )}
     >
       {value}

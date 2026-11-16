@@ -3,7 +3,7 @@ import {
   MISTAKE_LIMIT,
   buildOrderingRounds,
   checkOrder,
-  passes,
+  allInPlace,
   tooManyMistakes,
   redeal,
   stepText,
@@ -101,16 +101,15 @@ describe("rounds", () => {
   });
 });
 
-describe("passes", () => {
+describe("allInPlace", () => {
   const result = (wrong: number) =>
     Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`X-${i + 1}`, i >= wrong]));
 
-  test("up to two wrong passes, three or more fails", () => {
+  test("only an order with every step in place passes", () => {
     expect(MISTAKE_LIMIT).toBe(3);
-    expect(passes(result(0))).toBe(true);
-    expect(passes(result(2))).toBe(true);
-    expect(passes(result(3))).toBe(false);
-    expect(passes(result(10))).toBe(false);
+    expect(allInPlace(result(0))).toBe(true);
+    expect(allInPlace(result(1))).toBe(false);
+    expect(allInPlace(result(10))).toBe(false);
   });
 });
 

@@ -101,14 +101,16 @@ export interface OrderVerbEvent extends ActivityBase {
   msSinceShown: number;
 }
 
-/** Level 4, part 1: the third wrong verb, so the group's verbs start again. */
+/** Level 4: three mistakes, so a part of the group starts again, reshuffled. */
 export interface OrderRestartEvent extends ActivityBase {
   type: "order_restart";
   sessionOrderId: string;
   setId: string;
+  /** "verbs": three wrong verbs. "order": three wrong checks (the verbs stay done). */
+  part: "verbs" | "order";
   mistakes: number;
-  /** 1 for the first try at the verbs, 2 after one restart, … */
-  verbTry: number;
+  /** 1 for the first try at that part, 2 after one restart, … */
+  tryNumber: number;
 }
 
 /** Level 4, part 2: the learner checked their order. */
@@ -116,13 +118,13 @@ export interface OrderCheckEvent extends ActivityBase {
   type: "order_check";
   sessionOrderId: string;
   setId: string;
-  /** 1 for the first try at this set's order, 2 for the second, … */
+  /** 1 for the first check of this set, 2 for the second, … (across restarts). */
   attempt: number;
   /** Step ids in the order the learner put them. */
   order: string[];
   correctCount: number;
   total: number;
-  /** False when three or more steps were wrong and the learner starts the order again. */
+  /** True when every step is in place. A wrong check is a mistake; the third restarts the order. */
   passed: boolean;
   msSinceShown: number;
 }
@@ -135,10 +137,9 @@ export interface OrderFinishedEvent extends ActivityBase {
   /** Verbs right on the first try, out of `verbTotal`. */
   verbFirstTry: number;
   verbTotal: number;
-  /** Steps in the right place at the passing check, out of `orderTotal`. */
-  orderCorrect: number;
-  orderTotal: number;
-  /** Checks it took to pass (each failed check started the order again). */
+  /** Checks it took to get every step in place, across restarts. */
+  orderChecks: number;
+  /** Tries at the order (each restart after three wrong checks adds one). */
   orderTries: number;
   /** Tries at the verbs (each restart after three wrong verbs adds one). */
   verbTries: number;

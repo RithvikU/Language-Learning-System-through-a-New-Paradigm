@@ -10,12 +10,12 @@ import { parseStep, type OrderingSet, type StepPart } from "./schema/ordering.ts
 
 /**
  * Level 4's limit, as MH set it: the third wrong verb in a group starts the
- * verbs again, and an order with three or more steps in the wrong place starts
- * the order again. Both come back reshuffled.
+ * verbs again, and the third wrong check of the order starts the order again
+ * (the verbs stay done). Both come back reshuffled.
  */
 export const MISTAKE_LIMIT = 3;
 
-/** True once the verb mistakes in a group reach the limit. */
+/** True once the mistakes (wrong verbs, or wrong checks) reach the limit. */
 export const tooManyMistakes = (mistakes: number) => mistakes >= MISTAKE_LIMIT;
 
 export interface StepCard {
@@ -96,7 +96,7 @@ export function redeal(round: OrderingRound, random: Random = Math.random): Orde
   return { ...round, cards: deal(round.cards, random) };
 }
 
-/** Whether a checked order passes: fewer than `MISTAKE_LIMIT` steps out of place. */
-export function passes(result: Record<string, boolean>): boolean {
-  return Object.values(result).filter((right) => !right).length < MISTAKE_LIMIT;
+/** Whether a checked order has every step in its place. */
+export function allInPlace(result: Record<string, boolean>): boolean {
+  return Object.values(result).every(Boolean);
 }
