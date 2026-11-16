@@ -30,12 +30,7 @@ export function BuildUpMode({ items, controller }: PresentationModeProps) {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
           >
-            <TermCard
-              item={item}
-              size="lg"
-              layout="split"
-              position={{ number: index + 1, total: length }}
-            />
+            <TermCard item={item} size="lg" layout="split" />
           </motion.div>
         </AnimatePresence>
         <SequenceNav controller={controller} nextLabel={atFrontier ? "Add next" : "Next"} />

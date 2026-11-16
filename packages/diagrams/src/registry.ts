@@ -8,12 +8,29 @@ import type { DiagramRenderer, DiagramRendererProps } from "./types.ts";
  * and registering it (see `renderers/index.ts`).
  */
 const renderers = new Map<string, DiagramRenderer<never>>();
+/** Kinds that play even when the user prefers reduced motion. */
+const playsWithReducedMotion = new Set<string>();
+
+export interface RegisterDiagramOptions {
+  /**
+   * Keep playing when the user prefers reduced motion. For real clips the
+   * learner chose to watch, where the motion is the content, not decoration.
+   */
+  playsWithReducedMotion?: boolean;
+}
 
 export function registerDiagram<K extends DiagramKind>(
   kind: K,
   renderer: DiagramRenderer<DiagramSpecOfKind<K>>,
+  options: RegisterDiagramOptions = {},
 ): void {
   renderers.set(kind, renderer as DiagramRenderer<never>);
+  if (options.playsWithReducedMotion) playsWithReducedMotion.add(kind);
+  else playsWithReducedMotion.delete(kind);
+}
+
+export function diagramPlaysWithReducedMotion(kind: string): boolean {
+  return playsWithReducedMotion.has(kind);
 }
 
 export function hasDiagramRenderer(kind: string): boolean {

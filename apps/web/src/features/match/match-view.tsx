@@ -179,7 +179,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   const clip = clipId ? module.items.find((item) => item.id === clipId) : undefined;
 
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-6">
+    <section className="mx-auto flex max-w-4xl flex-col gap-6">
       <div className="flex items-center gap-3">
         <span className="text-sm font-medium whitespace-nowrap">
           Round {index + 1} of {rounds.length}
@@ -213,7 +213,8 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
             Tap a word, then the phrase that goes with it.
           </p>
 
-          <div className="grid grid-cols-2 gap-3 sm:gap-6">
+          {/* Words are short, phrases longer: give the words the narrower column. */}
+          <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 sm:gap-4">
             <ul className="flex flex-col gap-2" aria-label="Words">
               {round.words.map((word, i) => {
                 const isMatched = matched.includes(word.itemId);

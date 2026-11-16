@@ -38,12 +38,7 @@ export function FocusMode({ items, controller }: PresentationModeProps) {
             exit="exit"
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
           >
-            <TermCard
-              item={item}
-              size="lg"
-              layout="split"
-              position={{ number: index + 1, total: items.length }}
-            />
+            <TermCard item={item} size="lg" layout="split" />
           </motion.div>
         </AnimatePresence>
       </div>

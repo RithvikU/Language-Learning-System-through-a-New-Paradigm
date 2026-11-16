@@ -1,6 +1,5 @@
 import type { LexicalItem } from "@mh/core";
 import { Button } from "@mh/ui/components/button";
-import { Kbd } from "@mh/ui/components/kbd";
 import { cn } from "@mh/ui/lib/utils";
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -40,7 +39,7 @@ export function SequenceDots({
   );
 }
 
-/** Previous / next buttons with keyboard hints. `nextLabel` lets modes rename "Next". */
+/** Previous / next buttons (←/→ also work). `nextLabel` lets modes rename "Next". */
 export function SequenceNav({
   controller,
   nextLabel = "Next",
@@ -62,7 +61,6 @@ export function SequenceNav({
       >
         <ArrowLeftIcon data-icon="inline-start" />
         Previous
-        <Kbd className="ml-1 hidden sm:inline-flex">←</Kbd>
       </Button>
       <div className="min-w-0 flex-1">{children}</div>
       <Button
@@ -72,9 +70,6 @@ export function SequenceNav({
         aria-keyshortcuts="ArrowRight"
       >
         {nextLabel}
-        <Kbd className="ml-1 hidden bg-primary-foreground/15 text-primary-foreground sm:inline-flex">
-          →
-        </Kbd>
         <ArrowRightIcon data-icon="inline-end" />
       </Button>
     </div>

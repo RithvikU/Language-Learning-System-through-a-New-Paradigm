@@ -1,10 +1,13 @@
 import type { DiagramSpec } from "@mh/core";
 import { useReducedMotion } from "motion/react";
-import { renderDiagram } from "./registry.ts";
+import { diagramPlaysWithReducedMotion, renderDiagram } from "./registry.ts";
 
 export interface DiagramProps {
   spec: DiagramSpec | undefined;
-  /** Defaults to true. Ignored (treated as false) when the user prefers reduced motion. */
+  /**
+   * Defaults to true. Treated as false when the user prefers reduced motion,
+   * unless the kind is registered to play anyway (video clips).
+   */
   playing?: boolean;
   /** Accessible description, typically the lemma ("Diagram: swing"). */
   label: string;
@@ -20,7 +23,8 @@ export const DIAGRAM_ASPECT_RATIO = 16 / 10;
  */
 export function Diagram({ spec, playing = true, label, className }: DiagramProps) {
   const reducedMotion = useReducedMotion() ?? false;
-  const content = spec ? renderDiagram({ spec, playing: playing && !reducedMotion, label }) : null;
+  const still = reducedMotion && !(spec && diagramPlaysWithReducedMotion(spec.kind));
+  const content = spec ? renderDiagram({ spec, playing: playing && !still, label }) : null;
 
   return (
     <div

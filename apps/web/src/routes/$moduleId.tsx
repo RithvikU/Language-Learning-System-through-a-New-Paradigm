@@ -36,7 +36,7 @@ function LearnPage() {
   );
 
   return (
-    <LevelPage module={module} current={1} subtitle={`${module.items.length} words`}>
+    <LevelPage module={module} current={1}>
       {/* Keyed so position state resets when switching modules. */}
       <LearnView key={module.id} module={module} at={at} onAtChange={onAtChange} />
     </LevelPage>

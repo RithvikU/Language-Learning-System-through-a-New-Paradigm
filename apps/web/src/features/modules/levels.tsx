@@ -98,9 +98,6 @@ export function LevelPage({
           </nav>
         )}
         <div className="flex flex-col items-center gap-1">
-          <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-            {module.title}
-          </p>
           <h1 className="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             {LEVEL_WORD} {here.level}: {here.label}
           </h1>

@@ -13,5 +13,6 @@ export function registerBuiltInDiagrams(): void {
   registerDiagram("golfer", GolferDiagram);
   registerDiagram("closeup", CloseupDiagram);
   registerDiagram("frames", FramesDiagram);
-  registerDiagram("video", VideoDiagram);
+  // A clip plays when the learner taps its word, even with reduced motion on.
+  registerDiagram("video", VideoDiagram, { playsWithReducedMotion: true });
 }
