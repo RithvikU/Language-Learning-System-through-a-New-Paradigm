@@ -3,8 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { z } from "zod";
-import { ModuleHeader } from "@/features/modules/levels.tsx";
-import { ModuleScope } from "@/features/modules/module-scope.tsx";
+import { LevelPage } from "@/features/modules/levels.tsx";
 import { moduleQuery } from "@/features/modules/queries.ts";
 import { LearnView } from "@/features/presentation/learn-view.tsx";
 
@@ -37,10 +36,9 @@ function LearnPage() {
   );
 
   return (
-    <ModuleScope module={module} className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6">
-      <ModuleHeader module={module} current={1} subtitle={`${module.items.length} words`} />
+    <LevelPage module={module} current={1} subtitle={`${module.items.length} words`}>
       {/* Keyed so position state resets when switching modules. */}
       <LearnView key={module.id} module={module} at={at} onAtChange={onAtChange} />
-    </ModuleScope>
+    </LevelPage>
   );
 }

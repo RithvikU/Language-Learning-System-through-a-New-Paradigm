@@ -1,8 +1,7 @@
 import { ContentNotFoundError } from "@mh/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { canPhrase, ModuleHeader } from "@/features/modules/levels.tsx";
-import { ModuleScope } from "@/features/modules/module-scope.tsx";
+import { canPhrase, LevelPage } from "@/features/modules/levels.tsx";
 import { moduleQuery } from "@/features/modules/queries.ts";
 import { PhrasalView } from "@/features/phrasal/phrasal-view.tsx";
 
@@ -28,10 +27,13 @@ function PhrasesPage() {
   const { data: module } = useSuspenseQuery(moduleQuery(content, moduleId));
 
   return (
-    <ModuleScope module={module} className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6">
-      <ModuleHeader module={module} current={5} subtitle="Phrases" />
+    <LevelPage
+      module={module}
+      current={5}
+      subtitle="Add each verb's preposition, then match it with its object."
+    >
       {/* Keyed so a fresh set of groups starts when switching modules. */}
       <PhrasalView key={module.id} module={module} activity={activity} />
-    </ModuleScope>
+    </LevelPage>
   );
 }

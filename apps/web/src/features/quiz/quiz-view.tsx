@@ -3,7 +3,7 @@ import { Button } from "@mh/ui/components/button";
 import { Kbd } from "@mh/ui/components/kbd";
 import { Progress } from "@mh/ui/components/progress";
 import { cn } from "@mh/ui/lib/utils";
-import { CheckIcon, RotateCcwIcon, XIcon } from "lucide-react";
+import { CheckIcon, FlameIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { newId } from "@/app/activity-log.ts";
 
@@ -40,6 +40,8 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
   const [index, setIndex] = useState(0);
   const [tried, setTried] = useState<string[]>([]);
   const [outcomes, setOutcomes] = useState<QuestionOutcome[]>([]);
+  /** Running score for this visit; it carries over from one word to the next. */
+  const [tally, setTally] = useState({ answered: 0, firstTry: 0, streak: 0 });
   /** When the current question appeared; set by the effect below. */
   const shownAt = useRef(0);
 
@@ -76,7 +78,15 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
         attempt: attempts.length,
         msSinceShown: Date.now() - shownAt.current,
       });
-      if (correct) setOutcomes((prev) => [...prev, { itemId: question.itemId, attempts }]);
+      if (correct) {
+        setOutcomes((prev) => [...prev, { itemId: question.itemId, attempts }]);
+        const first = attempts.length === 1;
+        setTally((prev) => ({
+          answered: prev.answered + 1,
+          firstTry: prev.firstTry + (first ? 1 : 0),
+          streak: first ? prev.streak + 1 : 0,
+        }));
+      }
     },
     [activity, module.id, question, run.id, solved, tried],
   );
@@ -126,11 +136,28 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
     setOutcomes([]);
   };
 
+  const scoreBar = tally.answered > 0 && (
+    <div className="flex items-center justify-center gap-3 text-sm" aria-live="polite">
+      <span className="rounded-full border bg-card px-3 py-1">
+        Score{" "}
+        <span className="font-semibold tabular-nums">
+          {tally.firstTry}/{tally.answered}
+        </span>
+      </span>
+      {tally.streak >= 2 && (
+        <span className="flex items-center gap-1 rounded-full bg-module-soft px-3 py-1 font-medium text-module-foreground">
+          <FlameIcon className="size-4" />
+          {tally.streak} in a row
+        </span>
+      )}
+    </div>
+  );
+
   if (finished) {
     const lemma = (id: string) => module.items.find((item) => item.id === id);
     return (
-      <section className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center">
-        <p className="text-sm text-muted-foreground">Finished</p>
+      <section className="mx-auto flex max-w-xl flex-col items-center gap-6 py-6 text-center">
+        {scoreBar}
         {score.total === 1 ? (
           <p className="text-3xl font-semibold">
             {score.firstTry === 1 ? "Right on the first try!" : "Got it!"}
@@ -176,7 +203,8 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
   if (!question) return null;
 
   return (
-    <section className="mx-auto flex max-w-2xl flex-col gap-8">
+    <section className="mx-auto flex max-w-2xl flex-col gap-6">
+      {scoreBar}
       {/* A counter only means something when a quiz has more than one word. */}
       {run.questions.length > 1 && (
         <div className="flex items-center gap-3">
@@ -191,7 +219,7 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
         </div>
       )}
 
-      <div className="flex flex-col items-center gap-2 py-6 text-center">
+      <div className="flex flex-col items-center gap-2 py-2 text-center">
         <p className="text-sm text-muted-foreground">Pick the Chinese for</p>
         <h2 className="text-5xl font-semibold tracking-tight sm:text-6xl">{question.prompt}</h2>
       </div>
