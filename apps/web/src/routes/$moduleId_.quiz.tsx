@@ -1,8 +1,7 @@
 import { ContentNotFoundError } from "@mh/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { canQuiz, ModuleHeader } from "@/features/modules/levels.tsx";
-import { ModuleScope } from "@/features/modules/module-scope.tsx";
+import { canQuiz, LevelPage } from "@/features/modules/levels.tsx";
 import { moduleQuery } from "@/features/modules/queries.ts";
 import { QuizView } from "@/features/quiz/quiz-view.tsx";
 
@@ -29,10 +28,9 @@ function QuizPage() {
   const { data: module } = useSuspenseQuery(moduleQuery(content, moduleId));
 
   return (
-    <ModuleScope module={module} className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6">
-      <ModuleHeader module={module} current={2} subtitle="Translate" />
+    <LevelPage module={module} current={2} subtitle="Pick the Chinese for each English verb.">
       {/* Keyed so a new quiz starts when switching modules. */}
       <QuizView key={module.id} module={module} activity={activity} />
-    </ModuleScope>
+    </LevelPage>
   );
 }

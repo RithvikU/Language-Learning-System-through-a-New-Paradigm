@@ -1,6 +1,8 @@
 import type { Module } from "@mh/core";
 import { cn } from "@mh/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { ModuleScope } from "./module-scope.tsx";
 
 /**
  * The module's levels, as Michael defined them:
@@ -38,56 +40,71 @@ function available(module: Module, level: Level) {
   return true;
 }
 
-/** Title row shared by every level page, with the level switcher on the right. */
-export function ModuleHeader({
+/**
+ * The frame every level page shares: the level bar (which doubles as a
+ * progress bar — levels before this one are tinted), the level's title, and a
+ * bordered panel holding the activity.
+ */
+export function LevelPage({
   module,
   current,
   subtitle,
+  children,
 }: {
   module: Module;
   current: Level;
   subtitle?: string;
+  children: ReactNode;
 }) {
   const levels = LEVELS.filter((entry) => available(module, entry.level));
+  const here = LEVELS.find((entry) => entry.level === current)!;
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 pt-2 pb-6">
-      <div className="flex items-baseline gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">{module.title}</h1>
-        {subtitle && <span className="text-sm text-muted-foreground">{subtitle}</span>}
-      </div>
-      {levels.length > 1 && (
-        <nav
-          aria-label="Levels"
-          className="flex items-center rounded-full border bg-card p-1 text-sm"
-        >
-          <span className="px-2 font-semibold text-muted-foreground sm:hidden" aria-hidden>
-            Level
-          </span>
-          {levels.map((entry) => {
-            const active = entry.level === current;
-            return (
-              <Link
-                key={entry.level}
-                to={entry.to}
-                params={{ moduleId: module.id }}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-full px-3 py-1.5 whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  active
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
-              >
-                <span className="font-semibold whitespace-nowrap">
-                  <span className="sr-only sm:not-sr-only">Level </span>
-                  {entry.level}
-                </span>
-                <span className="hidden sm:inline">· {entry.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      )}
-    </header>
+    <ModuleScope module={module} className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6">
+      <header className="flex flex-col items-center gap-4 pb-6 text-center sm:gap-5">
+        {levels.length > 1 && (
+          <nav
+            aria-label="Levels"
+            className="flex max-w-full items-center overflow-x-auto rounded-full border bg-card p-1 text-sm shadow-xs"
+          >
+            {levels.map((entry) => {
+              const active = entry.level === current;
+              const before = entry.level < current;
+              return (
+                <Link
+                  key={entry.level}
+                  to={entry.to}
+                  params={{ moduleId: module.id }}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-full px-3 py-1.5 whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    active && "bg-primary text-primary-foreground",
+                    before && "bg-module-soft text-module-foreground hover:bg-module-soft/70",
+                    !active &&
+                      !before &&
+                      "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  )}
+                >
+                  <span className="font-semibold whitespace-nowrap">
+                    <span className="sr-only sm:not-sr-only">Level </span>
+                    {entry.level}
+                  </span>
+                  <span className="hidden sm:inline">· {entry.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        )}
+        <div className="flex flex-col items-center gap-1">
+          <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
+            {module.title}
+          </p>
+          <h1 className="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+            Level {here.level}: {here.label}
+          </h1>
+          {subtitle && <p className="text-muted-foreground">{subtitle}</p>}
+        </div>
+      </header>
+      <div className="rounded-3xl border bg-card p-3 shadow-sm sm:p-8">{children}</div>
+    </ModuleScope>
   );
 }

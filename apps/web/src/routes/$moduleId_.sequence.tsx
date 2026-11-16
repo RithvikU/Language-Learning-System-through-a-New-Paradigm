@@ -1,8 +1,7 @@
 import { ContentNotFoundError } from "@mh/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { canOrder, ModuleHeader } from "@/features/modules/levels.tsx";
-import { ModuleScope } from "@/features/modules/module-scope.tsx";
+import { canOrder, LevelPage } from "@/features/modules/levels.tsx";
 import { moduleQuery } from "@/features/modules/queries.ts";
 import { OrderingView } from "@/features/ordering/ordering-view.tsx";
 
@@ -28,10 +27,13 @@ function SequencePage() {
   const { data: module } = useSuspenseQuery(moduleQuery(content, moduleId));
 
   return (
-    <ModuleScope module={module} className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6">
-      <ModuleHeader module={module} current={4} subtitle="Sequence" />
+    <LevelPage
+      module={module}
+      current={4}
+      subtitle="Choose the right verbs, then put the steps in order."
+    >
       {/* Keyed so a fresh set of steps starts when switching modules. */}
       <OrderingView key={module.id} module={module} activity={activity} />
-    </ModuleScope>
+    </LevelPage>
   );
 }

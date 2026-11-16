@@ -225,7 +225,9 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
     <section className="mx-auto flex max-w-5xl flex-col gap-5">
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-medium">Group {index + 1}</span>
+          <span className="text-sm font-medium">
+            Group {index + 1} of {rounds.length}
+          </span>
           <span
             className="flex items-center gap-2 text-sm text-muted-foreground"
             aria-label={`${mistakes} of ${phrasal.MISTAKE_LIMIT} mistakes; the last one restarts the group`}

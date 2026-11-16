@@ -1,4 +1,5 @@
 import { type ActivityLog, type Module, type RoundScore, matching } from "@mh/core";
+import { Diagram } from "@mh/diagrams";
 import { Button } from "@mh/ui/components/button";
 import { Progress } from "@mh/ui/components/progress";
 import { cn } from "@mh/ui/lib/utils";
@@ -30,6 +31,8 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   const [matched, setMatched] = useState<string[]>([]);
   const [picked, setPicked] = useState<Pick | null>(null);
   const [wrong, setWrong] = useState<{ word: string; phrase: string } | null>(null);
+  /** The word whose clip is showing: the last one matched. */
+  const [lastMatched, setLastMatched] = useState<string | null>(null);
   const [tries, setTries] = useState<Record<string, number>>({});
   const [misses, setMisses] = useState<Record<string, number>>({});
   const [scores, setScores] = useState<RoundScore[]>([]);
@@ -98,6 +101,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
     });
     if (correct) {
       setMatched((prev) => [...prev, word]);
+      setLastMatched(word);
     } else {
       setMisses((prev) => ({ ...prev, [word]: (prev[word] ?? 0) + 1 }));
       setWrong({ word, phrase });
@@ -116,6 +120,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   };
 
   const nextGroup = () => {
+    setLastMatched(null);
     setIndex((i) => i + 1);
     setMatched([]);
     setPicked(null);
@@ -124,6 +129,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   };
 
   const restart = () => {
+    setLastMatched(null);
     setSessionMatchId(newId());
     setRounds(build());
     setScores([]);
@@ -167,11 +173,17 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
 
   const wordNumber = (itemId: string) => round.words.findIndex((w) => w.itemId === itemId) + 1;
   const score = roundDone ? matching.scoreRound(round, misses) : null;
+  // Only a tapped word or a finished pair picks the clip: a phrase card's id
+  // is its verb's, so playing on a phrase tap would give the answer away.
+  const clipId = picked?.side === "word" ? picked.itemId : lastMatched;
+  const clip = clipId ? module.items.find((item) => item.id === clipId) : undefined;
 
   return (
-    <section className="mx-auto flex max-w-3xl flex-col gap-6">
+    <section className="mx-auto flex max-w-5xl flex-col gap-6">
       <div className="flex items-center gap-3">
-        <span className="text-sm font-medium whitespace-nowrap">Round {index + 1}</span>
+        <span className="text-sm font-medium whitespace-nowrap">
+          Round {index + 1} of {rounds.length}
+        </span>
         <Progress
           value={(matched.length / round.words.length) * 100}
           className="flex-1"
@@ -182,75 +194,92 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
         </span>
       </div>
 
-      <p className="text-center text-sm text-muted-foreground">
-        Tap a word, then the phrase that goes with it.
-      </p>
+      <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
+        {/* The clip of the word in play; the space is kept so the cards don't jump. */}
+        <figure className="mx-auto flex w-full max-w-56 flex-col items-center gap-2 sm:max-w-xs lg:sticky lg:top-4 lg:max-w-none">
+          <div className="aspect-video w-full overflow-hidden rounded-2xl border bg-module-soft/50">
+            {clip ? (
+              <Diagram key={clip.id} spec={clip.diagram} playing label={`Clip: ${clip.lemma}`} />
+            ) : (
+              <div className="flex size-full items-center justify-center px-4 text-center text-sm text-muted-foreground">
+                Tap a word to watch it
+              </div>
+            )}
+          </div>
+          <figcaption className="h-5 text-sm font-medium">{clip?.lemma}</figcaption>
+        </figure>
+        <div className="flex flex-col gap-4">
+          <p className="text-center text-sm text-muted-foreground">
+            Tap a word, then the phrase that goes with it.
+          </p>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-6">
-        <ul className="flex flex-col gap-2" aria-label="Words">
-          {round.words.map((word, i) => {
-            const isMatched = matched.includes(word.itemId);
-            return (
-              <li key={word.itemId}>
-                <Card
-                  onClick={() => tap("word", word.itemId)}
-                  disabled={isMatched}
-                  state={
-                    isMatched
-                      ? "right"
-                      : wrong?.word === word.itemId
-                        ? "wrong"
-                        : picked?.side === "word" && picked.itemId === word.itemId
-                          ? "picked"
-                          : "idle"
-                  }
-                >
-                  <span className="w-5 font-mono text-xs text-muted-foreground tabular-nums">
-                    {i + 1}.
-                  </span>
-                  <span className="flex-1 text-lg font-medium">{word.text}</span>
-                  {isMatched && <CheckIcon className="size-4 text-emerald-500" />}
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
+          <div className="grid grid-cols-2 gap-3 sm:gap-6">
+            <ul className="flex flex-col gap-2" aria-label="Words">
+              {round.words.map((word, i) => {
+                const isMatched = matched.includes(word.itemId);
+                return (
+                  <li key={word.itemId}>
+                    <Card
+                      onClick={() => tap("word", word.itemId)}
+                      disabled={isMatched}
+                      state={
+                        isMatched
+                          ? "right"
+                          : wrong?.word === word.itemId
+                            ? "wrong"
+                            : picked?.side === "word" && picked.itemId === word.itemId
+                              ? "picked"
+                              : "idle"
+                      }
+                    >
+                      <span className="w-5 font-mono text-xs text-muted-foreground tabular-nums">
+                        {i + 1}.
+                      </span>
+                      <span className="flex-1 text-lg font-medium">{word.text}</span>
+                      {isMatched && <CheckIcon className="size-4 text-emerald-500" />}
+                    </Card>
+                  </li>
+                );
+              })}
+            </ul>
 
-        <ul className="flex flex-col gap-2" aria-label="Phrases">
-          {round.phrases.map((phrase) => {
-            const isMatched = matched.includes(phrase.itemId);
-            return (
-              <li key={phrase.itemId}>
-                <Card
-                  onClick={() => tap("phrase", phrase.itemId)}
-                  disabled={isMatched}
-                  state={
-                    isMatched
-                      ? "right"
-                      : wrong?.phrase === phrase.itemId
-                        ? "wrong"
-                        : picked?.side === "phrase" && picked.itemId === phrase.itemId
-                          ? "picked"
-                          : "idle"
-                  }
-                >
-                  {/* The blank on the worksheet: filled with the word's number once matched. */}
-                  <span
-                    className={cn(
-                      "w-6 border-b text-center font-mono text-xs tabular-nums",
-                      isMatched
-                        ? "border-emerald-500 text-emerald-600"
-                        : "border-muted-foreground/40",
-                    )}
-                  >
-                    {isMatched ? wordNumber(phrase.itemId) : " "}
-                  </span>
-                  <span className="flex-1">{phrase.text}</span>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
+            <ul className="flex flex-col gap-2" aria-label="Phrases">
+              {round.phrases.map((phrase) => {
+                const isMatched = matched.includes(phrase.itemId);
+                return (
+                  <li key={phrase.itemId}>
+                    <Card
+                      onClick={() => tap("phrase", phrase.itemId)}
+                      disabled={isMatched}
+                      state={
+                        isMatched
+                          ? "right"
+                          : wrong?.phrase === phrase.itemId
+                            ? "wrong"
+                            : picked?.side === "phrase" && picked.itemId === phrase.itemId
+                              ? "picked"
+                              : "idle"
+                      }
+                    >
+                      {/* The blank on the worksheet: filled with the word's number once matched. */}
+                      <span
+                        className={cn(
+                          "w-6 border-b text-center font-mono text-xs tabular-nums",
+                          isMatched
+                            ? "border-emerald-500 text-emerald-600"
+                            : "border-muted-foreground/40",
+                        )}
+                      >
+                        {isMatched ? wordNumber(phrase.itemId) : " "}
+                      </span>
+                      <span className="flex-1">{phrase.text}</span>
+                    </Card>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
       </div>
 
       <div className="flex min-h-10 items-center justify-center gap-4">

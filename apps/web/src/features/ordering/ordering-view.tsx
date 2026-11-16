@@ -321,7 +321,9 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="flex items-center gap-4 text-sm">
-            <span className="font-medium">Group {index + 1}</span>
+            <span className="font-medium">
+              Group {index + 1} of {rounds.length}
+            </span>
             {phase !== "done" && (
               <span
                 className="flex items-center gap-2 text-muted-foreground"
