@@ -6,6 +6,7 @@ import { cn } from "@mh/ui/lib/utils";
 import { ArrowRightIcon, CheckIcon, RotateCcwIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { newId } from "@/app/activity-log.ts";
+import { Instruction } from "@/components/instruction.tsx";
 
 /** How long a wrong pair stays red before the cards reset. */
 const WRONG_FLASH_MS = 700;
@@ -211,9 +212,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
           </figcaption>
         </figure>
         <div className="flex flex-col gap-4">
-          <p className="text-center text-sm text-muted-foreground">
-            Tap a word, then the phrase that goes with it.
-          </p>
+          <Instruction>Tap a word, then the phrase that goes with it.</Instruction>
 
           {/*
             Words are short, phrases longer. From sm up both columns get a fixed
