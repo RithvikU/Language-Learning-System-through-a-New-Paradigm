@@ -5,6 +5,7 @@ import { cn } from "@mh/ui/lib/utils";
 import { ArrowRightIcon, CheckIcon, RotateCcwIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { newId } from "@/app/activity-log.ts";
+import { Instruction } from "@/components/instruction.tsx";
 
 /** How long a wrong pick shakes. */
 const SHAKE_MS = 600;
@@ -249,17 +250,16 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
           </span>
         </div>
         <Progress value={progress} aria-label="Progress in this group" />
-        <p
-          className={cn("text-sm", restarted ? "text-destructive" : "text-muted-foreground")}
-          aria-live="polite"
-        >
-          {done
-            ? "Every verb is matched."
-            : restarted
-              ? `That was ${phrasal.MISTAKE_LIMIT} mistakes, so this group started again.`
-              : `Choose each verb's preposition, then tap a verb and the object it goes with. ${phrasal.MISTAKE_LIMIT} mistakes and the group starts again.`}
-        </p>
       </div>
+
+      {/* What to do, in its own box, as on Stage 4 (Michael, 11/18). */}
+      <Instruction alert={restarted && !done}>
+        {done
+          ? "Every verb is matched."
+          : restarted
+            ? `That was ${phrasal.MISTAKE_LIMIT} mistakes, so this group started again.`
+            : `Choose each verb's preposition, then tap a verb and the object it goes with. ${phrasal.MISTAKE_LIMIT} mistakes and the group starts again.`}
+      </Instruction>
 
       <div className="grid items-start gap-5 md:grid-cols-2">
         <Panel title="Verbs" note={`${matched.size}/${round.rows.length}`}>
@@ -295,7 +295,7 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
             </p>
           ) : (
             <>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm font-medium text-module-foreground">
                 {selected
                   ? `Which one goes with "${phrasal.phraseText(round.rows.find((r) => r.itemId === selected)!)}"?`
                   : "Tap a verb first."}
@@ -308,8 +308,8 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
                       disabled={!selected}
                       onClick={() => pickObject(object.itemId)}
                       className={cn(
-                        "flex min-h-12 w-full items-center rounded-xl border bg-card px-3 py-2 text-left transition-[border-color,opacity] outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                        selected ? "hover:border-primary/60 hover:bg-primary/5" : "opacity-60",
+                        "flex min-h-12 w-full items-center rounded-xl border bg-card px-3 py-2 text-left transition-[border-color,background-color] outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                        selected && "hover:border-primary/60 hover:bg-primary/5",
                         shake === `object:${object.itemId}` &&
                           "animate-shake border-destructive bg-destructive/10",
                       )}
@@ -411,7 +411,7 @@ function VerbRow({
               disabled={wrong}
               onClick={() => onPick(choice)}
               className={cn(
-                "min-w-16 flex-1 rounded-lg border px-3 py-1.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "min-w-16 flex-1 rounded-lg border bg-card px-3 py-1.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 !wrong && "hover:border-primary/60 hover:bg-primary/10",
                 wrong && "border-destructive/40 text-muted-foreground line-through opacity-60",
                 shake === `${row.itemId}:${choice}` && "animate-shake bg-destructive/15",
@@ -436,12 +436,10 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border bg-muted/30 p-4">
+    <section className="flex flex-col gap-3 rounded-2xl border border-module-soft bg-module-soft/40 p-4">
       <header className="flex items-baseline justify-between">
         <h2 className="font-semibold">{title}</h2>
-        {note && (
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">{note}</span>
-        )}
+        {note && <span className="text-sm text-muted-foreground tabular-nums">{note}</span>}
       </header>
       {children}
     </section>
