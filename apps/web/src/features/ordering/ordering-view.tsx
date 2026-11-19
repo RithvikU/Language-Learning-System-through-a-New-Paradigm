@@ -5,6 +5,7 @@ import { cn } from "@mh/ui/lib/utils";
 import { ArrowRightIcon, CheckIcon, ListOrderedIcon, RotateCcwIcon, Undo2Icon } from "lucide-react";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { newId } from "@/app/activity-log.ts";
+import { Instruction } from "@/components/instruction.tsx";
 
 /** How long a wrong verb stays red. */
 const WRONG_FLASH_MS = 700;
@@ -368,29 +369,34 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
             })}
           </ol>
         </div>
-        <Progress value={progress} aria-label="Progress in this group" />
-        <p
-          className={cn(
-            "text-sm",
-            (phase === "verbs" && verbsRestarted) || (phase === "order" && orderNote)
-              ? "text-destructive"
-              : "text-muted-foreground",
+        <div className="flex items-center gap-3">
+          <Progress value={progress} className="flex-1" aria-label="Progress in this group" />
+          {phase !== "done" && (
+            <span className="text-sm font-medium whitespace-nowrap tabular-nums">
+              {phase === "verbs"
+                ? `${solved.size}/${blankTotal} verbs`
+                : `${Object.keys(numbers).length}/${round.cards.length} steps`}
+            </span>
           )}
-          aria-live="polite"
-        >
-          {phase === "verbs" &&
-            (verbsRestarted
-              ? `That was ${ordering.MISTAKE_LIMIT} wrong verbs, so the verbs started again.`
-              : `Choose the right verb for each step · ${solved.size} of ${blankTotal} done · ${ordering.MISTAKE_LIMIT} wrong and you start again`)}
-          {phase === "order" &&
-            (orderNote?.kind === "restart"
-              ? `That was ${ordering.MISTAKE_LIMIT} wrong checks, so the order started again with the steps shuffled.`
-              : orderNote?.kind === "wrong"
-                ? `${orderNote.wrong} ${orderNote.wrong === 1 ? "step is" : "steps are"} in the wrong place. Move some and check again.`
-                : `Tap the steps in the order you'd do them. Tap a placed step to take it back. ${ordering.MISTAKE_LIMIT} wrong checks and the order starts again.`)}
-          {phase === "done" && "All in order!"}
-        </p>
+        </div>
       </div>
+
+      {/* What to do, in its own box (Michael, 11/18: "a jumble of text"). */}
+      <Instruction
+        alert={(phase === "verbs" && verbsRestarted) || (phase === "order" && orderNote !== null)}
+      >
+        {phase === "verbs" &&
+          (verbsRestarted
+            ? `That was ${ordering.MISTAKE_LIMIT} wrong verbs, so the verbs started again.`
+            : `Choose the right verb for each step. ${ordering.MISTAKE_LIMIT} wrong and you start again.`)}
+        {phase === "order" &&
+          (orderNote?.kind === "restart"
+            ? `That was ${ordering.MISTAKE_LIMIT} wrong checks, so the order started again with the steps shuffled.`
+            : orderNote?.kind === "wrong"
+              ? `${orderNote.wrong} ${orderNote.wrong === 1 ? "step is" : "steps are"} in the wrong place. Move some and check again.`
+              : `Tap the steps in the order you'd do them. Tap a placed step to take it back. ${ordering.MISTAKE_LIMIT} wrong checks and the order starts again.`)}
+        {phase === "done" && "All in order!"}
+      </Instruction>
 
       {phase === "verbs" && (
         <ul className="grid gap-3 sm:grid-cols-2">
@@ -539,8 +545,8 @@ function VerbCard({
   return (
     <div
       className={cn(
-        "flex h-full flex-col justify-between gap-3 rounded-xl border bg-card p-4 transition-colors",
-        done && "border-emerald-500/60 bg-emerald-500/5",
+        "flex h-full flex-col justify-between gap-3 rounded-xl border p-4 transition-colors",
+        done ? "border-emerald-500/60 bg-emerald-500/5" : "border-module-soft bg-module-soft/40",
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -600,7 +606,7 @@ function VerbCard({
                 disabled={wrong}
                 onClick={() => onPick(active, choice, current.answer)}
                 className={cn(
-                  "min-w-20 flex-1 rounded-lg border px-3 py-1.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  "min-w-20 flex-1 rounded-lg border bg-card px-3 py-1.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   !wrong && "hover:border-foreground/25 hover:bg-muted",
                   wrong && "border-destructive/40 text-muted-foreground line-through opacity-60",
                   flashing && "animate-shake bg-destructive/15",
@@ -626,12 +632,10 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border bg-muted/30 p-4">
+    <section className="flex flex-col gap-3 rounded-2xl border border-module-soft bg-module-soft/40 p-4">
       <header className="flex items-baseline justify-between">
         <h2 className="font-semibold">{title}</h2>
-        {note && (
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">{note}</span>
-        )}
+        {note && <span className="text-sm text-muted-foreground tabular-nums">{note}</span>}
       </header>
       {children}
     </section>
