@@ -179,7 +179,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   const clip = clipId ? module.items.find((item) => item.id === clipId) : undefined;
 
   return (
-    <section className="mx-auto flex max-w-4xl flex-col gap-6">
+    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 lg:w-fit">
       <div className="flex items-center gap-3">
         <span className="text-sm font-medium whitespace-nowrap">
           Round {index + 1} of {rounds.length}
@@ -206,15 +206,20 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
               </div>
             )}
           </div>
-          <figcaption className="h-5 text-sm font-medium">{clip?.lemma}</figcaption>
+          <figcaption className="h-8 text-2xl font-semibold tracking-tight">
+            {clip?.lemma}
+          </figcaption>
         </figure>
         <div className="flex flex-col gap-4">
           <p className="text-center text-sm text-muted-foreground">
             Tap a word, then the phrase that goes with it.
           </p>
 
-          {/* Words are short, phrases longer: give the words the narrower column. */}
-          <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 sm:gap-4">
+          {/*
+            Words are short, phrases longer. From sm up both columns get a fixed
+            width that fits their text, so the cards carry no empty space.
+          */}
+          <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 sm:grid-cols-[10rem_18rem] sm:justify-center sm:gap-4">
             <ul className="flex flex-col gap-2" aria-label="Words">
               {round.words.map((word, i) => {
                 const isMatched = matched.includes(word.itemId);
