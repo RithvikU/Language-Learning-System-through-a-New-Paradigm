@@ -32,8 +32,6 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   const [matched, setMatched] = useState<string[]>([]);
   const [picked, setPicked] = useState<Pick | null>(null);
   const [wrong, setWrong] = useState<{ word: string; phrase: string } | null>(null);
-  /** The word whose clip is showing: the last one matched. */
-  const [lastMatched, setLastMatched] = useState<string | null>(null);
   const [tries, setTries] = useState<Record<string, number>>({});
   const [misses, setMisses] = useState<Record<string, number>>({});
   const [scores, setScores] = useState<RoundScore[]>([]);
@@ -102,7 +100,6 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
     });
     if (correct) {
       setMatched((prev) => [...prev, word]);
-      setLastMatched(word);
     } else {
       setMisses((prev) => ({ ...prev, [word]: (prev[word] ?? 0) + 1 }));
       setWrong({ word, phrase });
@@ -121,7 +118,6 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   };
 
   const nextGroup = () => {
-    setLastMatched(null);
     setIndex((i) => i + 1);
     setMatched([]);
     setPicked(null);
@@ -130,7 +126,6 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   };
 
   const restart = () => {
-    setLastMatched(null);
     setSessionMatchId(newId());
     setRounds(build());
     setScores([]);
@@ -174,9 +169,11 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
 
   const wordNumber = (itemId: string) => round.words.findIndex((w) => w.itemId === itemId) + 1;
   const score = roundDone ? matching.scoreRound(round, misses) : null;
-  // Only a tapped word or a finished pair picks the clip: a phrase card's id
-  // is its verb's, so playing on a phrase tap would give the answer away.
-  const clipId = picked?.side === "word" ? picked.itemId : lastMatched;
+  // The clip plays only while a word is tapped. A phrase tap would give the
+  // answer away (a phrase card's id is its verb's), and after a match the
+  // clip would sit next to the phrase: Michael's clips are one per verb, so
+  // "push the blender button" would show pushing a door (Michael, 11/18).
+  const clipId = picked?.side === "word" ? picked.itemId : null;
   const clip = clipId ? module.items.find((item) => item.id === clipId) : undefined;
 
   return (
