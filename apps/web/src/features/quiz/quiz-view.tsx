@@ -10,12 +10,6 @@ import { newId } from "@/app/activity-log.ts";
 /** How long a right answer stays green before the next word appears. */
 const ADVANCE_MS = 900;
 
-/**
- * Words per quiz. Michael's initial model asks one random word at a time;
- * raise this (or remove it to ask all of them) when the design changes.
- */
-const QUESTIONS_PER_QUIZ = 1;
-
 interface Run {
   id: string;
   questions: quiz.QuizQuestion[];
@@ -26,12 +20,15 @@ interface Run {
  * Stage 2 — the learner sees an English word and picks its Chinese
  * translation from three options. A wrong pick is marked and the learner
  * tries again; only the right answer moves on. Every click is logged.
+ *
+ * One run asks every word once, one at a time in random order, with a
+ * counter ("1/21") so the learner knows where they are (Michael, 11/18).
  */
 export function QuizView({ module, activity }: { module: Module; activity: ActivityLog }) {
   const newRun = useCallback(
     (): Run => ({
       id: newId(),
-      questions: quiz.buildQuiz(module.items, { questionCount: QUESTIONS_PER_QUIZ }),
+      questions: quiz.buildQuiz(module.items),
       startedAt: Date.now(),
     }),
     [module.items],
@@ -40,7 +37,7 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
   const [index, setIndex] = useState(0);
   const [tried, setTried] = useState<string[]>([]);
   const [outcomes, setOutcomes] = useState<QuestionOutcome[]>([]);
-  /** Running score for this visit; it carries over from one word to the next. */
+  /** Running score for this run. */
   const [tally, setTally] = useState({ answered: 0, firstTry: 0, streak: 0 });
   /** When the current question appeared; set by the effect below. */
   const shownAt = useRef(0);
@@ -134,6 +131,7 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
     setIndex(0);
     setTried([]);
     setOutcomes([]);
+    setTally({ answered: 0, firstTry: 0, streak: 0 });
   };
 
   const scoreBar = tally.answered > 0 && (
@@ -157,7 +155,6 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
     const lemma = (id: string) => module.items.find((item) => item.id === id);
     return (
       <section className="mx-auto flex max-w-xl flex-col items-center gap-6 py-6 text-center">
-        {scoreBar}
         {score.total === 1 ? (
           <p className="text-3xl font-semibold">
             {score.firstTry === 1 ? "Right on the first try!" : "Got it!"}
@@ -205,17 +202,20 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-6">
       {scoreBar}
-      {/* A counter only means something when a quiz has more than one word. */}
+      {/* Where the learner is in the run: word n of all of them. */}
       {run.questions.length > 1 && (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
+          <span
+            className="text-lg font-semibold whitespace-nowrap tabular-nums"
+            aria-label={`Word ${index + 1} of ${run.questions.length}`}
+          >
+            {index + 1}/{run.questions.length}
+          </span>
           <Progress
             value={(index / run.questions.length) * 100}
             className="flex-1"
-            aria-label="Questions answered"
+            aria-label="Words answered"
           />
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">
-            {index + 1}/{run.questions.length}
-          </span>
         </div>
       )}
 

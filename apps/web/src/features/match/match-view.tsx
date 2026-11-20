@@ -6,6 +6,7 @@ import { cn } from "@mh/ui/lib/utils";
 import { ArrowRightIcon, CheckIcon, RotateCcwIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { newId } from "@/app/activity-log.ts";
+import { Instruction } from "@/components/instruction.tsx";
 
 /** How long a wrong pair stays red before the cards reset. */
 const WRONG_FLASH_MS = 700;
@@ -31,8 +32,6 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   const [matched, setMatched] = useState<string[]>([]);
   const [picked, setPicked] = useState<Pick | null>(null);
   const [wrong, setWrong] = useState<{ word: string; phrase: string } | null>(null);
-  /** The word whose clip is showing: the last one matched. */
-  const [lastMatched, setLastMatched] = useState<string | null>(null);
   const [tries, setTries] = useState<Record<string, number>>({});
   const [misses, setMisses] = useState<Record<string, number>>({});
   const [scores, setScores] = useState<RoundScore[]>([]);
@@ -101,7 +100,6 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
     });
     if (correct) {
       setMatched((prev) => [...prev, word]);
-      setLastMatched(word);
     } else {
       setMisses((prev) => ({ ...prev, [word]: (prev[word] ?? 0) + 1 }));
       setWrong({ word, phrase });
@@ -120,7 +118,6 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   };
 
   const nextGroup = () => {
-    setLastMatched(null);
     setIndex((i) => i + 1);
     setMatched([]);
     setPicked(null);
@@ -129,7 +126,6 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   };
 
   const restart = () => {
-    setLastMatched(null);
     setSessionMatchId(newId());
     setRounds(build());
     setScores([]);
@@ -173,13 +169,15 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
 
   const wordNumber = (itemId: string) => round.words.findIndex((w) => w.itemId === itemId) + 1;
   const score = roundDone ? matching.scoreRound(round, misses) : null;
-  // Only a tapped word or a finished pair picks the clip: a phrase card's id
-  // is its verb's, so playing on a phrase tap would give the answer away.
-  const clipId = picked?.side === "word" ? picked.itemId : lastMatched;
+  // The clip plays only while a word is tapped. A phrase tap would give the
+  // answer away (a phrase card's id is its verb's), and after a match the
+  // clip would sit next to the phrase: Michael's clips are one per verb, so
+  // "push the blender button" would show pushing a door (Michael, 11/18).
+  const clipId = picked?.side === "word" ? picked.itemId : null;
   const clip = clipId ? module.items.find((item) => item.id === clipId) : undefined;
 
   return (
-    <section className="mx-auto flex max-w-4xl flex-col gap-6">
+    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 lg:w-fit">
       <div className="flex items-center gap-3">
         <span className="text-sm font-medium whitespace-nowrap">
           Round {index + 1} of {rounds.length}
@@ -206,15 +204,18 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
               </div>
             )}
           </div>
-          <figcaption className="h-5 text-sm font-medium">{clip?.lemma}</figcaption>
+          <figcaption className="h-8 text-2xl font-semibold tracking-tight">
+            {clip?.lemma}
+          </figcaption>
         </figure>
         <div className="flex flex-col gap-4">
-          <p className="text-center text-sm text-muted-foreground">
-            Tap a word, then the phrase that goes with it.
-          </p>
+          <Instruction>Tap a word, then the phrase that goes with it.</Instruction>
 
-          {/* Words are short, phrases longer: give the words the narrower column. */}
-          <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 sm:gap-4">
+          {/*
+            Words are short, phrases longer. From sm up both columns get a fixed
+            width that fits their text, so the cards carry no empty space.
+          */}
+          <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 sm:grid-cols-[10rem_18rem] sm:justify-center sm:gap-4">
             <ul className="flex flex-col gap-2" aria-label="Words">
               {round.words.map((word, i) => {
                 const isMatched = matched.includes(word.itemId);
