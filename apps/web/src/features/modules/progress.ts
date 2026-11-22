@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { cheer } from "@/features/celebrate/cheer.ts";
+import { cheer, promptStageComplete } from "@/features/celebrate/cheer.ts";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 /**
@@ -14,10 +14,11 @@ import { createJSONStorage, persist } from "zustand/middleware";
  *
  * What "finished" means for each stage:
  *   1 Learn      every word seen
- *   2 Translate  the whole round answered
- *   3 Match      every group matched
+ *   2 Translate  the whole round answered (< 3 mistakes)
+ *   3 Match      every group matched (< 3 mistakes per group)
  *   4 Sequence   every group's verbs chosen and steps in order
  *   5 Phrases    every group done
+ *   6 Speak      both partner rounds completed
  */
 interface ProgressState {
   last?: { moduleId: string; level: number };
@@ -72,13 +73,25 @@ export const useProgress = create<ProgressState>()(
   ),
 );
 
-/** For the stage views: mark this stage finished; the first time, the mascot celebrates. */
-export function completeStage(moduleId: string, level: number) {
+/**
+ * Records stage completion (and awards stage bonus points the first time),
+ * returning the bonus points earned on this completion (`0` if already earned).
+ */
+export function recordStageComplete(moduleId: string, level: number): number {
   const state = useProgress.getState();
-  if (state.completed.includes(stageKey(moduleId, level))) return;
+  if (state.completed.includes(stageKey(moduleId, level))) return 0;
   state.complete(moduleId, level);
   state.addPoints(POINTS.stage);
-  cheer("stage", `Stage ${level} done! +${POINTS.stage} points`);
+  return POINTS.stage;
+}
+
+/**
+ * Marks this stage finished and opens the "Move onto next stage? Yes / No"
+ * completion modal.
+ */
+export function completeStage(moduleId: string, level: number) {
+  const bonus = recordStageComplete(moduleId, level);
+  promptStageComplete(moduleId, level, bonus);
 }
 
 /**
@@ -88,5 +101,5 @@ export function completeStage(moduleId: string, level: number) {
 export function cheerRight(attempt = 1) {
   const points = pointsFor(attempt);
   useProgress.getState().addRight(points);
-  cheer("right", undefined, `+${points}`);
+  cheer(undefined, `+${points}`);
 }
