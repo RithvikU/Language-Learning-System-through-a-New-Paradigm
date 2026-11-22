@@ -19,16 +19,20 @@ import { createJSONStorage, persist } from "zustand/middleware";
  *   4 Sequence   every group's verbs chosen and steps in order
  *   5 Phrases    every group done
  *   6 Speak      both partner rounds completed
+ *   7 Make It    the milkshake sequence completed
  */
 interface ProgressState {
   last?: { moduleId: string; level: number };
   completed: string[];
   rightAnswers: number;
   points: number;
+  /** Prototype helper so testers can jump to any stage without playing 1..N first. */
+  unlockAll: boolean;
   visit: (moduleId: string, level: number) => void;
   complete: (moduleId: string, level: number) => void;
   addRight: (points: number) => void;
   addPoints: (points: number) => void;
+  toggleUnlockAll: () => void;
 }
 
 /**
@@ -49,6 +53,7 @@ export const useProgress = create<ProgressState>()(
       completed: [],
       rightAnswers: 0,
       points: 0,
+      unlockAll: false,
       addRight: (points) =>
         set((state) => ({ rightAnswers: state.rightAnswers + 1, points: state.points + points })),
       addPoints: (points) => set((state) => ({ points: state.points + points })),
@@ -58,16 +63,18 @@ export const useProgress = create<ProgressState>()(
           const key = stageKey(moduleId, level);
           return state.completed.includes(key) ? state : { completed: [...state.completed, key] };
         }),
+      toggleUnlockAll: () => set((state) => ({ unlockAll: !state.unlockAll })),
     }),
     {
       name: "mh.progress",
       version: 1,
       storage: createJSONStorage(() => localStorage),
-      partialize: ({ last, completed, rightAnswers, points }) => ({
+      partialize: ({ last, completed, rightAnswers, points, unlockAll }) => ({
         last,
         completed,
         rightAnswers,
         points,
+        unlockAll,
       }),
     },
   ),

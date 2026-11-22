@@ -42,6 +42,7 @@ function HomePage() {
   const completed = useProgress((state) => state.completed);
   const rightAnswers = useProgress((state) => state.rightAnswers);
   const points = useProgress((state) => state.points);
+  const unlockAll = useProgress((state) => state.unlockAll);
   // Home shows one set of stages: the first module's.
   const lastModule = modules[0];
   if (!lastModule) return null;
@@ -62,7 +63,7 @@ function HomePage() {
   const percent = Math.round((done / lastLevels.length) * 100);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-7 px-4 pb-28 sm:px-6 sm:pb-12">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-7 px-4 pb-36 sm:px-6 sm:pb-12">
       <header className="flex items-center gap-3">
         <span className="size-16 shrink-0">
           <Wolf />
@@ -96,7 +97,7 @@ function HomePage() {
                 module={lastModule}
                 entry={entry}
                 done={isComplete(lastModule, entry.level, completed)}
-                locked={!isUnlocked(lastModule, entry.level, completed)}
+                locked={!isUnlocked(lastModule, entry.level, completed, unlockAll)}
               />
             </li>
           ))}

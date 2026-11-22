@@ -1,5 +1,6 @@
 import {
   BookOpenIcon,
+  CupSodaIcon,
   FlameIcon,
   LanguagesIcon,
   ListOrderedIcon,
@@ -86,6 +87,14 @@ export const BADGES: Badge[] = [
     earned: stageDone(6),
   },
   {
+    id: "stage-7",
+    name: "Milkshake chef",
+    how: "Finish Stage 7",
+    hue: 108,
+    icon: CupSodaIcon,
+    earned: stageDone(7),
+  },
+  {
     id: "right-25",
     name: "On fire",
     how: "Get 25 answers right",
@@ -96,9 +105,9 @@ export const BADGES: Badge[] = [
   {
     id: "all-stages",
     name: "Champion",
-    how: "Finish all six stages",
+    how: "Finish all seven stages",
     hue: 85,
     icon: TrophyIcon,
-    earned: (p) => [1, 2, 3, 4, 5, 6].every((n) => stageDone(n)(p)),
+    earned: (p) => [1, 2, 3, 4, 5, 6, 7].every((n) => stageDone(n)(p)),
   },
 ];

@@ -75,6 +75,12 @@ describe("bundled content", () => {
     ]);
   });
 
+  test("kitchen Stage 7 milkshake game has 10 sequential steps", async () => {
+    const kitchen = await createBundledContentSource().getModule("kitchen");
+    expect(kitchen.game?.steps).toHaveLength(10);
+    expect(kitchen.game?.steps.at(-1)?.scene).toBe("served");
+  });
+
   test("lists the bundled modules", async () => {
     const list = await createBundledContentSource().listModules();
     expect(list.map((m) => m.id)).toEqual(["kitchen", "golf"]);

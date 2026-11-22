@@ -733,5 +733,230 @@
         ]
       }
     ]
+  },
+  "game": {
+    "title": "Make a milkshake",
+    "steps": [
+      {
+        "id": "1",
+        "itemId": "defrost",
+        "prompt": "Watch the kitchen counter — what should Chef Koda do first?",
+        "scene": "defrosted",
+        "choices": [
+          {
+            "text": "Defrost the ice cream",
+            "correct": true
+          },
+          {
+            "text": "Push the blender button",
+            "mishap": "unplugged",
+            "caption": "Nothing is in the blender yet!"
+          },
+          {
+            "text": "Drink from the empty glass",
+            "mishap": "mess",
+            "caption": "The glass is completely empty!"
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "itemId": "peel",
+        "prompt": "What should Chef Koda do next?",
+        "scene": "fruit-prepped",
+        "choices": [
+          {
+            "text": "Peel and cut the fruit",
+            "correct": true
+          },
+          {
+            "text": "Unplug the electrical cord",
+            "mishap": "unplugged",
+            "caption": "It isn't even plugged in yet!"
+          },
+          {
+            "text": "Wash the clean empty glass",
+            "mishap": "mess",
+            "caption": "That glass is already sparkling clean!"
+          }
+        ]
+      },
+      {
+        "id": "3",
+        "itemId": "open",
+        "prompt": "Watch the tub and the sliced fruit — what next?",
+        "scene": "tub-opened",
+        "choices": [
+          {
+            "text": "Open the ice-cream tub and put in the fruit",
+            "correct": true
+          },
+          {
+            "text": "Scrape right through the closed tub lid",
+            "mishap": "closed-tub",
+            "caption": "Bonk! That lid is still on!"
+          },
+          {
+            "text": "Pour from the empty blender",
+            "mishap": "mess",
+            "caption": "Nothing is inside the blender yet!"
+          }
+        ]
+      },
+      {
+        "id": "4",
+        "itemId": "scrape",
+        "prompt": "What's the next command?",
+        "scene": "ice-cream-in",
+        "choices": [
+          {
+            "text": "Scrape the ice cream and put it in the blender",
+            "correct": true
+          },
+          {
+            "text": "Close the tub without taking any ice cream",
+            "mishap": "closed-tub",
+            "caption": "Hey — we still need the ice cream!"
+          },
+          {
+            "text": "Push the blend button right now",
+            "mishap": "splat",
+            "caption": "Whoa — dry fruit, no milk, and no lid!"
+          }
+        ]
+      },
+      {
+        "id": "5",
+        "itemId": "pour",
+        "prompt": "Look at what's hovering — what should Koda do?",
+        "scene": "milk-in",
+        "choices": [
+          {
+            "text": "Pour in the cold milk",
+            "correct": true
+          },
+          {
+            "text": "Dump the fruit back onto the counter",
+            "mishap": "mess",
+            "caption": "Whoops — keep the fruit inside the pitcher!"
+          },
+          {
+            "text": "Push the blend button with the lid off",
+            "mishap": "splat",
+            "caption": "Splash! Not ready to blend yet!"
+          }
+        ]
+      },
+      {
+        "id": "6",
+        "itemId": "unscrew",
+        "prompt": "What's the next step?",
+        "scene": "sugar-in",
+        "choices": [
+          {
+            "text": "Unscrew the sugar jar, add sugar, and stir",
+            "correct": true
+          },
+          {
+            "text": "Pour sugar through the closed jar top",
+            "mishap": "closed-tub",
+            "caption": "Clink! The jar top is still screwed on!"
+          },
+          {
+            "text": "Wash the full blender pitcher in the sink",
+            "mishap": "mess",
+            "caption": "Oh no — don't wash away the ingredients!"
+          }
+        ]
+      },
+      {
+        "id": "7",
+        "itemId": "close",
+        "prompt": "Careful — look closely at the blender before going on!",
+        "scene": "lid-closed",
+        "choices": [
+          {
+            "text": "Close the blender lid tightly",
+            "correct": true
+          },
+          {
+            "text": "Push the blend button without the lid!",
+            "mishap": "splat",
+            "caption": "Milkshake everywhere! The lid wasn't on!"
+          },
+          {
+            "text": "Pour the unblended milk straight into the glass",
+            "mishap": "mess",
+            "caption": "Chunky ice cream and whole berries — not blended yet!"
+          }
+        ]
+      },
+      {
+        "id": "8",
+        "itemId": "plug-in",
+        "prompt": "Almost ready — what's missing?",
+        "scene": "plugged-in",
+        "choices": [
+          {
+            "text": "Plug in the electrical cord",
+            "correct": true
+          },
+          {
+            "text": "Push the blend button with no power",
+            "mishap": "unplugged",
+            "caption": "Click… nothing happens without electricity!"
+          },
+          {
+            "text": "Take the blender lid back off",
+            "mishap": "mess",
+            "caption": "Keep it covered!"
+          }
+        ]
+      },
+      {
+        "id": "9",
+        "itemId": "blend",
+        "prompt": "Everything is set — what now?",
+        "scene": "blended",
+        "choices": [
+          {
+            "text": "Push the button to blend and mix everything",
+            "correct": true
+          },
+          {
+            "text": "Unplug the cord right away",
+            "mishap": "unplugged",
+            "caption": "Wait — we haven't made the milkshake yet!"
+          },
+          {
+            "text": "Pop the lid off while starting the motor",
+            "mishap": "splat",
+            "caption": "Milkshake eruption!"
+          }
+        ]
+      },
+      {
+        "id": "10",
+        "itemId": "pour",
+        "prompt": "One final step to enjoy it!",
+        "scene": "served",
+        "choices": [
+          {
+            "text": "Unplug the cord, open, pour into a glass, drink & enjoy!",
+            "correct": true
+          },
+          {
+            "text": "Pour into the glass with the lid still closed",
+            "mishap": "closed-tub",
+            "caption": "Bonk! The lid is still blocking the spout!"
+          },
+          {
+            "text": "Wash the full blender down the drain first",
+            "mishap": "mess",
+            "caption": "Save the milkshake before washing up!"
+          }
+        ]
+      }
+    ]
   }
 }

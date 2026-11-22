@@ -249,6 +249,43 @@ export interface InteractiveFinishedEvent extends ActivityBase {
   durationMs: number;
 }
 
+/** Level 7: a milkshake game run started. */
+export interface GameStartedEvent extends ActivityBase {
+  type: "game_started";
+  sessionGameId: string;
+  stepCount: number;
+  tryNumber: number;
+}
+
+/** Level 7: one step command chosen in the milkshake game. */
+export interface GameStepEvent extends ActivityBase {
+  type: "game_step";
+  sessionGameId: string;
+  stepId: string;
+  itemId: string;
+  chosen: string;
+  correct: boolean;
+  mistakes: number;
+  msSinceShown: number;
+}
+
+/** Level 7: three mishaps reached, restarting the sequence. */
+export interface GameRestartEvent extends ActivityBase {
+  type: "game_restart";
+  sessionGameId: string;
+  mistakes: number;
+  tryNumber: number;
+}
+
+/** Level 7: the milkshake was made and served. */
+export interface GameFinishedEvent extends ActivityBase {
+  type: "game_finished";
+  sessionGameId: string;
+  mistakes: number;
+  tries: number;
+  durationMs: number;
+}
+
 export type ActivityEvent =
   | QuizStartedEvent
   | QuizAnswerEvent
@@ -270,7 +307,11 @@ export type ActivityEvent =
   | PhraseFinishedEvent
   | InteractiveStartedEvent
   | InteractiveAnswerEvent
-  | InteractiveFinishedEvent;
+  | InteractiveFinishedEvent
+  | GameStartedEvent
+  | GameStepEvent
+  | GameRestartEvent
+  | GameFinishedEvent;
 
 /** An event as callers hand it over; the log adds `at` and `sessionId`. */
 export type ActivityInput = ActivityEvent extends infer E

@@ -619,6 +619,96 @@
       "required": [
         "rounds"
       ]
+    },
+    "game": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "steps": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "itemId": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scene": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "defrosted",
+                  "fruit-prepped",
+                  "tub-opened",
+                  "ice-cream-in",
+                  "milk-in",
+                  "sugar-in",
+                  "lid-closed",
+                  "plugged-in",
+                  "blended",
+                  "served"
+                ]
+              },
+              "choices": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "correct": {
+                      "type": "boolean"
+                    },
+                    "mishap": {
+                      "type": "string",
+                      "enum": [
+                        "splat",
+                        "frozen",
+                        "unplugged",
+                        "closed-tub",
+                        "mess"
+                      ]
+                    },
+                    "caption": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "itemId",
+              "prompt",
+              "scene",
+              "choices"
+            ]
+          }
+        }
+      },
+      "required": [
+        "title",
+        "steps"
+      ]
     }
   },
   "required": [
