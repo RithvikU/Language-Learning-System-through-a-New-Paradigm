@@ -28,7 +28,7 @@ function QuizPage() {
   const { data: module } = useSuspenseQuery(moduleQuery(content, moduleId));
 
   return (
-    <LevelPage module={module} current={2} subtitle="Pick the Chinese for each English verb.">
+    <LevelPage module={module} current={2}>
       {/* Keyed so a new quiz starts when switching modules. */}
       <QuizView key={module.id} module={module} activity={activity} />
     </LevelPage>

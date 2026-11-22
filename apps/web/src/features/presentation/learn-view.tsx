@@ -1,12 +1,13 @@
 import type { Module } from "@mh/core";
 import { Progress } from "@mh/ui/components/progress";
 import { MotionConfig } from "motion/react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { promptStageComplete } from "@/features/celebrate/cheer.ts";
+import { recordStageComplete } from "@/features/modules/progress.ts";
 import { usePreferences } from "@/stores/preferences.ts";
 import { ModeSwitcher } from "./mode-switcher.tsx";
 import { resolvePresentationMode } from "./modes/registry.tsx";
 import { useSequenceController } from "./use-sequence-controller.ts";
-import { completeStage } from "@/features/modules/progress.ts";
 
 /**
  * The learning page body: the module's words in the learner's chosen display
@@ -42,15 +43,37 @@ export function LearnView({
   const controller = useSequenceController(items.length, startIndex, onIndexChange);
   const { revealed, length } = controller.sequence;
 
-  // Every word seen finishes Stage 1 and opens Stage 2.
+  const bonusRef = useRef(0);
+  const promptedRef = useRef(false);
+
+  // Reset prompt guard if the learner clicks "Start over".
   useEffect(() => {
-    if (length > 0 && revealed >= length) completeStage(module.id, 1);
-  }, [length, module.id, revealed]);
+    if (revealed < length) {
+      promptedRef.current = false;
+    }
+  }, [length, revealed]);
+
+  // Every word seen unlocks Stage 2; inline modes also auto-open the next-stage dialog.
+  useEffect(() => {
+    if (length <= 0 || revealed < length) return;
+    const earned = recordStageComplete(module.id, 1);
+    if (earned > 0) bonusRef.current = earned;
+
+    if (mode.id === "words" || mode.id === "overview" || promptedRef.current) return;
+    const timer = setTimeout(() => {
+      if (promptedRef.current) return;
+      promptedRef.current = true;
+      const bonus = bonusRef.current;
+      bonusRef.current = 0;
+      promptStageComplete(module.id, 1, bonus);
+    }, 1100);
+    return () => clearTimeout(timer);
+  }, [length, mode.id, module.id, revealed]);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex flex-col gap-8">
-        <div className="flex flex-col gap-4 rounded-2xl border bg-card/60 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4 rounded-2xl border bg-card/80 p-3 sm:flex-row sm:items-center sm:justify-between">
           <ModeSwitcher value={mode.id} onValueChange={setMode} />
           <div className="flex items-center gap-3 px-1 sm:w-64">
             <Progress

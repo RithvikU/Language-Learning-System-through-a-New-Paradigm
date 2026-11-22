@@ -27,11 +27,7 @@ function SequencePage() {
   const { data: module } = useSuspenseQuery(moduleQuery(content, moduleId));
 
   return (
-    <LevelPage
-      module={module}
-      current={4}
-      subtitle="Choose the right verbs, then put the steps in order."
-    >
+    <LevelPage module={module} current={4}>
       {/* Keyed so a fresh set of steps starts when switching modules. */}
       <OrderingView key={module.id} module={module} activity={activity} />
     </LevelPage>

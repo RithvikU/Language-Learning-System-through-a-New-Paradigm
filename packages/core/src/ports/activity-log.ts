@@ -40,6 +40,13 @@ export interface QuizFinishedEvent extends ActivityBase {
   durationMs: number;
 }
 
+export interface QuizRestartEvent extends ActivityBase {
+  type: "quiz_restart";
+  quizId: string;
+  mistakes: number;
+  tryNumber: number;
+}
+
 /** Level 3: a learner opened a matching group. */
 export interface MatchStartedEvent extends ActivityBase {
   type: "match_started";
@@ -73,6 +80,14 @@ export interface MatchFinishedEvent extends ActivityBase {
   total: number;
   firstTry: number;
   durationMs: number;
+}
+
+export interface MatchRestartEvent extends ActivityBase {
+  type: "match_restart";
+  sessionMatchId: string;
+  groupId: string;
+  mistakes: number;
+  tryNumber: number;
 }
 
 /** Level 4: a learner opened a set of steps. */
@@ -204,12 +219,44 @@ export interface PhraseFinishedEvent extends ActivityBase {
   durationMs: number;
 }
 
+/** Level 6: an interactive partner session started over live WebRTC voice. */
+export interface InteractiveStartedEvent extends ActivityBase {
+  type: "interactive_started";
+  sessionInteractiveId: string;
+  mode: "lobby" | "room" | "solo";
+  role: "A" | "B";
+}
+
+/** Level 6: one spoken partner question answered. */
+export interface InteractiveAnswerEvent extends ActivityBase {
+  type: "interactive_answer";
+  sessionInteractiveId: string;
+  roundId: string;
+  turnNumber: number;
+  chosen: string;
+  correct: boolean;
+  attempt: number;
+  msSinceShown: number;
+}
+
+/** Level 6: both partner rounds completed. */
+export interface InteractiveFinishedEvent extends ActivityBase {
+  type: "interactive_finished";
+  sessionInteractiveId: string;
+  mode: "lobby" | "room" | "solo";
+  totalTurns: number;
+  firstTry: number;
+  durationMs: number;
+}
+
 export type ActivityEvent =
   | QuizStartedEvent
   | QuizAnswerEvent
+  | QuizRestartEvent
   | QuizFinishedEvent
   | MatchStartedEvent
   | MatchAttemptEvent
+  | MatchRestartEvent
   | MatchFinishedEvent
   | OrderStartedEvent
   | OrderVerbEvent
@@ -220,7 +267,10 @@ export type ActivityEvent =
   | PhraseParticleEvent
   | PhraseMatchEvent
   | PhraseRestartEvent
-  | PhraseFinishedEvent;
+  | PhraseFinishedEvent
+  | InteractiveStartedEvent
+  | InteractiveAnswerEvent
+  | InteractiveFinishedEvent;
 
 /** An event as callers hand it over; the log adds `at` and `sessionId`. */
 export type ActivityInput = ActivityEvent extends infer E

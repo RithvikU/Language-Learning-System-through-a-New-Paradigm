@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { buildQuiz, scoreQuiz, shuffle } from "../src/quiz.ts";
+import { buildQuiz, MISTAKE_LIMIT, scoreQuiz, shuffle, tooManyMistakes } from "../src/quiz.ts";
 import { LexicalItemSchema, type LexicalItem } from "../src/schema/lexicon.ts";
 
 const word = (id: string, text?: string): LexicalItem =>
@@ -111,5 +111,11 @@ describe("scoreQuiz", () => {
         { itemId: "cut", attempts: ["cut"] },
       ]),
     ).toEqual({ total: 3, firstTry: 2, missed: ["stir"] });
+  });
+
+  test("enforces 3-mistake limit", () => {
+    expect(MISTAKE_LIMIT).toBe(3);
+    expect(tooManyMistakes(2)).toBe(false);
+    expect(tooManyMistakes(3)).toBe(true);
   });
 });

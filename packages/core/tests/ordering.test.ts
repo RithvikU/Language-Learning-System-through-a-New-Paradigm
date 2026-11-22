@@ -4,6 +4,7 @@ import {
   buildOrderingRounds,
   checkOrder,
   allInPlace,
+  firstBrokenRule,
   tooManyMistakes,
   redeal,
   stepText,
@@ -132,5 +133,62 @@ describe("verb mistakes", () => {
       firsts.add(blank.choices[0]!);
     }
     expect(firsts.size).toBeGreaterThan(1);
+  });
+
+  test("precedence rules accept any logically valid order and pinpoint violated pairs", () => {
+    const [round] = buildOrderingRounds(
+      [
+        {
+          id: "X",
+          label: "Prep",
+          steps: [
+            "Let's [*make|close] a milkshake",
+            "[*Defrost|Pour] the ice cream",
+            "[*Cut|Drink] and [*peel|close] some fruit",
+            "[*Plug in|Wash] the electrical cord",
+            "[*Put|Close] in the fruit",
+            "[*Scrape|Close] the ice cream",
+            "[*Pour|Wash] the milk",
+            "[*Open|Cut] the jar of honey",
+            "[*Unscrew|Peel] the sugar-jar lid",
+            "[*Add|Defrost] in the sugar",
+          ],
+          rules: [
+            [1, 2],
+            [1, 3],
+            [1, 4],
+            [1, 5],
+            [1, 6],
+            [1, 7],
+            [1, 8],
+            [1, 9],
+            [1, 10],
+            [2, 6],
+            [3, 5],
+            [9, 10],
+          ],
+        },
+      ],
+      seeded(10),
+    );
+    // MH's exact 11/21 ordering: Let's make -> Plug in -> Unscrew -> Add -> Defrost -> Scrape -> Cut & peel -> Put in -> Pour milk -> Open honey
+    const mhOrder = ["X-1", "X-4", "X-9", "X-10", "X-2", "X-6", "X-3", "X-5", "X-7", "X-8"];
+    const passed = checkOrder(round!, mhOrder);
+    expect(allInPlace(passed)).toBe(true);
+    expect(firstBrokenRule(round!, mhOrder)).toBeNull();
+
+    // Swapping Unscrew (X-9) and Add (X-10) violates [9, 10] and marks only X-9 and X-10 false
+    const badOrder = ["X-1", "X-4", "X-10", "X-9", "X-2", "X-6", "X-3", "X-5", "X-7", "X-8"];
+    const badResult = checkOrder(round!, badOrder);
+    expect(allInPlace(badResult)).toBe(false);
+    expect(badResult["X-1"]).toBe(true);
+    expect(badResult["X-9"]).toBe(false);
+    expect(badResult["X-10"]).toBe(false);
+    expect(firstBrokenRule(round!, badOrder)).toMatchObject({
+      beforeId: "X-9",
+      afterId: "X-10",
+      beforeText: "Unscrew the sugar-jar lid",
+      afterText: "Add in the sugar",
+    });
   });
 });

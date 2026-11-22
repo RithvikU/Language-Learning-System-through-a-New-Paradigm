@@ -22,6 +22,7 @@ catalog:
   cn: ^0.5.2
   lucide-react: ^1.70.0
   motion: ^14.10.1
+  peerjs: ^1.5.4
   react: ^19.3.1
   react-dom: ^19.3.1
   shadcn: ^4.23.0

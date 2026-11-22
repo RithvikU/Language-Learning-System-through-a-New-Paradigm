@@ -1,7 +1,7 @@
 import type { LexicalItem } from "@mh/core";
 import { Button } from "@mh/ui/components/button";
 import { cn } from "@mh/ui/lib/utils";
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { SequenceController } from "./types.ts";
 
@@ -31,7 +31,7 @@ export function SequenceDots({
             i !== index &&
               (i < revealed
                 ? "bg-primary/45 hover:bg-primary/70"
-                : "bg-muted-foreground/20 hover:bg-muted-foreground/40"),
+                : "bg-muted-foreground/25 hover:bg-muted-foreground/45"),
           )}
         />
       ))}
@@ -43,35 +43,48 @@ export function SequenceDots({
 export function SequenceNav({
   controller,
   nextLabel = "Next",
+  onFinish,
   children,
 }: {
   controller: SequenceController;
   nextLabel?: string;
+  onFinish?: () => void;
   children?: ReactNode;
 }) {
   const { index, length } = controller.sequence;
+  const atEnd = index >= length - 1;
+
   return (
     <div className="flex items-center justify-between gap-4">
       <Button
-        variant="outline"
+        variant="secondary"
         size="lg"
         onClick={controller.previous}
         disabled={index === 0}
         aria-keyshortcuts="ArrowLeft"
+        className="rounded-full border border-primary/25 bg-module-soft px-4 font-semibold text-module-foreground shadow-xs hover:bg-primary/15 disabled:opacity-45"
       >
         <ArrowLeftIcon data-icon="inline-start" />
         Previous
       </Button>
       <div className="min-w-0 flex-1">{children}</div>
-      <Button
-        size="lg"
-        onClick={controller.next}
-        disabled={index >= length - 1}
-        aria-keyshortcuts="ArrowRight"
-      >
-        {nextLabel}
-        <ArrowRightIcon data-icon="inline-end" />
-      </Button>
+      {atEnd && onFinish ? (
+        <Button size="lg" onClick={onFinish} className="rounded-full px-4 font-semibold shadow-xs">
+          Finish
+          <CheckIcon data-icon="inline-end" />
+        </Button>
+      ) : (
+        <Button
+          size="lg"
+          onClick={controller.next}
+          disabled={atEnd}
+          aria-keyshortcuts="ArrowRight"
+          className="rounded-full px-4 font-semibold shadow-xs"
+        >
+          {nextLabel}
+          <ArrowRightIcon data-icon="inline-end" />
+        </Button>
+      )}
     </div>
   );
 }

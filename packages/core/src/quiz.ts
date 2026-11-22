@@ -10,6 +10,11 @@ import type { LexicalItem } from "./schema/lexicon.ts";
 /** Returns a number in [0, 1). Injected so tests can be deterministic. */
 export type Random = () => number;
 
+/** Three wrong answers in a round restart the round reshuffled, matching Stages 4 and 5. */
+export const MISTAKE_LIMIT = 3;
+
+export const tooManyMistakes = (mistakes: number) => mistakes >= MISTAKE_LIMIT;
+
 export interface QuizOption {
   /** The item this option is the translation of. */
   itemId: string;

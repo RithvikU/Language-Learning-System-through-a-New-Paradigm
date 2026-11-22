@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
-import { buildRounds, isMatch, scoreRound } from "../src/matching.ts";
+import {
+  buildRounds,
+  isMatch,
+  MISTAKE_LIMIT,
+  redealRound,
+  scoreRound,
+  tooManyMistakes,
+} from "../src/matching.ts";
 import { ModuleSchema, type ModuleInput } from "../src/schema/module.ts";
 
 const base: ModuleInput = {
@@ -101,4 +108,16 @@ test("scoreRound counts words matched with no wrong try", () => {
   const module = ModuleSchema.parse(base);
   const [round] = buildRounds(module.matching!.groups, module.items, seeded(3));
   expect(scoreRound(round!, { wash: 2 })).toEqual({ total: 3, firstTry: 2 });
+});
+
+test("redealRound reshuffles phrases without aligning all pairs and enforces mistake limit", () => {
+  const module = ModuleSchema.parse(base);
+  const [round] = buildRounds(module.matching!.groups, module.items, seeded(4));
+  const redealt = redealRound(round!, seeded(9));
+  expect(redealt.words).toEqual(round!.words);
+  expect(redealt.phrases.map((p) => p.itemId).sort()).toEqual(["close", "mix", "wash"]);
+  expect(redealt.words.every((w, i) => redealt.phrases[i]!.itemId === w.itemId)).toBe(false);
+  expect(MISTAKE_LIMIT).toBe(3);
+  expect(tooManyMistakes(2)).toBe(false);
+  expect(tooManyMistakes(3)).toBe(true);
 });

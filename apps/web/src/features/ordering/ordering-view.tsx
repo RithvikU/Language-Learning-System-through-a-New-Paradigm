@@ -1,8 +1,23 @@
-import { type ActivityLog, type Module, type StepCard, type StepPart, ordering } from "@mh/core";
+import {
+  type ActivityLog,
+  type BrokenRuleHint,
+  type Module,
+  ordering,
+  type StepCard,
+  type StepPart,
+} from "@mh/core";
 import { Button } from "@mh/ui/components/button";
 import { Progress } from "@mh/ui/components/progress";
 import { cn } from "@mh/ui/lib/utils";
-import { ArrowRightIcon, CheckIcon, ListOrderedIcon, RotateCcwIcon, Undo2Icon } from "lucide-react";
+import {
+  ArrowDownIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  CheckIcon,
+  ListOrderedIcon,
+  RotateCcwIcon,
+  XIcon,
+} from "lucide-react";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { newId } from "@/app/activity-log.ts";
 import { Instruction } from "@/components/instruction.tsx";
@@ -18,22 +33,20 @@ interface SetResult {
   verbFirstTry: number;
   verbTotal: number;
   orderChecks: number;
-  orderTries: number;
 }
 
 const blankKey = (cardId: string, blank: number) => `${cardId}:${blank}`;
 
 /**
- * Level 4 — for each group of steps (one per set):
- *   1. Choose the verbs: every step shows its sentence with a blank and the
- *      choices underneath. Wrong picks flash red and are crossed out; the
- *      third wrong pick starts the verbs again, cards and choices reshuffled.
- *   2. Put them in order: tap steps on the left to add them to the numbered
- *      order on the right; tap a placed step to take it back, then check.
- *      A check that isn't all right is a mistake: it only says how many steps
- *      are out of place, never which ones. The third wrong check starts the
- *      order again with the steps reshuffled; the verbs stay done.
- * Every verb try and every check is logged.
+ * Level 4 — across two parts covering all 21 verbs:
+ *   1. Choose the verbs: each step shows its sentence with a blank and three
+ *      choices underneath. Three wrong picks reshuffle the verb choices.
+ *   2. Put them in a logical order: tap steps on the left to add them to the
+ *      numbered order on the right, and adjust any step in place with ↑/↓ or
+ *      tap-to-swap. Checking validates genuine prerequisite pairs (e.g.
+ *      Defrost before Scrape, Unscrew before Add) rather than one arbitrary
+ *      sequence, highlights any out-of-order pair, and never wipes the learner's
+ *      placed steps or sends them back to part 1.
  */
 export function OrderingView({ module, activity }: { module: Module; activity: ActivityLog }) {
   const build = useCallback(
@@ -50,7 +63,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
   /** Blanks answered correctly. */
   const [solved, setSolved] = useState<Set<string>>(new Set());
   const [flash, setFlash] = useState<{ key: string; choice: string } | null>(null);
-  /** Wrong verbs in this try at the group's verbs. */
+  /** Wrong verbs in this try at the part's verbs. */
   const [verbMistakes, setVerbMistakes] = useState(0);
   /** 1 for the first try at the verbs, 2 after one restart, … */
   const [verbTry, setVerbTry] = useState(1);
@@ -58,28 +71,25 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
   const [verbsRestarted, setVerbsRestarted] = useState(false);
   /** The slot (1-based) each placed card is in. */
   const [numbers, setNumbers] = useState<Record<string, number>>({});
-  /** Checks of this group's order, across restarts. */
+  /** Selected slot (1-based) in "Your order" for one-tap swapping. */
+  const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
+  /** Checks of this part's order. */
   const [orderChecks, setOrderChecks] = useState(0);
-  /** Wrong checks in this try at the order. */
-  const [failedChecks, setFailedChecks] = useState(0);
-  /** 1 for the first try at the order, 2 after one restart, … */
-  const [orderTry, setOrderTry] = useState(1);
-  /** What the last check said, shown until the learner moves a step. */
-  const [orderNote, setOrderNote] = useState<
-    { kind: "wrong"; wrong: number } | { kind: "restart" } | null
-  >(null);
-  /** The steps' order in the Steps list after a failed check reshuffles them. */
-  const [dealt, setDealt] = useState<StepCard[] | null>(null);
+  /** Per-card validation result from the last check, cleared on edit. */
+  const [checkedMap, setCheckedMap] = useState<Record<string, boolean> | null>(null);
+  const [brokenHint, setBrokenHint] = useState<BrokenRuleHint | null>(null);
   const [results, setResults] = useState<SetResult[]>([]);
   const shownAt = useRef(0);
 
   const round = rounds[index];
   const finished = index >= rounds.length;
+  const moduleVerbCount = module.items.length;
 
-  // Putting every group in order finishes Stage 4 and opens the next stage.
+  // Finishing both parts completes Stage 4 and opens the next stage.
   useEffect(() => {
     if (finished) completeStage(module.id, 4);
   }, [finished, module.id]);
+
   const blankTotal = round ? round.cards.reduce((sum, card) => sum + card.blankCount, 0) : 0;
   const allVerbs = round ? solved.size === blankTotal : false;
   const allPlaced = round ? Object.keys(numbers).length === round.cards.length : false;
@@ -102,6 +112,11 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
     const timer = setTimeout(() => setFlash(null), WRONG_FLASH_MS);
     return () => clearTimeout(timer);
   }, [flash]);
+
+  const clearOrderCheckFeedback = () => {
+    setCheckedMap(null);
+    setBrokenHint(null);
+  };
 
   const pickVerb = (card: StepCard, blank: number, choice: string, answer: string) => {
     if (!round) return;
@@ -130,7 +145,6 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       return;
     }
     if (ordering.tooManyMistakes(mistakes)) {
-      // Third wrong verb: start the verbs again with cards and choices reshuffled.
       activity.record({
         type: "order_restart",
         moduleId: module.id,
@@ -154,26 +168,65 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
     setFlash({ key, choice });
   };
 
-  /** Moves a step into the first empty slot, or takes it back out. */
-  const toggleCard = (cardId: string) => {
+  /** Places an unplaced step into the first empty slot (or the selected empty slot). */
+  const placeCard = (cardId: string) => {
     if (!round || phase !== "order") return;
-    setOrderNote(null);
+    clearOrderCheckFeedback();
     setNumbers((prev) => {
-      if (prev[cardId]) {
-        const { [cardId]: _removed, ...rest } = prev;
-        return rest;
-      }
+      if (prev[cardId]) return prev;
       const used = new Set(Object.values(prev));
+      if (selectedSlot !== null && !used.has(selectedSlot)) {
+        setSelectedSlot(null);
+        return { ...prev, [cardId]: selectedSlot };
+      }
       let next = 1;
       while (used.has(next)) next++;
       return { ...prev, [cardId]: next };
     });
   };
 
+  /** Removes a single placed card back to the Steps pool without disturbing others. */
+  const removeCard = (cardId: string) => {
+    if (!round || phase !== "order") return;
+    clearOrderCheckFeedback();
+    setSelectedSlot(null);
+    setNumbers((prev) => {
+      const { [cardId]: _removed, ...rest } = prev;
+      return rest;
+    });
+  };
+
+  /** Swaps two 1-based slots in place. */
+  const swapSlots = (slotA: number, slotB: number) => {
+    if (!round || slotA === slotB || slotA < 1 || slotB > round.cards.length) return;
+    clearOrderCheckFeedback();
+    setSelectedSlot(null);
+    setNumbers((prev) => {
+      const next = { ...prev };
+      const cardA = Object.keys(prev).find((id) => prev[id] === slotA);
+      const cardB = Object.keys(prev).find((id) => prev[id] === slotB);
+      if (cardA) next[cardA] = slotB;
+      if (cardB) next[cardB] = slotA;
+      return next;
+    });
+  };
+
+  const handleSlotTap = (slot: number) => {
+    if (selectedSlot === null) {
+      setSelectedSlot(slot);
+      return;
+    }
+    if (selectedSlot === slot) {
+      setSelectedSlot(null);
+      return;
+    }
+    swapSlots(selectedSlot, slot);
+  };
+
   /**
-   * Checks the order. All in place: the group is done. Otherwise it's a
-   * mistake: say how many are out of place (not which), and on the third
-   * wrong check start the order again, reshuffled.
+   * Validates logical step precedence. Valid steps turn green and stay right
+   * where they are; any out-of-order pair is highlighted with a clear hint so
+   * the learner can swap it in place without starting over.
    */
   const check = () => {
     if (!round || !allPlaced) return;
@@ -186,6 +239,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
     const attempt = orderChecks + 1;
     const now = Date.now();
     setOrderChecks(attempt);
+    setSelectedSlot(null);
     activity.record({
       type: "order_check",
       moduleId: module.id,
@@ -200,31 +254,12 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
     });
 
     if (!passed) {
-      const failed = failedChecks + 1;
-      if (ordering.tooManyMistakes(failed)) {
-        activity.record({
-          type: "order_restart",
-          moduleId: module.id,
-          sessionOrderId,
-          setId: round.setId,
-          part: "order",
-          mistakes: failed,
-          tryNumber: orderTry,
-        });
-        setNumbers({});
-        setDealt(ordering.redeal(round).cards);
-        setFailedChecks(0);
-        setOrderTry((n) => n + 1);
-        setOrderNote({ kind: "restart" });
-      } else {
-        setFailedChecks(failed);
-        setOrderNote({ kind: "wrong", wrong: round.cards.length - correctCount });
-      }
+      setCheckedMap(result);
+      setBrokenHint(ordering.firstBrokenRule(round, order));
       return;
     }
 
-    // The order counts as one answer: right on the first check, or after wrong ones.
-    cheerRight(failedChecks + 1);
+    cheerRight(attempt);
     const verbFirstTry = round.cards.reduce(
       (sum, card) =>
         sum +
@@ -240,10 +275,9 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
         verbFirstTry,
         verbTotal: blankTotal,
         orderChecks: attempt,
-        orderTries: orderTry,
       },
     ]);
-    setOrderNote(null);
+    clearOrderCheckFeedback();
     setPhase("done");
     activity.record({
       type: "order_finished",
@@ -254,7 +288,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       verbTotal: blankTotal,
       verbTries: verbTry,
       orderChecks: attempt,
-      orderTries: orderTry,
+      orderTries: 1,
       durationMs: now - shownAt.current,
     });
   };
@@ -267,11 +301,9 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
     setVerbTry(1);
     setVerbsRestarted(false);
     setNumbers({});
+    setSelectedSlot(null);
     setOrderChecks(0);
-    setFailedChecks(0);
-    setOrderTry(1);
-    setOrderNote(null);
-    setDealt(null);
+    clearOrderCheckFeedback();
   };
 
   const nextSet = () => {
@@ -290,12 +322,15 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
   if (finished) {
     return (
       <section className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center">
-        <p className="text-sm text-muted-foreground">All groups done</p>
-        <p className="text-3xl font-semibold">All in order!</p>
+        <p className="text-sm text-muted-foreground">Both parts complete</p>
+        <p className="text-3xl font-semibold">All {moduleVerbCount} verbs in sequence!</p>
         <ul className="flex w-full flex-col divide-y rounded-2xl border bg-card px-4 text-left">
           {results.map((r, i) => (
             <li key={r.setId} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
-              <span className="font-medium">Group {i + 1}</span>
+              <span className="font-medium">
+                Part {i + 1}
+                {rounds[i]?.label ? ` · ${rounds[i]!.label}` : ""}
+              </span>
               <span className="text-sm text-muted-foreground tabular-nums">
                 verbs {r.verbFirstTry}/{r.verbTotal} first try · order in {r.orderChecks}{" "}
                 {r.orderChecks === 1 ? "check" : "checks"}
@@ -319,25 +354,46 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       : phase === "order"
         ? 50 + (Object.keys(numbers).length / round.cards.length) * 50
         : 100;
-  const mistakes = phase === "verbs" ? verbMistakes : failedChecks;
-  const pool = (dealt ?? round.cards).filter((card) => !numbers[card.id]);
+  const pool = round.cards.filter((card) => !numbers[card.id]);
   const bySlot = new Map(
     round.cards.filter((card) => numbers[card.id]).map((card) => [numbers[card.id]!, card]),
   );
 
+  const wrongCount = checkedMap ? Object.values(checkedMap).filter((ok) => !ok).length : 0;
+
   return (
     <section className="mx-auto flex max-w-5xl flex-col gap-5">
-      {/* Where the learner is: round, part, and progress through both parts. */}
+      {/* Prominent 2-part header so learners see all 21 verbs are split across Part 1 and Part 2. */}
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="flex items-center gap-4 text-sm">
-            <span className="font-medium">
-              Group {index + 1} of {rounds.length}
-            </span>
-            {phase !== "done" && (
+          <div className="flex flex-wrap items-center gap-2">
+            {rounds.map((r, i) => {
+              const isCurrent = i === index;
+              const isDone = i < index;
+              return (
+                <span
+                  key={r.setId}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold",
+                    isCurrent && "border-primary bg-module-soft text-module-foreground",
+                    isDone &&
+                      "border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
+                    !isCurrent && !isDone && "border-border bg-muted/60 text-muted-foreground",
+                  )}
+                >
+                  {isDone && <CheckIcon className="size-3.5" />}
+                  Part {i + 1} of {rounds.length}
+                  {r.label ? ` · ${r.label}` : ""} ({r.cards.length} steps)
+                </span>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            {phase === "verbs" && (
               <span
-                className="flex items-center gap-2 text-muted-foreground"
-                aria-label={`${mistakes} of ${ordering.MISTAKE_LIMIT} mistakes; the last one restarts the ${phase === "verbs" ? "verbs" : "order"}`}
+                className="flex items-center gap-2 text-sm text-muted-foreground"
+                aria-label={`${verbMistakes} of ${ordering.MISTAKE_LIMIT} mistakes; the last one restarts the verbs`}
               >
                 Mistakes
                 <span className="flex gap-1">
@@ -346,7 +402,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
                       key={i}
                       className={cn(
                         "size-2.5 rounded-full border",
-                        i < mistakes
+                        i < verbMistakes
                           ? "border-destructive bg-destructive"
                           : "border-muted-foreground/40",
                       )}
@@ -355,31 +411,32 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
                 </span>
               </span>
             )}
-          </span>
-          <ol className="flex flex-wrap gap-2 text-sm" aria-label="Parts">
-            {(["verbs", "order"] as const).map((step, i) => {
-              const current = phase === step || (phase === "done" && step === "order");
-              const complete = step === "verbs" && phase !== "verbs";
-              return (
-                <li
-                  key={step}
-                  aria-current={current ? "step" : undefined}
-                  className={cn(
-                    "flex items-center gap-1.5 rounded-full px-3 py-1",
-                    current && "bg-primary text-primary-foreground",
-                    complete && "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
-                    !current && !complete && "bg-muted text-muted-foreground",
-                  )}
-                >
-                  {complete ? <CheckIcon className="size-3.5" /> : <span>{i + 1}.</span>}
-                  {step === "verbs" ? "Choose the verbs" : "Put them in order"}
-                </li>
-              );
-            })}
-          </ol>
+            <ol className="flex flex-wrap gap-2 text-sm" aria-label="Steps in this part">
+              {(["verbs", "order"] as const).map((step, i) => {
+                const current = phase === step || (phase === "done" && step === "order");
+                const complete = step === "verbs" && phase !== "verbs";
+                return (
+                  <li
+                    key={step}
+                    aria-current={current ? "step" : undefined}
+                    className={cn(
+                      "flex items-center gap-1.5 rounded-full px-3 py-1 font-medium",
+                      current && "bg-primary text-primary-foreground",
+                      complete && "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
+                      !current && !complete && "bg-muted text-muted-foreground",
+                    )}
+                  >
+                    {complete ? <CheckIcon className="size-3.5" /> : <span>{i + 1}.</span>}
+                    {step === "verbs" ? "Choose the verbs" : "Put them in order"}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </div>
+
         <div className="flex items-center gap-3">
-          <Progress value={progress} className="flex-1" aria-label="Progress in this group" />
+          <Progress value={progress} className="flex-1" aria-label="Progress in this part" />
           {phase !== "done" && (
             <span className="text-sm font-medium whitespace-nowrap tabular-nums">
               {phase === "verbs"
@@ -390,21 +447,20 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
         </div>
       </div>
 
-      {/* What to do, in its own box (Michael, 11/18: "a jumble of text"). */}
       <Instruction
-        alert={(phase === "verbs" && verbsRestarted) || (phase === "order" && orderNote !== null)}
+        alert={(phase === "verbs" && verbsRestarted) || (phase === "order" && checkedMap !== null)}
       >
         {phase === "verbs" &&
           (verbsRestarted
             ? `That was ${ordering.MISTAKE_LIMIT} wrong verbs, so the verbs started again.`
-            : `Choose the right verb for each step. ${ordering.MISTAKE_LIMIT} wrong and you start again.`)}
+            : `Choose the right verb for each step — Part ${index + 1} of ${rounds.length} (all ${moduleVerbCount} verbs are covered across both parts).`)}
         {phase === "order" &&
-          (orderNote?.kind === "restart"
-            ? `That was ${ordering.MISTAKE_LIMIT} wrong checks, so the order started again with the steps shuffled.`
-            : orderNote?.kind === "wrong"
-              ? `${orderNote.wrong} ${orderNote.wrong === 1 ? "step is" : "steps are"} in the wrong place. Move some and check again.`
-              : `Tap the steps in the order you'd do them. Tap a placed step to take it back. ${ordering.MISTAKE_LIMIT} wrong checks and the order starts again.`)}
-        {phase === "done" && "All in order!"}
+          (brokenHint
+            ? `Almost there! “${brokenHint.beforeText}” should come before “${brokenHint.afterText}”. Swap or move it with ↑/↓ and check again.`
+            : checkedMap !== null
+              ? `${wrongCount} ${wrongCount === 1 ? "step needs" : "steps need"} adjusting — move the highlighted ${wrongCount === 1 ? "step" : "steps"} and check again.`
+              : "Tap steps on the left to place them in a sensible order. Use ↑/↓ or tap two placed steps to swap them anytime.")}
+        {phase === "done" && "Great sequence — every step makes sense!"}
       </Instruction>
 
       {phase === "verbs" && (
@@ -427,8 +483,9 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
         <div className="grid items-start gap-5 md:grid-cols-2">
           <Panel title="Steps" note={`${pool.length} left`}>
             {pool.length === 0 ? (
-              <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">
-                Every step is placed. Check your order when you're ready.
+              <p className="rounded-xl border border-dashed bg-card/60 p-4 text-center text-sm text-muted-foreground">
+                Every step is placed. Adjust with ↑/↓ or tap two steps to swap, then check your
+                order.
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
@@ -436,7 +493,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
                   <li key={card.id}>
                     <button
                       type="button"
-                      onClick={() => toggleCard(card.id)}
+                      onClick={() => placeCard(card.id)}
                       className="flex min-h-12 w-full items-center gap-3 rounded-xl border bg-card px-3 py-2 text-left transition-[border-color,translate] outline-none hover:-translate-y-0.5 hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                       <span className="flex-1">{ordering.stepText(card)}</span>
@@ -453,29 +510,84 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
               {round.cards.map((_, i) => {
                 const slot = i + 1;
                 const card = bySlot.get(slot);
+                const isSelected = selectedSlot === slot;
                 if (!card) {
                   return (
-                    <li
-                      key={slot}
-                      className="flex min-h-12 items-center gap-3 rounded-xl border border-dashed px-3 py-2 text-sm text-muted-foreground"
-                    >
-                      <SlotNumber value={slot} state="empty" />
-                      Step {slot}
+                    <li key={slot}>
+                      <button
+                        type="button"
+                        onClick={() => handleSlotTap(slot)}
+                        className={cn(
+                          "flex min-h-12 w-full items-center gap-3 rounded-xl border border-dashed px-3 py-2 text-left text-sm text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                          isSelected
+                            ? "border-primary bg-primary/10 text-foreground"
+                            : "bg-card/40 hover:border-primary/40",
+                        )}
+                      >
+                        <SlotNumber value={slot} state="empty" />
+                        Step {slot}
+                      </button>
                     </li>
                   );
                 }
+
+                const checkState = checkedMap ? (checkedMap[card.id] ? "right" : "wrong") : "set";
                 return (
-                  <li key={slot}>
+                  <li
+                    key={slot}
+                    className={cn(
+                      "flex min-h-12 items-center gap-2 rounded-xl border px-2.5 py-1.5 transition-colors",
+                      isSelected && "border-primary bg-primary/15 ring-2 ring-primary/30",
+                      !isSelected && checkState === "set" && "border-primary/45 bg-card",
+                      !isSelected &&
+                        checkState === "right" &&
+                        "border-emerald-500/60 bg-emerald-500/12",
+                      !isSelected &&
+                        checkState === "wrong" &&
+                        "border-destructive/70 bg-destructive/10",
+                    )}
+                  >
                     <button
                       type="button"
-                      onClick={() => toggleCard(card.id)}
-                      aria-label={`Step ${slot}: ${ordering.stepText(card)}, tap to take back`}
-                      className="group flex min-h-12 w-full items-center gap-3 rounded-xl border border-primary/50 bg-primary/5 px-3 py-2 text-left transition-colors outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50"
+                      onClick={() => handleSlotTap(slot)}
+                      aria-pressed={isSelected}
+                      aria-label={`Step ${slot}: ${ordering.stepText(card)} — tap to select and swap`}
+                      className="flex min-w-0 flex-1 items-center gap-2.5 py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                     >
-                      <SlotNumber value={slot} state="set" />
-                      <span className="flex-1">{ordering.stepText(card)}</span>
-                      <Undo2Icon className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                      <SlotNumber value={slot} state={checkState} />
+                      <span className="flex-1 text-sm font-medium sm:text-base">
+                        {ordering.stepText(card)}
+                      </span>
                     </button>
+
+                    <div className="flex shrink-0 items-center gap-0.5">
+                      <button
+                        type="button"
+                        disabled={slot === 1}
+                        onClick={() => swapSlots(slot, slot - 1)}
+                        aria-label={`Move step ${slot} up`}
+                        className="flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
+                      >
+                        <ArrowUpIcon className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={slot === round.cards.length}
+                        onClick={() => swapSlots(slot, slot + 1)}
+                        aria-label={`Move step ${slot} down`}
+                        className="flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
+                      >
+                        <ArrowDownIcon className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeCard(card.id)}
+                        aria-label={`Remove step ${slot}`}
+                        className="flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive"
+                      >
+                        <XIcon className="size-3.5" />
+                      </button>
+                    </div>
                   </li>
                 );
               })}
@@ -485,41 +597,41 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       )}
 
       {phase === "done" && (
-        <Panel title="In order">
+        <Panel title="Your completed sequence">
           <ol className="flex flex-col gap-2">
-            {[...round.cards]
-              .sort((a, b) => a.position - b.position)
-              .map((card) => (
-                <li
-                  key={card.id}
-                  className="flex min-h-12 items-center gap-3 rounded-xl border border-emerald-500/60 bg-emerald-500/10 px-3 py-2"
-                >
-                  <SlotNumber value={card.position} state="right" />
-                  <span>{ordering.stepText(card)}</span>
-                </li>
-              ))}
+            {Object.entries(numbers)
+              .sort(([, a], [, b]) => a - b)
+              .map(([id, slot]) => {
+                const card = round.cards.find((c) => c.id === id)!;
+                return (
+                  <li
+                    key={card.id}
+                    className="flex min-h-12 items-center gap-3 rounded-xl border border-emerald-500/60 bg-emerald-500/12 px-3 py-2"
+                  >
+                    <SlotNumber value={slot} state="right" />
+                    <span>{ordering.stepText(card)}</span>
+                  </li>
+                );
+              })}
           </ol>
         </Panel>
       )}
 
       <div className="flex min-h-10 flex-wrap items-center justify-center gap-4">
         {phase === "verbs" && (
-          <Button onClick={() => setPhase("order")} disabled={!allVerbs}>
+          <Button size="lg" onClick={() => setPhase("order")} disabled={!allVerbs}>
             <ListOrderedIcon data-icon="inline-start" />
             Now put them in order
           </Button>
         )}
         {phase === "order" && (
-          <>
-            {/* After a wrong check, move a step before checking again. */}
-            <Button onClick={check} disabled={!allPlaced || orderNote?.kind === "wrong"}>
-              Check order
-            </Button>
-          </>
+          <Button size="lg" onClick={check} disabled={!allPlaced || checkedMap !== null}>
+            Check order
+          </Button>
         )}
         {phase === "done" && (
-          <Button onClick={nextSet}>
-            {index + 1 < rounds.length ? "Next group" : "See results"}
+          <Button size="lg" onClick={nextSet}>
+            {index + 1 < rounds.length ? "Continue to Part 2" : "Finish Stage 4"}
             <ArrowRightIcon data-icon="inline-end" />
           </Button>
         )}
@@ -555,7 +667,7 @@ function VerbCard({
     <div
       className={cn(
         "flex h-full flex-col justify-between gap-3 rounded-xl border p-4 transition-colors",
-        done ? "border-emerald-500/60 bg-emerald-500/5" : "border-module-soft bg-module-soft/40",
+        done ? "border-emerald-500/60 bg-emerald-500/8" : "border-module-soft bg-module-soft/40",
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -582,7 +694,6 @@ function VerbCard({
             );
           })}
         </p>
-        {/* Steps with two blanks say so up front, and count the answers found. */}
         {multi && (
           <span
             className={cn(
@@ -615,8 +726,8 @@ function VerbCard({
                 disabled={wrong}
                 onClick={() => onPick(active, choice, current.answer)}
                 className={cn(
-                  "min-w-20 flex-1 rounded-lg border bg-card px-3 py-1.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  !wrong && "hover:border-foreground/25 hover:bg-muted",
+                  "min-w-20 flex-1 rounded-lg border bg-card px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  !wrong && "hover:border-primary/50 hover:bg-muted",
                   wrong && "border-destructive/40 text-muted-foreground line-through opacity-60",
                   flashing && "animate-shake bg-destructive/15",
                 )}
@@ -641,7 +752,7 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-module-soft bg-module-soft/40 p-4">
+    <section className="flex flex-col gap-3 rounded-2xl border border-module-soft bg-module-soft/35 p-4">
       <header className="flex items-baseline justify-between">
         <h2 className="font-semibold">{title}</h2>
         {note && <span className="text-sm text-muted-foreground tabular-nums">{note}</span>}
@@ -652,14 +763,21 @@ function Panel({
 }
 
 /** The step number at the start of a slot. */
-function SlotNumber({ value, state }: { value: number; state: "empty" | "set" | "right" }) {
+function SlotNumber({
+  value,
+  state,
+}: {
+  value: number;
+  state: "empty" | "set" | "right" | "wrong";
+}) {
   return (
     <span
       className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-sm tabular-nums",
+        "flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-sm font-bold tabular-nums",
         state === "empty" && "border-dashed border-muted-foreground/50",
         state === "set" && "border-primary bg-primary text-primary-foreground",
         state === "right" && "border-emerald-500 bg-emerald-500 text-white",
+        state === "wrong" && "border-destructive bg-destructive text-white",
       )}
     >
       {value}

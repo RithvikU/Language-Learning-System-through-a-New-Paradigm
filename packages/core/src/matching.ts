@@ -16,6 +16,11 @@ export interface MatchCard {
   text: string;
 }
 
+/** Three wrong pairs in a group restart the group reshuffled, matching Stages 4 and 5. */
+export const MISTAKE_LIMIT = 3;
+
+export const tooManyMistakes = (mistakes: number) => mistakes >= MISTAKE_LIMIT;
+
 export interface MatchRound {
   groupId: string;
   /** Left column: the words, in the group's order. */
@@ -53,6 +58,15 @@ export function buildRounds(
     const phrases = group.pairs.map((pair) => ({ itemId: pair.itemId, text: pair.phrase }));
     return { groupId: group.id, words, phrases: shufflePhrases(phrases, random) };
   });
+}
+
+/** Reshuffles a group's phrases for a fresh try after too many mistakes. */
+export function redealRound(round: MatchRound, random: Random = Math.random): MatchRound {
+  const basePhrases = round.words.map((word) => {
+    const found = round.phrases.find((p) => p.itemId === word.itemId);
+    return found ?? word;
+  });
+  return { ...round, phrases: shufflePhrases(basePhrases, random) };
 }
 
 /** True when the phrase picked belongs to the word picked. */

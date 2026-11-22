@@ -9,7 +9,9 @@ import { z } from "zod";
  *     "Let's [scrape|*make|close] a milkshake"
  *     "[Push|*Cut|Drink] and [close|mix|*peel] some fruit"
  *
- * Steps are listed in their correct order; the app shuffles them.
+ * Steps are listed in a canonical order; optional `rules` (`[before, after]`
+ * 1-based step positions) allow any logically valid ordering where each
+ * prerequisite comes before its dependent step.
  */
 
 export type StepPart =
@@ -58,12 +60,35 @@ const StepLineSchema = z.string().superRefine((line, ctx) => {
   }
 });
 
-export const OrderingSetSchema = z.object({
-  /** Short label shown to learners, e.g. "X". */
-  id: z.string().min(1),
-  /** Step lines in their correct order. */
-  steps: z.array(StepLineSchema).min(2),
-});
+export const OrderingRuleSchema = z.tuple([z.number().int().min(1), z.number().int().min(1)]);
+export type OrderingRule = z.infer<typeof OrderingRuleSchema>;
+
+export const OrderingSetSchema = z
+  .object({
+    /** Short id, e.g. "X". */
+    id: z.string().min(1),
+    /** Friendly title for this part, e.g. "Prep". */
+    label: z.string().min(1).optional(),
+    /** Step lines in canonical order. */
+    steps: z.array(StepLineSchema).min(2),
+    /**
+     * Optional precedence rules `[beforePos, afterPos]` (1-based indices into
+     * `steps`). When present, any ordering satisfying every rule is accepted.
+     */
+    rules: z.array(OrderingRuleSchema).optional(),
+  })
+  .superRefine((set, ctx) => {
+    const n = set.steps.length;
+    set.rules?.forEach(([before, after], i) => {
+      if (before > n || after > n || before === after) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["rules", i],
+          message: `invalid precedence rule [${before}, ${after}] for ${n} steps`,
+        });
+      }
+    });
+  });
 export type OrderingSet = z.infer<typeof OrderingSetSchema>;
 
 export const OrderingSchema = z.object({

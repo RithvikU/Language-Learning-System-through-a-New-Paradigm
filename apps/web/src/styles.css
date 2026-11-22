@@ -6,12 +6,12 @@
  * progress and highlights inside it. Diagrams read the same variable.
  */
 .module-scope {
-  --module-accent: oklch(0.5 0.12 var(--module-hue, 250));
-  --module-accent-soft: oklch(0.95 0.035 var(--module-hue, 250));
-  --module-accent-fg: oklch(0.38 0.09 var(--module-hue, 250));
+  --module-accent: oklch(0.5 0.18 var(--module-hue, 250));
+  --module-accent-soft: oklch(0.905 0.075 var(--module-hue, 250));
+  --module-accent-fg: oklch(0.27 0.12 var(--module-hue, 250));
   --primary: var(--module-accent);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.65 0.11 var(--module-hue, 250));
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.58 0.16 var(--module-hue, 250));
 }
 
 .dark .module-scope {
@@ -35,21 +35,21 @@
 .stage-tile {
   background: linear-gradient(
     150deg,
-    oklch(0.93 0.06 var(--stage-hue)),
-    oklch(0.84 0.11 calc(var(--stage-hue) + 12))
+    oklch(0.86 0.14 var(--stage-hue)),
+    oklch(0.75 0.18 calc(var(--stage-hue) + 12))
   );
-  color: oklch(0.3 0.08 var(--stage-hue));
+  color: oklch(0.21 0.09 var(--stage-hue));
 }
 .stage-ink {
-  color: oklch(0.42 0.12 var(--stage-hue));
+  color: oklch(0.38 0.16 var(--stage-hue));
 }
 .stage-chip {
-  background: oklch(0.6 0.15 var(--stage-hue));
+  background: oklch(0.55 0.19 var(--stage-hue));
   color: oklch(0.99 0 0);
 }
 .stage-soft {
-  background: oklch(0.95 0.04 var(--stage-hue));
-  color: oklch(0.38 0.1 var(--stage-hue));
+  background: oklch(0.9 0.08 var(--stage-hue));
+  color: oklch(0.28 0.12 var(--stage-hue));
 }
 .dark .stage-tile {
   background: linear-gradient(
