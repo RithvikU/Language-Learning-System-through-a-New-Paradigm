@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ModuleIdRouteImport } from './routes/$moduleId'
+import { Route as ModuleIdGameRouteImport } from './routes/$moduleId_.game'
 import { Route as ModuleIdInteractiveRouteImport } from './routes/$moduleId_.interactive'
 import { Route as ModuleIdMatchRouteImport } from './routes/$moduleId_.match'
 import { Route as ModuleIdPhrasesRouteImport } from './routes/$moduleId_.phrases'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const ModuleIdRoute = ModuleIdRouteImport.update({
   id: '/$moduleId',
   path: '/$moduleId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModuleIdGameRoute = ModuleIdGameRouteImport.update({
+  id: '/$moduleId_/game',
+  path: '/$moduleId/game',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModuleIdInteractiveRoute = ModuleIdInteractiveRouteImport.update({
@@ -56,6 +62,7 @@ const ModuleIdSequenceRoute = ModuleIdSequenceRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$moduleId': typeof ModuleIdRoute
+  '/$moduleId/game': typeof ModuleIdGameRoute
   '/$moduleId/interactive': typeof ModuleIdInteractiveRoute
   '/$moduleId/match': typeof ModuleIdMatchRoute
   '/$moduleId/phrases': typeof ModuleIdPhrasesRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$moduleId': typeof ModuleIdRoute
+  '/$moduleId/game': typeof ModuleIdGameRoute
   '/$moduleId/interactive': typeof ModuleIdInteractiveRoute
   '/$moduleId/match': typeof ModuleIdMatchRoute
   '/$moduleId/phrases': typeof ModuleIdPhrasesRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$moduleId': typeof ModuleIdRoute
+  '/$moduleId_/game': typeof ModuleIdGameRoute
   '/$moduleId_/interactive': typeof ModuleIdInteractiveRoute
   '/$moduleId_/match': typeof ModuleIdMatchRoute
   '/$moduleId_/phrases': typeof ModuleIdPhrasesRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$moduleId'
+    | '/$moduleId/game'
     | '/$moduleId/interactive'
     | '/$moduleId/match'
     | '/$moduleId/phrases'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$moduleId'
+    | '/$moduleId/game'
     | '/$moduleId/interactive'
     | '/$moduleId/match'
     | '/$moduleId/phrases'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/$moduleId'
+    | '/$moduleId_/game'
     | '/$moduleId_/interactive'
     | '/$moduleId_/match'
     | '/$moduleId_/phrases'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ModuleIdRoute: typeof ModuleIdRoute
+  ModuleIdGameRoute: typeof ModuleIdGameRoute
   ModuleIdInteractiveRoute: typeof ModuleIdInteractiveRoute
   ModuleIdMatchRoute: typeof ModuleIdMatchRoute
   ModuleIdPhrasesRoute: typeof ModuleIdPhrasesRoute
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/$moduleId'
       fullPath: '/$moduleId'
       preLoaderRoute: typeof ModuleIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$moduleId_/game': {
+      id: '/$moduleId_/game'
+      path: '/$moduleId/game'
+      fullPath: '/$moduleId/game'
+      preLoaderRoute: typeof ModuleIdGameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$moduleId_/interactive': {
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ModuleIdRoute: ModuleIdRoute,
+  ModuleIdGameRoute: ModuleIdGameRoute,
   ModuleIdInteractiveRoute: ModuleIdInteractiveRoute,
   ModuleIdMatchRoute: ModuleIdMatchRoute,
   ModuleIdPhrasesRoute: ModuleIdPhrasesRoute,

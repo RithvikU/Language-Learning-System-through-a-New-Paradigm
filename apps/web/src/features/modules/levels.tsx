@@ -8,6 +8,7 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   CheckIcon,
+  CupSodaIcon,
   HouseIcon,
   LanguagesIcon,
   ListOrderedIcon,
@@ -33,6 +34,7 @@ import { stageKey, useProgress } from "./progress.ts";
  *   4 — choose the verbs, then put the steps in order
  *   5 — choose each verb's preposition, then match its object
  *   6 — speak with a partner aloud, then swap roles
+ *   7 — guide Chef Koda step by step to make a milkshake
  * A stage only appears when the module has the data it needs.
  *
  * Each stage has its own colour (`hue`, OKLCH) and icon, used on the home
@@ -91,6 +93,14 @@ export const LEVELS = [
     icon: MicIcon,
     blurb: "Ask a partner aloud, then swap roles",
   },
+  {
+    level: 7,
+    label: "Make It",
+    to: "/$moduleId/game",
+    hue: 108,
+    icon: CupSodaIcon,
+    blurb: "Guide Koda step by step to make a shake",
+  },
 ] as const satisfies readonly {
   level: number;
   label: string;
@@ -114,12 +124,15 @@ export const canPhrase = (module: Module) => (module.phrasal?.groups.length ?? 0
 
 export const canInteractive = (module: Module) => (module.interactive?.rounds.length ?? 0) > 0;
 
+export const canGame = (module: Module) => (module.game?.steps.length ?? 0) > 0;
+
 function available(module: Module, level: Level) {
   if (level === 2) return canQuiz(module);
   if (level === 3) return canMatch(module);
   if (level === 4) return canOrder(module);
   if (level === 5) return canPhrase(module);
   if (level === 6) return canInteractive(module);
+  if (level === 7) return canGame(module);
   return true;
 }
 

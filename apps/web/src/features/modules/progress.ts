@@ -19,6 +19,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
  *   4 Sequence   every group's verbs chosen and steps in order
  *   5 Phrases    every group done
  *   6 Speak      both partner rounds completed
+ *   7 Make It    the milkshake sequence completed
  */
 interface ProgressState {
   last?: { moduleId: string; level: number };

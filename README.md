@@ -12,6 +12,7 @@ A learner-centered language learning system built on second-language acquisition
 - **Stage 4 · Sequence:** choose the right verbs, then put the steps of a recipe in order
 - **Stage 5 · Phrases:** choose each verb's preposition, then match it with its object
 - **Stage 6 · Speak:** two-player live WebRTC voice Q&A — Student A asks aloud while Student B listens and picks the response, then swap roles
+- **Stage 7 · Make It:** instruct Chef Koda step by step in sequence to make a milkshake (with animated kitchen mishaps for out-of-order steps)
 
 The site redeploys automatically whenever `main` changes.
 
@@ -20,10 +21,11 @@ The site redeploys automatically whenever `main` changes.
 A learning system built with Dr. Michael Hadzantonis (MH), our project mentor.
 Each module is one topic (Kitchen: 21 verbs at `/#/kitchen`; Golf: 20 verbs at
 `/#/golf`), and each word comes with a video clip or a moving diagram instead of
-a translation. Kitchen has six stages that build on each other: learn the
+a translation. Kitchen has seven stages that build on each other: learn the
 words, match them with their Chinese translations, match them with what they act
 on, use them in the steps of a recipe, add the right preposition and object
-("put in the ice cream"), and ask/answer spoken questions live with a partner.
+("put in the ice cream"), ask/answer spoken questions live with a partner, and
+instruct Chef Koda step by step to make a milkshake.
 Golf has Stage 1 so far.
 
 Every answer is recorded (which word, what the learner chose, right or wrong,
@@ -75,6 +77,8 @@ Dependency direction: `web → diagrams/ui/content → core`. Nothing depends on
 | Change Level 3 pairs         | Edit `"matching"` in the module JSON: groups of `{ itemId, phrase }`. Tests reject unknown words and repeated phrases.                                                                                                                           |
 | Change Level 4 steps         | Edit `"ordering"` in the module JSON. One line per step, in the right order; `[Wash\|Push\|*Pour] the milk` marks the right verb with `*`.                                                                                                       |
 | Change Level 5 phrases       | Edit `"phrasal"` in the module JSON: groups of `{ itemId, particle, object }`, e.g. `"particle": "[*in\|around\|to]"`. Leave out `particle` for a verb with no preposition.                                                                      |
+| Change Level 6 partner Q&A   | Edit `"interactive"` in the module JSON: rounds with `asker` (`"A"` or `"B"`) and `turns` of `{ question, options }` (`"[*Right\|Wrong\|Wrong]"`).                                                                                               |
+| Change Level 7 game steps    | Edit `"game"` in the module JSON: sequential `steps` with `scene`, `prompt`, and `choices` (marking `correct: true` on the right command and `mishap` + `caption` on out-of-order distractors).                                                  |
 | Add / reorder words          | Edit the module JSON; `items` order is presentation order. `pnpm test` validates it.                                                                                                                                                             |
 | Add a display mode ("taste") | New component in `apps/web/src/features/presentation/modes/`, register in `modes/registry.tsx`.                                                                                                                                                  |
 | Add a diagram kind           | Add its schema to `packages/core/src/schema/diagram.ts`, write + register a renderer in `packages/diagrams`.                                                                                                                                     |

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LanguageTagSchema, SlugSchema } from "./common.ts";
+import { GameSchema } from "./game.ts";
 import { InteractiveSchema } from "./interactive.ts";
 import { LexicalItemSchema } from "./lexicon.ts";
 import { MatchingSchema } from "./matching.ts";
@@ -32,6 +33,8 @@ export const ModuleSchema = z
     phrasal: PhrasalSchema.optional(),
     /** Level 6: two-player partner speaking & listening rounds. */
     interactive: InteractiveSchema.optional(),
+    /** Level 7: sequential milkshake-making animation game. */
+    game: GameSchema.optional(),
   })
   .superRefine((module, ctx) => {
     const seen = new Set<string>();
@@ -110,6 +113,16 @@ export const ModuleSchema = z
         phrased.add(entry.itemId);
         objects.add(entry.object);
       });
+    });
+
+    module.game?.steps.forEach((step, s) => {
+      if (!seen.has(step.itemId)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["game", "steps", s, "itemId"],
+          message: `unknown item "${step.itemId}"`,
+        });
+      }
     });
   });
 
