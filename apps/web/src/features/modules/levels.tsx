@@ -144,7 +144,13 @@ export const levelsFor = (module: Module) =>
  * A stage is open once the stage before it (among this module's stages) is
  * finished; the first stage is always open.
  */
-export function isUnlocked(module: Module, level: Level, completed: readonly string[]) {
+export function isUnlocked(
+  module: Module,
+  level: Level,
+  completed: readonly string[],
+  unlockAll = false,
+) {
+  if (unlockAll) return true;
   const levels = levelsFor(module);
   const at = levels.findIndex((entry) => entry.level === level);
   if (at <= 0) return true;
@@ -179,8 +185,9 @@ export function LevelPage({
   const withNav = levels.length > 1;
   const completed = useProgress((state) => state.completed);
   const points = useProgress((state) => state.points);
+  const unlockAll = useProgress((state) => state.unlockAll);
   const visit = useProgress((state) => state.visit);
-  const unlocked = isUnlocked(module, current, completed);
+  const unlocked = isUnlocked(module, current, completed, unlockAll);
   const done = isComplete(module, current, completed);
   const at = levels.findIndex((entry) => entry.level === current);
   const previous = at > 0 ? levels[at - 1] : undefined;
@@ -196,19 +203,31 @@ export function LevelPage({
       module={module}
       hue={here.hue}
       className={cn(
-        "mx-auto w-full max-w-6xl px-4 pb-28 sm:px-6 sm:pb-12",
+        "mx-auto w-full max-w-6xl px-4 pb-36 sm:px-6 sm:pb-12",
         withNav && "xl:grid xl:grid-cols-[13rem_minmax(0,1fr)] xl:items-start xl:gap-6",
       )}
     >
       {withNav && (
         <aside className="sticky top-6 hidden xl:block">
-          <StageList module={module} levels={levels} current={current} completed={completed} />
+          <StageList
+            module={module}
+            levels={levels}
+            current={current}
+            completed={completed}
+            unlockAll={unlockAll}
+          />
         </aside>
       )}
       <div className="min-w-0">
         {withNav && (
           <div className="flex justify-center pb-4 max-sm:hidden xl:hidden">
-            <StageBar module={module} levels={levels} current={current} completed={completed} />
+            <StageBar
+              module={module}
+              levels={levels}
+              current={current}
+              completed={completed}
+              unlockAll={unlockAll}
+            />
           </div>
         )}
         <header
@@ -435,11 +454,13 @@ function StageList({
   levels,
   current,
   completed,
+  unlockAll,
 }: {
   module: Module;
   levels: LevelEntry[];
   current: Level;
   completed: readonly string[];
+  unlockAll: boolean;
 }) {
   return (
     <nav
@@ -459,7 +480,7 @@ function StageList({
         {levels.map((entry) => {
           const active = entry.level === current;
           const Icon = entry.icon;
-          if (!active && !isUnlocked(module, entry.level, completed)) {
+          if (!active && !isUnlocked(module, entry.level, completed, unlockAll)) {
             return (
               <li key={entry.level}>
                 <span
@@ -522,11 +543,13 @@ function StageBar({
   levels,
   current,
   completed,
+  unlockAll,
 }: {
   module: Module;
   levels: LevelEntry[];
   current: Level;
   completed: readonly string[];
+  unlockAll: boolean;
 }) {
   return (
     <nav
@@ -535,7 +558,7 @@ function StageBar({
     >
       {levels.map((entry) => {
         const active = entry.level === current;
-        if (!active && !isUnlocked(module, entry.level, completed)) {
+        if (!active && !isUnlocked(module, entry.level, completed, unlockAll)) {
           return (
             <span
               key={entry.level}
@@ -583,12 +606,13 @@ export function BottomNav({
   current: Level | "home";
   completed: readonly string[];
 }) {
+  const unlockAll = useProgress((state) => state.unlockAll);
   const tab =
-    "flex h-10 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full px-2.5 text-xs font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+    "flex h-9 min-w-8 shrink-0 items-center justify-center gap-1 rounded-full px-2 text-xs font-bold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-0.5 overflow-x-auto rounded-full bg-card/95 p-1.5 shadow-[0_10px_30px_-10px_oklch(0.3_0.05_265/0.35)] ring-1 ring-black/8 backdrop-blur sm:hidden dark:ring-white/10"
+      className="fixed inset-x-2.5 bottom-3 z-40 flex [scrollbar-width:none] items-center justify-between gap-0.5 overflow-x-auto rounded-full bg-card/95 p-1.5 shadow-[0_10px_30px_-10px_oklch(0.3_0.05_265/0.35)] ring-1 ring-black/8 backdrop-blur sm:hidden dark:ring-white/10 [&::-webkit-scrollbar]:hidden"
     >
       <Link
         to="/"
@@ -604,7 +628,7 @@ export function BottomNav({
         levels.map((entry) => {
           const active = entry.level === current;
           const Icon = entry.icon;
-          if (!active && !isUnlocked(module, entry.level, completed)) {
+          if (!active && !isUnlocked(module, entry.level, completed, unlockAll)) {
             return (
               <span
                 key={entry.level}
