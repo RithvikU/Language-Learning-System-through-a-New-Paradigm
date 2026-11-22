@@ -27,7 +27,7 @@ function MatchPage() {
   const { data: module } = useSuspenseQuery(moduleQuery(content, moduleId));
 
   return (
-    <LevelPage module={module} current={3} subtitle="Match each verb with what it acts on.">
+    <LevelPage module={module} current={3}>
       {/* Keyed so a fresh set of groups starts when switching modules. */}
       <MatchView key={module.id} module={module} activity={activity} />
     </LevelPage>

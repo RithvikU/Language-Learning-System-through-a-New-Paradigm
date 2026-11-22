@@ -27,11 +27,7 @@ function PhrasesPage() {
   const { data: module } = useSuspenseQuery(moduleQuery(content, moduleId));
 
   return (
-    <LevelPage
-      module={module}
-      current={5}
-      subtitle="Add each verb's preposition, then match it with its object."
-    >
+    <LevelPage module={module} current={5}>
       {/* Keyed so a fresh set of groups starts when switching modules. */}
       <PhrasalView key={module.id} module={module} activity={activity} />
     </LevelPage>

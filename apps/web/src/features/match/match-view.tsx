@@ -3,7 +3,7 @@ import { Diagram } from "@mh/diagrams";
 import { Button } from "@mh/ui/components/button";
 import { Progress } from "@mh/ui/components/progress";
 import { cn } from "@mh/ui/lib/utils";
-import { ArrowRightIcon, CheckIcon, RotateCcwIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, PlayIcon, RotateCcwIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { newId } from "@/app/activity-log.ts";
 import { Instruction } from "@/components/instruction.tsx";
@@ -19,7 +19,8 @@ type Pick = { side: "word" | "phrase"; itemId: string };
  *
  * Tap a word, then a phrase (or the other way round). A right pair locks in
  * and the phrase takes the word's number, like filling the blank on a
- * worksheet; a wrong pair flashes red. Every try is logged.
+ * worksheet; a wrong pair flashes red, and the third wrong pair in a group
+ * restarts that group reshuffled. Every try is logged.
  */
 export function MatchView({ module, activity }: { module: Module; activity: ActivityLog }) {
   const build = useCallback(
@@ -35,6 +36,9 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   const [wrong, setWrong] = useState<{ word: string; phrase: string } | null>(null);
   const [tries, setTries] = useState<Record<string, number>>({});
   const [misses, setMisses] = useState<Record<string, number>>({});
+  const [mistakes, setMistakes] = useState(0);
+  const [tryNumber, setTryNumber] = useState(1);
+  const [restarted, setRestarted] = useState(false);
   const [scores, setScores] = useState<RoundScore[]>([]);
   const shownAt = useRef(0);
 
@@ -64,7 +68,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   const loggedRound = useRef<string | null>(null);
   useEffect(() => {
     if (!round || !roundDone) return;
-    const key = `${sessionMatchId}:${index}`;
+    const key = `${sessionMatchId}:${index}:${tryNumber}`;
     if (loggedRound.current === key) return;
     loggedRound.current = key;
     const score = matching.scoreRound(round, misses);
@@ -78,7 +82,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
       firstTry: score.firstTry,
       durationMs: Date.now() - shownAt.current,
     });
-  }, [activity, index, misses, module.id, round, roundDone, sessionMatchId]);
+  }, [activity, index, misses, module.id, round, roundDone, sessionMatchId, tryNumber]);
 
   // Clear a wrong pair after a moment.
   useEffect(() => {
@@ -91,7 +95,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
     if (!round) return;
     const attempt = (tries[word] ?? 0) + 1;
     const correct = matching.isMatch(word, phrase);
-    setTries((prev) => ({ ...prev, [word]: attempt }));
+    setRestarted(false);
     setPicked(null);
     activity.record({
       type: "match_attempt",
@@ -105,17 +109,44 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
       msSinceShown: Date.now() - shownAt.current,
     });
     if (correct) {
+      setTries((prev) => ({ ...prev, [word]: attempt }));
       cheerRight(attempt);
       setMatched((prev) => [...prev, word]);
-    } else {
-      setMisses((prev) => ({ ...prev, [word]: (prev[word] ?? 0) + 1 }));
-      setWrong({ word, phrase });
+      return;
     }
+
+    const nextMistakes = mistakes + 1;
+    if (matching.tooManyMistakes(nextMistakes)) {
+      activity.record({
+        type: "match_restart",
+        moduleId: module.id,
+        sessionMatchId,
+        groupId: round.groupId,
+        mistakes: nextMistakes,
+        tryNumber,
+      });
+      setMatched([]);
+      setPicked(null);
+      setWrong(null);
+      setTries({});
+      setMisses({});
+      setMistakes(0);
+      setTryNumber((n) => n + 1);
+      setRestarted(true);
+      setRounds((prev) => prev.map((r, i) => (i === index ? matching.redealRound(r) : r)));
+      return;
+    }
+
+    setTries((prev) => ({ ...prev, [word]: attempt }));
+    setMisses((prev) => ({ ...prev, [word]: (prev[word] ?? 0) + 1 }));
+    setMistakes(nextMistakes);
+    setWrong({ word, phrase });
   };
 
   const tap = (side: Pick["side"], itemId: string) => {
     if (matched.includes(itemId) || wrong) return;
     if (!picked || picked.side === side) {
+      setRestarted(false);
       // Nothing picked yet, or a different card on the same side: (re)select.
       setPicked(picked?.itemId === itemId && picked.side === side ? null : { side, itemId });
       return;
@@ -130,6 +161,9 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
     setPicked(null);
     setTries({});
     setMisses({});
+    setMistakes(0);
+    setTryNumber(1);
+    setRestarted(false);
   };
 
   const restart = () => {
@@ -141,6 +175,9 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
     setPicked(null);
     setTries({});
     setMisses({});
+    setMistakes(0);
+    setTryNumber(1);
+    setRestarted(false);
   };
 
   if (finished) {
@@ -184,30 +221,66 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   const clip = clipId ? module.items.find((item) => item.id === clipId) : undefined;
 
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 lg:w-fit">
-      <div className="flex items-center gap-3">
-        <span className="text-sm font-medium whitespace-nowrap">
-          Round {index + 1} of {rounds.length}
-        </span>
-        <Progress
-          value={(matched.length / round.words.length) * 100}
-          className="flex-1"
-          aria-label="Pairs matched in this round"
-        />
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">
-          {matched.length}/{round.words.length}
-        </span>
+    <section className="mx-auto flex w-full max-w-4xl flex-col gap-5 lg:w-fit">
+      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm font-medium whitespace-nowrap">
+            Round {index + 1} of {rounds.length}
+          </span>
+          <span
+            className="flex items-center gap-2 text-sm text-muted-foreground"
+            aria-label={`${mistakes} of ${matching.MISTAKE_LIMIT} mistakes; the last one restarts the round`}
+          >
+            Mistakes
+            <span className="flex gap-1">
+              {Array.from({ length: matching.MISTAKE_LIMIT }, (_, i) => (
+                <span
+                  key={i}
+                  className={cn(
+                    "size-2.5 rounded-full border",
+                    i < mistakes
+                      ? "border-destructive bg-destructive"
+                      : "border-muted-foreground/40",
+                  )}
+                />
+              ))}
+            </span>
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <Progress
+            value={(matched.length / round.words.length) * 100}
+            className="flex-1"
+            aria-label="Pairs matched in this round"
+          />
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+            {matched.length}/{round.words.length}
+          </span>
+        </div>
       </div>
+
+      <Instruction alert={restarted && !roundDone}>
+        {roundDone
+          ? "Every pair in this round is matched!"
+          : restarted
+            ? `That was ${matching.MISTAKE_LIMIT} mistakes, so this round started again.`
+            : "Tap a word, then the phrase that goes with it."}
+      </Instruction>
 
       <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
         {/* The clip of the word in play; the space is kept so the cards don't jump. */}
         <figure className="mx-auto flex w-full max-w-56 flex-col items-center gap-2 sm:max-w-xs lg:sticky lg:top-4 lg:max-w-none">
-          <div className="aspect-video w-full overflow-hidden rounded-2xl border bg-module-soft/50">
+          <div className="aspect-video w-full overflow-hidden rounded-xl border border-primary/20 bg-module-soft/45 p-1">
             {clip ? (
               <Diagram key={clip.id} spec={clip.diagram} playing label={`Clip: ${clip.lemma}`} />
             ) : (
-              <div className="flex size-full items-center justify-center px-4 text-center text-sm text-muted-foreground">
-                Tap a word to watch it
+              <div
+                aria-hidden
+                className="flex size-full items-center justify-center rounded-lg bg-card/60 text-module-foreground/55"
+              >
+                <span className="flex size-12 items-center justify-center rounded-full bg-module-soft">
+                  <PlayIcon className="size-5 translate-x-0.5 fill-current" />
+                </span>
               </div>
             )}
           </div>
@@ -216,8 +289,6 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
           </figcaption>
         </figure>
         <div className="flex flex-col gap-4">
-          <Instruction>Tap a word, then the phrase that goes with it.</Instruction>
-
           {/*
             Words are short, phrases longer. From sm up both columns get a fixed
             width that fits their text, so the cards carry no empty space.
@@ -334,7 +405,7 @@ function Card({
         "focus-visible:ring-3 focus-visible:ring-ring/50",
         state === "idle" && "hover:-translate-y-0.5 hover:border-primary/50",
         state === "picked" && "border-primary bg-primary/10 ring-2 ring-primary/30",
-        state === "right" && "border-emerald-500/60 bg-emerald-500/10",
+        state === "right" && "border-emerald-500/60 bg-emerald-500/12",
         state === "wrong" && "animate-shake border-destructive/60 bg-destructive/10",
       )}
     >
