@@ -6,6 +6,7 @@ import { cn } from "@mh/ui/lib/utils";
 import { CheckIcon, FlameIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { newId } from "@/app/activity-log.ts";
+import { cheerRight, completeStage } from "@/features/modules/progress.ts";
 
 /** How long a right answer stays green before the next word appears. */
 const ADVANCE_MS = 900;
@@ -46,6 +47,11 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
   const solved = question ? tried.includes(question.itemId) : false;
   const finished = index >= run.questions.length;
 
+  // Answering the whole round finishes Stage 2 and opens the next stage.
+  useEffect(() => {
+    if (finished) completeStage(module.id, 2);
+  }, [finished, module.id]);
+
   useEffect(() => {
     activity.record({
       type: "quiz_started",
@@ -76,6 +82,7 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
         msSinceShown: Date.now() - shownAt.current,
       });
       if (correct) {
+        cheerRight(attempts.length);
         setOutcomes((prev) => [...prev, { itemId: question.itemId, attempts }]);
         const first = attempts.length === 1;
         setTally((prev) => ({

@@ -6,6 +6,7 @@ import { ArrowRightIcon, CheckIcon, ListOrderedIcon, RotateCcwIcon, Undo2Icon } 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { newId } from "@/app/activity-log.ts";
 import { Instruction } from "@/components/instruction.tsx";
+import { cheerRight, completeStage } from "@/features/modules/progress.ts";
 
 /** How long a wrong verb stays red. */
 const WRONG_FLASH_MS = 700;
@@ -74,6 +75,11 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
 
   const round = rounds[index];
   const finished = index >= rounds.length;
+
+  // Putting every group in order finishes Stage 4 and opens the next stage.
+  useEffect(() => {
+    if (finished) completeStage(module.id, 4);
+  }, [finished, module.id]);
   const blankTotal = round ? round.cards.reduce((sum, card) => sum + card.blankCount, 0) : 0;
   const allVerbs = round ? solved.size === blankTotal : false;
   const allPlaced = round ? Object.keys(numbers).length === round.cards.length : false;
@@ -119,6 +125,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       msSinceShown: Date.now() - shownAt.current,
     });
     if (correct) {
+      cheerRight(attempt);
       setSolved((prev) => new Set(prev).add(key));
       return;
     }
@@ -216,6 +223,8 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       return;
     }
 
+    // The order counts as one answer: right on the first check, or after wrong ones.
+    cheerRight(failedChecks + 1);
     const verbFirstTry = round.cards.reduce(
       (sum, card) =>
         sum +

@@ -7,6 +7,7 @@ import { ArrowRightIcon, CheckIcon, RotateCcwIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { newId } from "@/app/activity-log.ts";
 import { Instruction } from "@/components/instruction.tsx";
+import { cheerRight, completeStage } from "@/features/modules/progress.ts";
 
 /** How long a wrong pair stays red before the cards reset. */
 const WRONG_FLASH_MS = 700;
@@ -40,6 +41,11 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
   const round = rounds[index];
   const roundDone = round ? matched.length === round.words.length : false;
   const finished = index >= rounds.length;
+
+  // Matching every group finishes Stage 3 and opens the next stage.
+  useEffect(() => {
+    if (finished) completeStage(module.id, 3);
+  }, [finished, module.id]);
 
   // A new group appears: start its clock and log it.
   useEffect(() => {
@@ -99,6 +105,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
       msSinceShown: Date.now() - shownAt.current,
     });
     if (correct) {
+      cheerRight(attempt);
       setMatched((prev) => [...prev, word]);
     } else {
       setMisses((prev) => ({ ...prev, [word]: (prev[word] ?? 0) + 1 }));

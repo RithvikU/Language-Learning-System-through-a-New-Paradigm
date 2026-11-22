@@ -1,11 +1,12 @@
 import type { Module } from "@mh/core";
 import { Progress } from "@mh/ui/components/progress";
 import { MotionConfig } from "motion/react";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { usePreferences } from "@/stores/preferences.ts";
 import { ModeSwitcher } from "./mode-switcher.tsx";
 import { resolvePresentationMode } from "./modes/registry.tsx";
 import { useSequenceController } from "./use-sequence-controller.ts";
+import { completeStage } from "@/features/modules/progress.ts";
 
 /**
  * The learning page body: the module's words in the learner's chosen display
@@ -40,6 +41,11 @@ export function LearnView({
   );
   const controller = useSequenceController(items.length, startIndex, onIndexChange);
   const { revealed, length } = controller.sequence;
+
+  // Every word seen finishes Stage 1 and opens Stage 2.
+  useEffect(() => {
+    if (length > 0 && revealed >= length) completeStage(module.id, 1);
+  }, [length, module.id, revealed]);
 
   return (
     <MotionConfig reducedMotion="user">

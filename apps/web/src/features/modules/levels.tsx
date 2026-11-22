@@ -1,30 +1,93 @@
 import type { Module } from "@mh/core";
 import { cn } from "@mh/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import {
+  ArrowLeftIcon,
+  BookOpenIcon,
+  ArrowRightIcon,
+  CheckIcon,
+  HouseIcon,
+  LanguagesIcon,
+  ListOrderedIcon,
+  LockIcon,
+  type LucideIcon,
+  MessageSquareTextIcon,
+  PuzzleIcon,
+  StarIcon,
+} from "lucide-react";
+import { type CSSProperties, type ReactNode, useEffect } from "react";
+import { WolfBuddy } from "@/features/celebrate/mascot.tsx";
 import { ModuleScope } from "./module-scope.tsx";
+import { stageKey, useProgress } from "./progress.ts";
 
 /**
- * The module's levels, as Michael defined them:
+ * The module's stages, as Michael defined them:
  *   1 — learn the words (grid + videos)
  *   2 — pick the translation (quiz)
  *   3 — match each word with what it acts on
  *   4 — choose the verbs, then put the steps in order
  *   5 — choose each verb's preposition, then match its object
- * A level only appears when the module has the data it needs.
+ * A stage only appears when the module has the data it needs.
+ *
+ * Each stage has its own colour (`hue`, OKLCH) and icon, used on the home
+ * tiles, the page banner and the bottom bar, so learners can tell them apart
+ * at a glance.
  */
 /** What the learner sees each level called. Michael's 11/16 spec: "Stage 1: …". */
-const LEVEL_WORD = "Stage";
+export const LEVEL_WORD = "Stage";
 
-const LEVELS = [
-  { level: 1, label: "Learn", to: "/$moduleId" },
-  { level: 2, label: "Translate", to: "/$moduleId/quiz" },
-  { level: 3, label: "Match", to: "/$moduleId/match" },
-  { level: 4, label: "Sequence", to: "/$moduleId/sequence" },
-  { level: 5, label: "Phrases", to: "/$moduleId/phrases" },
-] as const;
+export const LEVELS = [
+  {
+    level: 1,
+    label: "Learn",
+    to: "/$moduleId",
+    hue: 245,
+    icon: BookOpenIcon,
+    blurb: "Watch each verb in action",
+  },
+  {
+    level: 2,
+    label: "Translate",
+    to: "/$moduleId/quiz",
+    hue: 65,
+    icon: LanguagesIcon,
+    blurb: "Pick the Chinese for each verb",
+  },
+  {
+    level: 3,
+    label: "Match",
+    to: "/$moduleId/match",
+    hue: 295,
+    icon: PuzzleIcon,
+    blurb: "Pair verbs with what they act on",
+  },
+  {
+    level: 4,
+    label: "Sequence",
+    to: "/$moduleId/sequence",
+    hue: 355,
+    icon: ListOrderedIcon,
+    blurb: "Choose the verbs, then order the steps",
+  },
+  {
+    level: 5,
+    label: "Phrases",
+    to: "/$moduleId/phrases",
+    hue: 155,
+    icon: MessageSquareTextIcon,
+    blurb: "Add the preposition and the object",
+  },
+] as const satisfies readonly {
+  level: number;
+  label: string;
+  to: string;
+  hue: number;
+  icon: LucideIcon;
+  blurb: string;
+}[];
 
 export type Level = (typeof LEVELS)[number]["level"];
+export type LevelEntry = (typeof LEVELS)[number];
 
 export const canQuiz = (module: Module) =>
   module.items.filter((item) => item.translation).length >= 3;
@@ -43,16 +106,32 @@ function available(module: Module, level: Level) {
   return true;
 }
 
-type LevelEntry = (typeof LEVELS)[number];
+/** The stages this module has, in order. */
+export const levelsFor = (module: Module) =>
+  LEVELS.filter((entry) => available(module, entry.level));
 
 /**
- * The frame every level page shares: the stage list, the level's title, and a
- * bordered panel holding the activity.
- *
- * The stage list doubles as a progress bar: stages before this one are
- * tinted. On wide screens (xl) it is a vertical list at the side (Michael, 11/18:
- * "this should be vertical and stylized better, and to the side"); on
- * smaller screens it stays a compact bar above the title.
+ * A stage is open once the stage before it (among this module's stages) is
+ * finished; the first stage is always open.
+ */
+export function isUnlocked(module: Module, level: Level, completed: readonly string[]) {
+  const levels = levelsFor(module);
+  const at = levels.findIndex((entry) => entry.level === level);
+  if (at <= 0) return true;
+  return completed.includes(stageKey(module.id, levels[at - 1]!.level));
+}
+
+export const isComplete = (module: Module, level: Level, completed: readonly string[]) =>
+  completed.includes(stageKey(module.id, level));
+
+/** Sets `--stage-hue` for the .stage-* classes in styles.css. */
+export const hueStyle = (hue: number) => ({ "--stage-hue": hue }) as CSSProperties;
+
+/**
+ * The frame every stage page shares: a coloured banner with the stage's name,
+ * then the activity in a soft white card. The stage list sits at the side on
+ * wide screens (Michael, 11/18: "vertical … and to the side"), as a pill bar
+ * above the banner on tablets, and as a bottom tab bar on phones.
  */
 export function LevelPage({
   module,
@@ -65,101 +144,231 @@ export function LevelPage({
   subtitle?: string;
   children: ReactNode;
 }) {
-  const levels = LEVELS.filter((entry) => available(module, entry.level));
+  const levels = levelsFor(module);
   const here = LEVELS.find((entry) => entry.level === current)!;
   const withNav = levels.length > 1;
+  const completed = useProgress((state) => state.completed);
+  const points = useProgress((state) => state.points);
+  const visit = useProgress((state) => state.visit);
+  const unlocked = isUnlocked(module, current, completed);
+  const done = isComplete(module, current, completed);
+  const at = levels.findIndex((entry) => entry.level === current);
+  const previous = at > 0 ? levels[at - 1] : undefined;
+  const next = levels[at + 1];
+
+  // Only an open stage counts as "where you left off".
+  useEffect(() => {
+    if (unlocked) visit(module.id, current);
+  }, [module.id, current, unlocked, visit]);
+
   return (
     <ModuleScope
       module={module}
+      hue={here.hue}
       className={cn(
-        "mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6",
-        withNav && "xl:grid xl:grid-cols-[12rem_minmax(0,1fr)] xl:items-start xl:gap-8",
+        "mx-auto w-full max-w-6xl px-4 pb-28 sm:px-6 sm:pb-12",
+        withNav && "xl:grid xl:grid-cols-[13rem_minmax(0,1fr)] xl:items-start xl:gap-8",
       )}
     >
       {withNav && (
         <aside className="sticky top-6 hidden xl:block">
-          <StageList module={module} levels={levels} current={current} />
+          <StageList module={module} levels={levels} current={current} completed={completed} />
         </aside>
       )}
       <div className="min-w-0">
-        <header className="flex flex-col items-center gap-4 pb-6 text-center sm:gap-5">
-          {withNav && <StageBar module={module} levels={levels} current={current} />}
-          <div className="flex flex-col items-center gap-1">
-            <h1 className="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-              {LEVEL_WORD} {here.level}: {here.label}
-            </h1>
-            {subtitle && <p className="text-muted-foreground">{subtitle}</p>}
+        {withNav && (
+          <div className="flex justify-center pb-4 max-sm:hidden xl:hidden">
+            <StageBar module={module} levels={levels} current={current} completed={completed} />
           </div>
+        )}
+        <header
+          style={hueStyle(here.hue)}
+          className="stage-tile relative mb-5 flex items-center gap-4 rounded-[2rem] p-5 shadow-sm sm:p-7"
+        >
+          <Link
+            to="/"
+            aria-label="Home"
+            className="relative z-10 flex size-10 shrink-0 items-center justify-center self-start rounded-full bg-white/70 transition-colors outline-none hover:bg-white focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-white/10 dark:hover:bg-white/20"
+          >
+            <ArrowLeftIcon className="size-5" />
+          </Link>
+          <div className="relative z-10 flex min-w-0 flex-1 flex-col gap-1">
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase dark:bg-white/10">
+                {LEVEL_WORD} {here.level}
+              </span>
+              <span
+                aria-label={`${points} points`}
+                className="flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-0.5 text-xs font-bold tabular-nums dark:bg-white/10"
+              >
+                <StarIcon className="size-3 fill-current" />
+                {points} pts
+              </span>
+            </span>
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
+              {here.label}
+            </h1>
+            {subtitle && <p className="text-sm font-medium opacity-80 sm:text-base">{subtitle}</p>}
+          </div>
+          <WolfBuddy className="z-10 self-center" />
+          {/* A soft bubble in the corner, as on the reference cards (clipped to the banner). */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2rem]"
+          >
+            <span className="absolute -right-10 -bottom-14 size-40 rounded-full bg-white/25 dark:bg-white/5" />
+          </span>
         </header>
-        <div className="rounded-3xl border bg-card p-3 shadow-sm sm:p-8">{children}</div>
+        <div className="rounded-[2rem] bg-card p-3 shadow-[0_8px_30px_-12px_oklch(0.3_0.05_265/0.18)] ring-1 ring-black/5 sm:p-8 dark:ring-white/10">
+          {unlocked ? children : <Locked module={module} previous={previous} />}
+        </div>
+        {unlocked && done && next && (
+          <Link
+            to={next.to}
+            params={{ moduleId: module.id }}
+            style={hueStyle(next.hue)}
+            className="stage-tile mt-5 flex items-center gap-4 rounded-[2rem] p-5 shadow-sm transition-transform outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <span className="flex size-11 items-center justify-center rounded-full bg-white/75 dark:bg-white/10">
+              <CheckIcon className="size-5" />
+            </span>
+            <span className="flex flex-1 flex-col">
+              <span className="text-sm font-semibold opacity-75">
+                {LEVEL_WORD} {here.level} done · {LEVEL_WORD} {next.level} unlocked
+              </span>
+              <span className="font-display text-xl font-extrabold">Next: {next.label}</span>
+            </span>
+            <span className="flex size-11 items-center justify-center rounded-full bg-foreground text-background">
+              <ArrowRightIcon className="size-5" />
+            </span>
+          </Link>
+        )}
       </div>
+      <BottomNav
+        module={module}
+        levels={withNav ? levels : []}
+        current={current}
+        completed={completed}
+      />
     </ModuleScope>
   );
 }
 
-/** Wide screens: the stages as a vertical list, joined by a line like a progress track. */
+/** Shown in place of a stage that is not open yet. */
+function Locked({ module, previous }: { module: Module; previous?: LevelEntry }) {
+  return (
+    <div className="flex flex-col items-center gap-4 py-10 text-center">
+      <span className="flex size-16 items-center justify-center rounded-3xl bg-muted text-muted-foreground">
+        <LockIcon className="size-7" />
+      </span>
+      <div className="flex flex-col gap-1">
+        <p className="font-display text-2xl font-extrabold">
+          This {LEVEL_WORD.toLowerCase()} is locked
+        </p>
+        {previous && (
+          <p className="text-muted-foreground">
+            Finish {LEVEL_WORD} {previous.level}: {previous.label} to open it.
+          </p>
+        )}
+      </div>
+      {previous && (
+        <Link
+          to={previous.to}
+          params={{ moduleId: module.id }}
+          style={hueStyle(previous.hue)}
+          className="stage-chip flex items-center gap-2 rounded-full px-5 py-2.5 font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          Go to {LEVEL_WORD} {previous.level}
+          <ArrowRightIcon className="size-4" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+/** A stage in a menu that is not open yet: shown, but not a link. */
+function lockedLabel(entry: LevelEntry) {
+  return `${LEVEL_WORD} ${entry.level}: ${entry.label} (locked)`;
+}
+
+/** Wide screens: the stages as a vertical list of coloured chips. */
 function StageList({
   module,
   levels,
   current,
+  completed,
 }: {
   module: Module;
   levels: LevelEntry[];
   current: Level;
+  completed: readonly string[];
 }) {
   return (
-    <nav aria-label={`${LEVEL_WORD}s`} className="rounded-2xl border bg-card p-2 shadow-xs">
-      <ol className="flex flex-col">
-        {levels.map((entry, i) => {
+    <nav
+      aria-label={`${LEVEL_WORD}s`}
+      className="flex flex-col gap-1 rounded-[1.75rem] bg-card p-2 shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+    >
+      <Link
+        to="/"
+        className="flex items-center gap-3 rounded-2xl p-2 text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <span className="flex size-10 items-center justify-center rounded-2xl bg-muted">
+          <HouseIcon className="size-5" />
+        </span>
+        <span className="font-semibold">Home</span>
+      </Link>
+      <ol className="flex flex-col gap-1">
+        {levels.map((entry) => {
           const active = entry.level === current;
-          const before = entry.level < current;
-          const next = levels[i + 1];
-          return (
-            <li key={entry.level} className="relative">
-              {/* The line down to the next stage; tinted up to the current one. */}
-              {next && (
+          const Icon = entry.icon;
+          if (!active && !isUnlocked(module, entry.level, completed)) {
+            return (
+              <li key={entry.level}>
                 <span
-                  aria-hidden
-                  className={cn(
-                    "absolute top-11 left-[1.5625rem] h-4 w-0.5 rounded-full",
-                    next.level <= current ? "bg-primary/50" : "bg-border",
-                  )}
-                />
-              )}
+                  aria-disabled
+                  aria-label={lockedLabel(entry)}
+                  className="flex items-center gap-3 rounded-2xl p-2 text-muted-foreground opacity-60"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-muted">
+                    <LockIcon className="size-4" />
+                  </span>
+                  <span className="flex flex-col text-left leading-tight">
+                    <span className="text-xs font-semibold">
+                      {LEVEL_WORD} {entry.level}
+                    </span>
+                    <span className="font-bold">{entry.label}</span>
+                  </span>
+                </span>
+              </li>
+            );
+          }
+          const done = isComplete(module, entry.level, completed);
+          return (
+            <li key={entry.level} style={hueStyle(entry.hue)}>
               <Link
                 to={entry.to}
                 params={{ moduleId: module.id }}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl p-2 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  active ? "bg-module-soft" : "hover:bg-muted",
+                  "flex items-center gap-3 rounded-2xl p-2 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  active ? "stage-soft" : "hover:bg-muted",
                 )}
               >
                 <span
                   className={cn(
-                    "flex size-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold tabular-nums",
-                    active && "border-primary bg-primary text-primary-foreground",
-                    before && "border-primary/50 bg-module-soft text-module-foreground",
-                    !active && !before && "border-border bg-card text-muted-foreground",
+                    "flex size-10 shrink-0 items-center justify-center rounded-2xl",
+                    active ? "stage-chip shadow-sm" : "stage-tile",
                   )}
                 >
-                  {entry.level}
+                  <Icon className="size-5" />
                 </span>
-                <span className="flex flex-col text-left leading-tight">
-                  <span className="text-xs text-muted-foreground">
+                <span className="flex flex-1 flex-col text-left leading-tight">
+                  <span className="text-xs font-semibold opacity-70">
                     {LEVEL_WORD} {entry.level}
                   </span>
-                  <span
-                    className={cn(
-                      "font-medium",
-                      active && "text-foreground",
-                      before && "text-module-foreground",
-                      !active && !before && "text-muted-foreground",
-                    )}
-                  >
-                    {entry.label}
-                  </span>
+                  <span className="font-bold">{entry.label}</span>
                 </span>
+                {done && <CheckIcon aria-label="done" className="stage-ink size-4" />}
               </Link>
             </li>
           );
@@ -169,45 +378,121 @@ function StageList({
   );
 }
 
-/** Narrower screens: the stages as a compact bar above the title. */
+/** Tablets: the stages as a compact pill bar above the banner. */
 function StageBar({
   module,
   levels,
   current,
+  completed,
 }: {
   module: Module;
   levels: LevelEntry[];
   current: Level;
+  completed: readonly string[];
 }) {
   return (
     <nav
       aria-label={`${LEVEL_WORD}s`}
-      className="flex max-w-full items-center overflow-x-auto rounded-full border bg-card p-1 text-sm shadow-xs xl:hidden"
+      className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-card p-1 text-sm shadow-sm ring-1 ring-black/5 dark:ring-white/10"
     >
       {levels.map((entry) => {
         const active = entry.level === current;
-        const before = entry.level < current;
+        if (!active && !isUnlocked(module, entry.level, completed)) {
+          return (
+            <span
+              key={entry.level}
+              aria-disabled
+              aria-label={lockedLabel(entry)}
+              className="flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold whitespace-nowrap text-muted-foreground opacity-60"
+            >
+              <LockIcon className="size-3.5" />
+              {entry.level} · {entry.label}
+            </span>
+          );
+        }
         return (
           <Link
             key={entry.level}
             to={entry.to}
             params={{ moduleId: module.id }}
+            style={hueStyle(entry.hue)}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-1.5 rounded-full px-3 py-1.5 whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              active && "bg-primary text-primary-foreground",
-              before && "bg-module-soft text-module-foreground hover:bg-module-soft/70",
-              !active && !before && "text-muted-foreground hover:bg-muted hover:text-foreground",
+              "flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              active ? "stage-chip" : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
-            <span className="font-semibold whitespace-nowrap">
-              <span className="sr-only sm:not-sr-only">{LEVEL_WORD} </span>
-              {entry.level}
-            </span>
-            <span className="hidden sm:inline">· {entry.label}</span>
+            {entry.level} · {entry.label}
           </Link>
         );
       })}
+    </nav>
+  );
+}
+
+/**
+ * Phones: a floating tab bar at the bottom: Home, then one tab per stage.
+ * The active tab grows into a coloured pill with its name, like the reference.
+ */
+export function BottomNav({
+  module,
+  levels,
+  current,
+  completed,
+}: {
+  module?: Module;
+  levels: LevelEntry[];
+  current: Level | "home";
+  completed: readonly string[];
+}) {
+  const tab =
+    "flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  return (
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-1 rounded-full bg-card/95 p-1.5 shadow-[0_10px_30px_-10px_oklch(0.3_0.05_265/0.35)] ring-1 ring-black/5 backdrop-blur sm:hidden dark:ring-white/10"
+    >
+      <Link
+        to="/"
+        aria-label="Home"
+        aria-current={current === "home" ? "page" : undefined}
+        style={hueStyle(165)}
+        className={cn(tab, current === "home" ? "stage-chip" : "text-muted-foreground")}
+      >
+        <HouseIcon className="size-5" />
+        {current === "home" && <span>Home</span>}
+      </Link>
+      {module &&
+        levels.map((entry) => {
+          const active = entry.level === current;
+          const Icon = entry.icon;
+          if (!active && !isUnlocked(module, entry.level, completed)) {
+            return (
+              <span
+                key={entry.level}
+                aria-disabled
+                aria-label={lockedLabel(entry)}
+                className={cn(tab, "text-muted-foreground opacity-50")}
+              >
+                <LockIcon className="size-4" />
+              </span>
+            );
+          }
+          return (
+            <Link
+              key={entry.level}
+              to={entry.to}
+              params={{ moduleId: module.id }}
+              aria-label={`${LEVEL_WORD} ${entry.level}: ${entry.label}`}
+              aria-current={active ? "page" : undefined}
+              style={hueStyle(entry.hue)}
+              className={cn(tab, active ? "stage-chip" : "stage-ink")}
+            >
+              <Icon className="size-5" />
+              {active && <span>{entry.label}</span>}
+            </Link>
+          );
+        })}
     </nav>
   );
 }
