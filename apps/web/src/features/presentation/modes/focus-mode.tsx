@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
+import { completeStage } from "@/features/modules/progress.ts";
 import { SequenceDots, SequenceNav } from "../sequence-nav.tsx";
 import { TermCard } from "../term-card.tsx";
 import type { PresentationModeProps } from "../types.ts";
@@ -12,7 +13,7 @@ const slide = {
 };
 
 /** Taste 1 — one item fills the screen; the learner steps through them. */
-export function FocusMode({ items, controller }: PresentationModeProps) {
+export function FocusMode({ module, items, controller }: PresentationModeProps) {
   useArrowKeys(controller);
   const { index } = controller.sequence;
   const item = items[index]!;
@@ -43,7 +44,7 @@ export function FocusMode({ items, controller }: PresentationModeProps) {
         </AnimatePresence>
       </div>
 
-      <SequenceNav controller={controller}>
+      <SequenceNav controller={controller} onFinish={() => completeStage(module.id, 1)}>
         <SequenceDots items={items} controller={controller} className="hidden md:flex" />
       </SequenceNav>
       <SequenceDots items={items} controller={controller} className="md:hidden" />

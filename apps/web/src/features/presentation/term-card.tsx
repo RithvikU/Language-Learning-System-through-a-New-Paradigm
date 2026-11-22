@@ -23,23 +23,23 @@ export function TermCard({
     <article
       className={cn(
         "flex flex-col",
-        size === "lg" ? "gap-6" : "gap-3",
+        size === "lg" ? "gap-5" : "gap-3",
         layout === "split" &&
-          "lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center lg:gap-10",
+          "lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-6",
         className,
       )}
       aria-label={item.lemma}
     >
       <div
         className={cn(
-          "overflow-hidden border bg-module-soft/50",
-          size === "lg" ? "rounded-2xl p-3 sm:p-5" : "rounded-xl p-2",
+          "overflow-hidden border border-primary/20 bg-module-soft/45",
+          size === "lg" ? "rounded-xl p-1" : "rounded-lg p-0.5",
         )}
       >
         <Diagram spec={item.diagram} playing={playing} label={`Diagram: ${item.lemma}`} />
       </div>
 
-      <div className={cn("flex flex-col", size === "lg" ? "gap-3 px-1" : "gap-1.5 px-0.5")}>
+      <div className={cn("flex flex-col", size === "lg" ? "gap-2.5" : "gap-1.5")}>
         <h2
           className={cn(
             "font-semibold tracking-tight text-foreground",
