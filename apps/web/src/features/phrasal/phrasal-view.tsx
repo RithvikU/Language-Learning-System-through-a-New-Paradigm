@@ -6,6 +6,7 @@ import { ArrowRightIcon, CheckIcon, RotateCcwIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { newId } from "@/app/activity-log.ts";
 import { Instruction } from "@/components/instruction.tsx";
+import { cheerRight, completeStage } from "@/features/modules/progress.ts";
 
 /** How long a wrong pick shakes. */
 const SHAKE_MS = 600;
@@ -40,6 +41,8 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
   const [solved, setSolved] = useState<Set<string>>(new Set());
   /** Wrong prepositions tried, per verb. */
   const [tried, setTried] = useState<Record<string, string[]>>({});
+  /** Wrong objects tried, per verb, for the points a right match earns. */
+  const [objectMisses, setObjectMisses] = useState<Record<string, number>>({});
   /** Verbs matched with their object. */
   const [matched, setMatched] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
@@ -51,6 +54,11 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
 
   const round = rounds[index];
   const finished = index >= rounds.length;
+
+  // Finishing every group finishes Stage 5.
+  useEffect(() => {
+    if (finished) completeStage(module.id, 5);
+  }, [finished, module.id]);
   const done = round ? matched.size === round.rows.length : false;
 
   // A group appears (or starts again): start its clock and log it.
@@ -79,6 +87,7 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
     setMistakes(0);
     setSolved(new Set());
     setTried({});
+    setObjectMisses({});
     setMatched(new Set());
     setSelected(null);
     setShake(null);
@@ -125,6 +134,7 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
       msSinceShown: Date.now() - shownAt.current,
     });
     if (correct) {
+      cheerRight((tried[row.itemId]?.length ?? 0) + 1);
       setSolved((prev) => new Set(prev).add(row.itemId));
       setSelected(row.itemId);
       return;
@@ -150,9 +160,12 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
       msSinceShown: Date.now() - shownAt.current,
     });
     if (!correct) {
-      mistake(`object:${objectItemId}`);
+      if (!mistake(`object:${objectItemId}`)) {
+        setObjectMisses((prev) => ({ ...prev, [selected]: (prev[selected] ?? 0) + 1 }));
+      }
       return;
     }
+    cheerRight((objectMisses[selected] ?? 0) + 1);
     const next = new Set(matched).add(selected);
     setMatched(next);
     setSelected(null);

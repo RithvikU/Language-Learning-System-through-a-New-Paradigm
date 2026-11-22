@@ -28,6 +28,49 @@
   --color-module-foreground: var(--module-accent-fg);
 }
 
+/*
+ * Stage colours: each stage has its own hue (set as --stage-hue on the element),
+ * used for the home tiles, the page banner, and the bottom bar's active pill.
+ */
+.stage-tile {
+  background: linear-gradient(
+    150deg,
+    oklch(0.93 0.06 var(--stage-hue)),
+    oklch(0.84 0.11 calc(var(--stage-hue) + 12))
+  );
+  color: oklch(0.3 0.08 var(--stage-hue));
+}
+.stage-ink {
+  color: oklch(0.42 0.12 var(--stage-hue));
+}
+.stage-chip {
+  background: oklch(0.6 0.15 var(--stage-hue));
+  color: oklch(0.99 0 0);
+}
+.stage-soft {
+  background: oklch(0.95 0.04 var(--stage-hue));
+  color: oklch(0.38 0.1 var(--stage-hue));
+}
+.dark .stage-tile {
+  background: linear-gradient(
+    150deg,
+    oklch(0.36 0.07 var(--stage-hue)),
+    oklch(0.28 0.06 calc(var(--stage-hue) + 12))
+  );
+  color: oklch(0.93 0.05 var(--stage-hue));
+}
+.dark .stage-ink {
+  color: oklch(0.82 0.1 var(--stage-hue));
+}
+.dark .stage-chip {
+  background: oklch(0.72 0.13 var(--stage-hue));
+  color: oklch(0.18 0.03 var(--stage-hue));
+}
+.dark .stage-soft {
+  background: oklch(0.3 0.05 var(--stage-hue));
+  color: oklch(0.88 0.06 var(--stage-hue));
+}
+
 /* A short side-to-side shake for a wrong match (Level 3). */
 @theme {
   --animate-shake: shake 0.35s ease-in-out;
