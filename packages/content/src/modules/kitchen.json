@@ -610,5 +610,101 @@
         ]
       }
     ]
+  },
+  "interactive": {
+    "rounds": [
+      {
+        "id": "1",
+        "asker": "A",
+        "turns": [
+          {
+            "question": "What do you do to fruit?",
+            "options": "[*You peel it|You pour it|You open it]"
+          },
+          {
+            "question": "Where would you plug an electrical cord?",
+            "options": "[Into a wall|*Into a socket|Into a hole]"
+          },
+          {
+            "question": "When you put in the ingredients what do you do?",
+            "options": "[You screw them|You push them|*You add them]"
+          },
+          {
+            "question": "How do you get the ice-cream out of the tub?",
+            "options": "[You pour it|You cut it|*You scrape it]"
+          },
+          {
+            "question": "How do you get all the ingredients together?",
+            "options": "[You scrape them|*You mix them|You push them]"
+          },
+          {
+            "question": "What happens to the mixture in the blender?",
+            "options": "[*It is blended|It is poured|It is screwed]"
+          },
+          {
+            "question": "What do you do to a milkshake after it's made?",
+            "options": "[You unplug it|You stir it|*You drink it]"
+          },
+          {
+            "question": "What do you do to the blender cord after you finish?",
+            "options": "[*You unplug it|You close it|You unscrew it]"
+          },
+          {
+            "question": "How would you feel while drinking a yummy milkshake?",
+            "options": "[*Enjoyment|Mixed|Blended]"
+          },
+          {
+            "question": "How do you unfreeze ice-cream?",
+            "options": "[You cut it|You open it|*You defrost it]"
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "asker": "B",
+        "turns": [
+          {
+            "question": "What do you do to glasses when you have finished drinking?",
+            "options": "[You defrost them|*You wash them|You close them]"
+          },
+          {
+            "question": "What do you do to the container before you start blending?",
+            "options": "[*You close it|You add it|You open it]"
+          },
+          {
+            "question": "What do you do to the container after you finish blending?",
+            "options": "[You close it|*You open it|You unplug it]"
+          },
+          {
+            "question": "To start the blender you do this to the buttons.",
+            "options": "[*Push them|Cut them|Screw them]"
+          },
+          {
+            "question": "What would you do to fruit to make it small pieces?",
+            "options": "[Pour it|*Cut it|Scrape it]"
+          },
+          {
+            "question": "When you want to put on a lid you do this.",
+            "options": "[*Screw it|Unscrew it|Cut it]"
+          },
+          {
+            "question": "When you want to take off a lid you do this.",
+            "options": "[Screw it|*Unscrew it|Cut it]"
+          },
+          {
+            "question": "You do this when you want to chop and mix the ingredients.",
+            "options": "[You pour them|You mix them|*You blend them]"
+          },
+          {
+            "question": "How would you get the milkshake out of the blender?",
+            "options": "[You defrost it|*You pour it|You drink it]"
+          },
+          {
+            "question": "How do you make a button work?",
+            "options": "[You open it|You screw it|*You push it]"
+          }
+        ]
+      }
+    ]
   }
 }

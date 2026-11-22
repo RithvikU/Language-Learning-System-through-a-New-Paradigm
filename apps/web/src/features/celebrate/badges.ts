@@ -5,6 +5,7 @@ import {
   ListOrderedIcon,
   type LucideIcon,
   MessageSquareTextIcon,
+  MicIcon,
   PuzzleIcon,
   SparklesIcon,
   TrophyIcon,
@@ -48,7 +49,7 @@ export const BADGES: Badge[] = [
     id: "stage-2",
     name: "Translator",
     how: "Finish Stage 2",
-    hue: 65,
+    hue: 50,
     icon: LanguagesIcon,
     earned: stageDone(2),
   },
@@ -77,6 +78,14 @@ export const BADGES: Badge[] = [
     earned: stageDone(5),
   },
   {
+    id: "stage-6",
+    name: "Speaker",
+    how: "Finish Stage 6",
+    hue: 205,
+    icon: MicIcon,
+    earned: stageDone(6),
+  },
+  {
     id: "right-25",
     name: "On fire",
     how: "Get 25 answers right",
@@ -87,9 +96,9 @@ export const BADGES: Badge[] = [
   {
     id: "all-stages",
     name: "Champion",
-    how: "Finish all five stages",
+    how: "Finish all six stages",
     hue: 85,
     icon: TrophyIcon,
-    earned: (p) => [1, 2, 3, 4, 5].every((n) => stageDone(n)(p)),
+    earned: (p) => [1, 2, 3, 4, 5, 6].every((n) => stageDone(n)(p)),
   },
 ];

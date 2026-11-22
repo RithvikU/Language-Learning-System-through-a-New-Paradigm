@@ -1,10 +1,12 @@
 import type { Module } from "@mh/core";
+import { Button } from "@mh/ui/components/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@mh/ui/components/dialog";
 import { cn } from "@mh/ui/lib/utils";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeftIcon,
-  BookOpenIcon,
   ArrowRightIcon,
+  BookOpenIcon,
   CheckIcon,
   HouseIcon,
   LanguagesIcon,
@@ -12,21 +14,25 @@ import {
   LockIcon,
   type LucideIcon,
   MessageSquareTextIcon,
+  MicIcon,
   PuzzleIcon,
   StarIcon,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { type CSSProperties, type ReactNode, useEffect } from "react";
-import { WolfBuddy } from "@/features/celebrate/mascot.tsx";
+import { dismissStagePrompt, useCheer } from "@/features/celebrate/cheer.ts";
+import { Confetti, Wolf, WolfBuddy } from "@/features/celebrate/mascot.tsx";
 import { ModuleScope } from "./module-scope.tsx";
 import { stageKey, useProgress } from "./progress.ts";
 
 /**
  * The module's stages, as Michael defined them:
  *   1 — learn the words (grid + videos)
- *   2 — pick the translation (quiz)
+ *   2 — match the English and Chinese (quiz)
  *   3 — match each word with what it acts on
  *   4 — choose the verbs, then put the steps in order
  *   5 — choose each verb's preposition, then match its object
+ *   6 — speak with a partner aloud, then swap roles
  * A stage only appears when the module has the data it needs.
  *
  * Each stage has its own colour (`hue`, OKLCH) and icon, used on the home
@@ -49,9 +55,9 @@ export const LEVELS = [
     level: 2,
     label: "Translate",
     to: "/$moduleId/quiz",
-    hue: 65,
+    hue: 50,
     icon: LanguagesIcon,
-    blurb: "Pick the Chinese for each verb",
+    blurb: "Match the English and Chinese",
   },
   {
     level: 3,
@@ -77,6 +83,14 @@ export const LEVELS = [
     icon: MessageSquareTextIcon,
     blurb: "Add the preposition and the object",
   },
+  {
+    level: 6,
+    label: "Speak",
+    to: "/$moduleId/interactive",
+    hue: 205,
+    icon: MicIcon,
+    blurb: "Ask a partner aloud, then swap roles",
+  },
 ] as const satisfies readonly {
   level: number;
   label: string;
@@ -98,11 +112,14 @@ export const canOrder = (module: Module) => (module.ordering?.sets.length ?? 0) 
 
 export const canPhrase = (module: Module) => (module.phrasal?.groups.length ?? 0) > 0;
 
+export const canInteractive = (module: Module) => (module.interactive?.rounds.length ?? 0) > 0;
+
 function available(module: Module, level: Level) {
   if (level === 2) return canQuiz(module);
   if (level === 3) return canMatch(module);
   if (level === 4) return canOrder(module);
   if (level === 5) return canPhrase(module);
+  if (level === 6) return canInteractive(module);
   return true;
 }
 
@@ -129,7 +146,7 @@ export const hueStyle = (hue: number) => ({ "--stage-hue": hue }) as CSSProperti
 
 /**
  * The frame every stage page shares: a coloured banner with the stage's name,
- * then the activity in a soft white card. The stage list sits at the side on
+ * then the activity in a crisp white card. The stage list sits at the side on
  * wide screens (Michael, 11/18: "vertical … and to the side"), as a pill bar
  * above the banner on tablets, and as a bottom tab bar on phones.
  */
@@ -167,7 +184,7 @@ export function LevelPage({
       hue={here.hue}
       className={cn(
         "mx-auto w-full max-w-6xl px-4 pb-28 sm:px-6 sm:pb-12",
-        withNav && "xl:grid xl:grid-cols-[13rem_minmax(0,1fr)] xl:items-start xl:gap-8",
+        withNav && "xl:grid xl:grid-cols-[13rem_minmax(0,1fr)] xl:items-start xl:gap-6",
       )}
     >
       {withNav && (
@@ -183,23 +200,23 @@ export function LevelPage({
         )}
         <header
           style={hueStyle(here.hue)}
-          className="stage-tile relative mb-5 flex items-center gap-4 rounded-[2rem] p-5 shadow-sm sm:p-7"
+          className="stage-tile relative mb-5 flex items-center gap-4 rounded-[2rem] p-5 shadow-sm sm:p-6"
         >
           <Link
             to="/"
             aria-label="Home"
-            className="relative z-10 flex size-10 shrink-0 items-center justify-center self-start rounded-full bg-white/70 transition-colors outline-none hover:bg-white focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-white/10 dark:hover:bg-white/20"
+            className="relative z-10 flex size-10 shrink-0 items-center justify-center self-start rounded-full bg-white/85 transition-colors outline-none hover:bg-white focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-white/10 dark:hover:bg-white/20"
           >
             <ArrowLeftIcon className="size-5" />
           </Link>
           <div className="relative z-10 flex min-w-0 flex-1 flex-col gap-1">
             <span className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase dark:bg-white/10">
+              <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase dark:bg-white/10">
                 {LEVEL_WORD} {here.level}
               </span>
               <span
                 aria-label={`${points} points`}
-                className="flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-0.5 text-xs font-bold tabular-nums dark:bg-white/10"
+                className="flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-bold tabular-nums dark:bg-white/10"
               >
                 <StarIcon className="size-3 fill-current" />
                 {points} pts
@@ -208,10 +225,10 @@ export function LevelPage({
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
               {here.label}
             </h1>
-            {subtitle && <p className="text-sm font-medium opacity-80 sm:text-base">{subtitle}</p>}
+            {subtitle && <p className="text-sm font-medium opacity-85 sm:text-base">{subtitle}</p>}
           </div>
           <WolfBuddy className="z-10 self-center" />
-          {/* A soft bubble in the corner, as on the reference cards (clipped to the banner). */}
+          {/* A soft bubble in the corner, clipped to the banner. */}
           <span
             aria-hidden
             className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2rem]"
@@ -219,7 +236,7 @@ export function LevelPage({
             <span className="absolute -right-10 -bottom-14 size-40 rounded-full bg-white/25 dark:bg-white/5" />
           </span>
         </header>
-        <div className="rounded-[2rem] bg-card p-3 shadow-[0_8px_30px_-12px_oklch(0.3_0.05_265/0.18)] ring-1 ring-black/5 sm:p-8 dark:ring-white/10">
+        <div className="rounded-[2rem] bg-card p-3 shadow-[0_8px_30px_-12px_oklch(0.3_0.05_265/0.18)] ring-1 ring-black/8 sm:p-6 dark:ring-white/10">
           {unlocked ? children : <Locked module={module} previous={previous} />}
         </div>
         {unlocked && done && next && (
@@ -229,11 +246,11 @@ export function LevelPage({
             style={hueStyle(next.hue)}
             className="stage-tile mt-5 flex items-center gap-4 rounded-[2rem] p-5 shadow-sm transition-transform outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <span className="flex size-11 items-center justify-center rounded-full bg-white/75 dark:bg-white/10">
+            <span className="flex size-11 items-center justify-center rounded-full bg-white/85 dark:bg-white/10">
               <CheckIcon className="size-5" />
             </span>
             <span className="flex flex-1 flex-col">
-              <span className="text-sm font-semibold opacity-75">
+              <span className="text-sm font-semibold opacity-80">
                 {LEVEL_WORD} {here.level} done · {LEVEL_WORD} {next.level} unlocked
               </span>
               <span className="font-display text-xl font-extrabold">Next: {next.label}</span>
@@ -244,6 +261,7 @@ export function LevelPage({
           </Link>
         )}
       </div>
+      <StageCompleteDialog module={module} here={here} next={next} />
       <BottomNav
         module={module}
         levels={withNav ? levels : []}
@@ -251,6 +269,109 @@ export function LevelPage({
         completed={completed}
       />
     </ModuleScope>
+  );
+}
+
+/**
+ * Shown at the completion of every stage: celebratory Koda + "Move onto next
+ * stage?" with Yes / No buttons (Michael, 11/21).
+ */
+function StageCompleteDialog({
+  module,
+  here,
+  next,
+}: {
+  module: Module;
+  here: LevelEntry;
+  next?: LevelEntry;
+}) {
+  const navigate = useNavigate();
+  const stagePrompt = useCheer((state) => state.stagePrompt);
+  const open = stagePrompt?.moduleId === module.id && stagePrompt.level === here.level;
+
+  const handleStay = () => {
+    dismissStagePrompt();
+  };
+
+  const handleAdvance = () => {
+    dismissStagePrompt();
+    if (next) {
+      void navigate({ to: next.to, params: { moduleId: module.id } });
+    } else {
+      void navigate({ to: "/" });
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) dismissStagePrompt();
+      }}
+    >
+      <DialogContent
+        showCloseButton={false}
+        className="gap-5 rounded-[2rem] p-6 text-center shadow-2xl sm:max-w-md sm:p-7"
+      >
+        <div className="flex flex-col items-center gap-3">
+          <div className="relative size-28 sm:size-32">
+            <Confetti id={stagePrompt?.id} big />
+            <motion.div
+              key={stagePrompt?.id ?? "idle"}
+              animate={{ y: [0, -16, 0, -8, 0], rotate: [0, -6, 6, -3, 0] }}
+              transition={{ duration: 0.95, ease: "easeOut" }}
+              className="size-full"
+            >
+              <Wolf happy />
+            </motion.div>
+          </div>
+          <span className="flex flex-wrap items-center justify-center gap-2">
+            <span
+              style={hueStyle(here.hue)}
+              className="stage-soft rounded-full px-3 py-1 text-xs font-extrabold tracking-wide uppercase"
+            >
+              {LEVEL_WORD} {here.level} complete
+            </span>
+            {(stagePrompt?.bonusPoints ?? 0) > 0 && (
+              <span
+                style={hueStyle(65)}
+                className="stage-soft flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold tabular-nums"
+              >
+                <StarIcon className="size-3.5 fill-current" />+{stagePrompt?.bonusPoints} pts
+              </span>
+            )}
+          </span>
+          <DialogTitle className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
+            {next ? `Move onto next ${LEVEL_WORD.toLowerCase()}?` : "All stages complete!"}
+          </DialogTitle>
+          <DialogDescription className="text-base font-medium text-muted-foreground">
+            {next
+              ? `Next up: ${LEVEL_WORD} ${next.level} · ${next.label}`
+              : "Return to the home screen?"}
+          </DialogDescription>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 pt-1">
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={handleStay}
+            className="h-11 rounded-full border border-border px-5 text-base font-bold"
+          >
+            No
+          </Button>
+          <Button
+            size="lg"
+            onClick={handleAdvance}
+            style={hueStyle(next?.hue ?? 165)}
+            className="stage-chip h-11 rounded-full border-0 px-5 text-base font-bold hover:opacity-90"
+          >
+            Yes
+            <ArrowRightIcon data-icon="inline-end" />
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -306,7 +427,7 @@ function StageList({
   return (
     <nav
       aria-label={`${LEVEL_WORD}s`}
-      className="flex flex-col gap-1 rounded-[1.75rem] bg-card p-2 shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+      className="flex flex-col gap-1 rounded-[1.75rem] bg-card p-2 shadow-sm ring-1 ring-black/8 dark:ring-white/10"
     >
       <Link
         to="/"
@@ -363,7 +484,7 @@ function StageList({
                   <Icon className="size-5" />
                 </span>
                 <span className="flex flex-1 flex-col text-left leading-tight">
-                  <span className="text-xs font-semibold opacity-70">
+                  <span className="text-xs font-semibold opacity-75">
                     {LEVEL_WORD} {entry.level}
                   </span>
                   <span className="font-bold">{entry.label}</span>
@@ -393,7 +514,7 @@ function StageBar({
   return (
     <nav
       aria-label={`${LEVEL_WORD}s`}
-      className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-card p-1 text-sm shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+      className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-card p-1 text-sm shadow-sm ring-1 ring-black/8 dark:ring-white/10"
     >
       {levels.map((entry) => {
         const active = entry.level === current;
@@ -446,11 +567,11 @@ export function BottomNav({
   completed: readonly string[];
 }) {
   const tab =
-    "flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+    "flex h-10 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full px-2.5 text-xs font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-1 rounded-full bg-card/95 p-1.5 shadow-[0_10px_30px_-10px_oklch(0.3_0.05_265/0.35)] ring-1 ring-black/5 backdrop-blur sm:hidden dark:ring-white/10"
+      className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-0.5 overflow-x-auto rounded-full bg-card/95 p-1.5 shadow-[0_10px_30px_-10px_oklch(0.3_0.05_265/0.35)] ring-1 ring-black/8 backdrop-blur sm:hidden dark:ring-white/10"
     >
       <Link
         to="/"

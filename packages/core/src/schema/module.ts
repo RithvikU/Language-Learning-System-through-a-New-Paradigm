@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LanguageTagSchema, SlugSchema } from "./common.ts";
+import { InteractiveSchema } from "./interactive.ts";
 import { LexicalItemSchema } from "./lexicon.ts";
 import { MatchingSchema } from "./matching.ts";
 import { OrderingSchema } from "./ordering.ts";
@@ -29,6 +30,8 @@ export const ModuleSchema = z
     ordering: OrderingSchema.optional(),
     /** Level 5: choose each verb's preposition, then match its object. */
     phrasal: PhrasalSchema.optional(),
+    /** Level 6: two-player partner speaking & listening rounds. */
+    interactive: InteractiveSchema.optional(),
   })
   .superRefine((module, ctx) => {
     const seen = new Set<string>();

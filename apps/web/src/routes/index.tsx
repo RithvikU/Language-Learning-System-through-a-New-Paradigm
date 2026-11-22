@@ -131,7 +131,7 @@ function ContinueCard({
       style={hueStyle(165)}
       className="stage-tile group relative flex flex-col gap-4 overflow-hidden rounded-[2rem] p-5 shadow-sm transition-transform outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-6"
     >
-      <div className="flex items-center gap-3 rounded-2xl bg-white/70 p-3 dark:bg-white/10">
+      <div className="flex items-center gap-3 rounded-2xl bg-white/85 p-3 dark:bg-white/10">
         <div className="flex flex-1 flex-col">
           <span className="font-bold">{started ? "Pick up where you left off" : "Start here"}</span>
           <span className="text-sm opacity-75">{module.items.length} verbs</span>
@@ -211,11 +211,11 @@ function StageTile({
   const body = (
     <>
       <div className="flex items-start justify-between">
-        <span className="flex size-10 items-center justify-center rounded-full bg-white/75 text-sm font-extrabold dark:bg-white/10">
+        <span className="flex size-10 items-center justify-center rounded-full bg-white/85 text-sm font-extrabold dark:bg-white/10">
           {locked ? <LockIcon className="size-4" /> : entry.level}
         </span>
         {done && (
-          <span className="flex items-center gap-1 rounded-full bg-white/75 px-2 py-0.5 text-xs font-bold dark:bg-white/10">
+          <span className="flex items-center gap-1 rounded-full bg-white/85 px-2 py-0.5 text-xs font-bold dark:bg-white/10">
             <CheckIcon className="size-3.5" />
             Done
           </span>
@@ -275,7 +275,7 @@ function Badges({
           {rightAnswers === 1 ? "answer" : "answers"}
         </span>
       </div>
-      <ul className="grid grid-cols-4 gap-3 rounded-[2rem] bg-card p-4 shadow-sm ring-1 ring-black/5 sm:gap-4 sm:p-5 dark:ring-white/10">
+      <ul className="grid grid-cols-3 gap-3 rounded-[2rem] bg-card p-4 shadow-sm ring-1 ring-black/8 sm:grid-cols-5 sm:gap-4 sm:p-5 dark:ring-white/10">
         {BADGES.map((badge) => {
           const has = badge.earned({ completed, rightAnswers });
           const Icon = badge.icon;

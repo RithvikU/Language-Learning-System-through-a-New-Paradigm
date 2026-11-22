@@ -66,6 +66,15 @@ describe("bundled content", () => {
     expect(used.sort()).toEqual(kitchen.items.map((item) => item.id).sort());
   });
 
+  test("kitchen Stage 6 interactive has Student A and Student B 10-question rounds", async () => {
+    const kitchen = await createBundledContentSource().getModule("kitchen");
+    const rounds = kitchen.interactive?.rounds ?? [];
+    expect(rounds.map((r) => [r.id, r.asker, r.turns.length])).toEqual([
+      ["1", "A", 10],
+      ["2", "B", 10],
+    ]);
+  });
+
   test("lists the bundled modules", async () => {
     const list = await createBundledContentSource().listModules();
     expect(list.map((m) => m.id)).toEqual(["kitchen", "golf"]);

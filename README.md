@@ -7,10 +7,11 @@ A learner-centered language learning system built on second-language acquisition
 **https://cse472-language-learning.vercel.app/#/**
 
 - **Stage 1 · Learn:** the 21 kitchen verbs with their videos
-- **Stage 2 · Translate:** pick the Chinese for each verb, one at a time in random order, with a counter
+- **Stage 2 · Translate:** match the English and Chinese for each verb, one at a time in random order, with a counter and 3-mistake limit
 - **Stage 3 · Match:** match each verb with what it acts on, one group at a time
 - **Stage 4 · Sequence:** choose the right verbs, then put the steps of a recipe in order
 - **Stage 5 · Phrases:** choose each verb's preposition, then match it with its object
+- **Stage 6 · Speak:** two-player live WebRTC voice Q&A — Student A asks aloud while Student B listens and picks the response, then swap roles
 
 The site redeploys automatically whenever `main` changes.
 
@@ -19,10 +20,11 @@ The site redeploys automatically whenever `main` changes.
 A learning system built with Dr. Michael Hadzantonis (MH), our project mentor.
 Each module is one topic (Kitchen: 21 verbs at `/#/kitchen`; Golf: 20 verbs at
 `/#/golf`), and each word comes with a video clip or a moving diagram instead of
-a translation. Kitchen has five levels that build on each other: learn the
-words, translate them into Chinese, match them with what they act on, use them
-in the steps of a recipe, and add the right preposition and object ("put in
-the ice cream"). Golf has Level 1 so far.
+a translation. Kitchen has six stages that build on each other: learn the
+words, match them with their Chinese translations, match them with what they act
+on, use them in the steps of a recipe, add the right preposition and object
+("put in the ice cream"), and ask/answer spoken questions live with a partner.
+Golf has Stage 1 so far.
 
 Every answer is recorded (which word, what the learner chose, right or wrong,
 which try, how long it took) through the activity log in
