@@ -55,7 +55,7 @@ export const LEVELS = [
     level: 2,
     label: "Translate",
     to: "/$moduleId/quiz",
-    hue: 50,
+    hue: 58,
     icon: LanguagesIcon,
     blurb: "Match the English and Chinese",
   },
@@ -63,7 +63,7 @@ export const LEVELS = [
     level: 3,
     label: "Match",
     to: "/$moduleId/match",
-    hue: 295,
+    hue: 288,
     icon: PuzzleIcon,
     blurb: "Pair verbs with what they act on",
   },
@@ -71,7 +71,7 @@ export const LEVELS = [
     level: 4,
     label: "Sequence",
     to: "/$moduleId/sequence",
-    hue: 355,
+    hue: 192,
     icon: ListOrderedIcon,
     blurb: "Choose the verbs, then order the steps",
   },
@@ -79,7 +79,7 @@ export const LEVELS = [
     level: 5,
     label: "Phrases",
     to: "/$moduleId/phrases",
-    hue: 155,
+    hue: 148,
     icon: MessageSquareTextIcon,
     blurb: "Add the preposition and the object",
   },
@@ -87,7 +87,7 @@ export const LEVELS = [
     level: 6,
     label: "Speak",
     to: "/$moduleId/interactive",
-    hue: 205,
+    hue: 28,
     icon: MicIcon,
     blurb: "Ask a partner aloud, then swap roles",
   },
@@ -239,11 +239,11 @@ export function LevelPage({
         <div className="rounded-[2rem] bg-card p-3 shadow-[0_8px_30px_-12px_oklch(0.3_0.05_265/0.18)] ring-1 ring-black/8 sm:p-6 dark:ring-white/10">
           {unlocked ? children : <Locked module={module} previous={previous} />}
         </div>
-        {unlocked && done && next && (
+        {unlocked && done && (
           <Link
-            to={next.to}
-            params={{ moduleId: module.id }}
-            style={hueStyle(next.hue)}
+            to={next ? next.to : "/"}
+            params={next ? { moduleId: module.id } : undefined}
+            style={hueStyle(next ? next.hue : 148)}
             className="stage-tile mt-5 flex items-center gap-4 rounded-[2rem] p-5 shadow-sm transition-transform outline-none hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <span className="flex size-11 items-center justify-center rounded-full bg-white/85 dark:bg-white/10">
@@ -251,9 +251,13 @@ export function LevelPage({
             </span>
             <span className="flex flex-1 flex-col">
               <span className="text-sm font-semibold opacity-80">
-                {LEVEL_WORD} {here.level} done · {LEVEL_WORD} {next.level} unlocked
+                {next
+                  ? `${LEVEL_WORD} ${here.level} done · ${LEVEL_WORD} ${next.level} unlocked`
+                  : `${LEVEL_WORD} ${here.level} done · Module complete`}
               </span>
-              <span className="font-display text-xl font-extrabold">Next: {next.label}</span>
+              <span className="font-display text-xl font-extrabold">
+                {next ? `Next: ${next.label}` : "Back to Home"}
+              </span>
             </span>
             <span className="flex size-11 items-center justify-center rounded-full bg-foreground text-background">
               <ArrowRightIcon className="size-5" />

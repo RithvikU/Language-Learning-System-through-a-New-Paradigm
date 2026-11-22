@@ -13,7 +13,7 @@ export type { QuestionOutcome, QuizOption, QuizQuestion, QuizScore } from "./qui
 export * as matching from "./matching.ts";
 export type { MatchCard, MatchRound, MissCounts, RoundScore } from "./matching.ts";
 export * as ordering from "./ordering.ts";
-export type { OrderingRound, StepCard } from "./ordering.ts";
+export type { BrokenRuleHint, OrderingRound, StepCard } from "./ordering.ts";
 export * as phrasal from "./phrasal.ts";
 export type { PhraseObject, PhraseRow, PhrasalRound } from "./phrasal.ts";
 export * as interactive from "./interactive.ts";
