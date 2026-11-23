@@ -1,6 +1,7 @@
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import type { RouterContext } from "@/app/router.tsx";
 import { AppHeader } from "@/components/app-header.tsx";
+import { LearnerDialog } from "@/components/learner-dialog.tsx";
 import { PrototypePanel } from "@/components/prototype-panel.tsx";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
@@ -15,6 +16,7 @@ function RootLayout() {
         <Outlet />
       </main>
       <PrototypePanel />
+      <LearnerDialog />
     </div>
   );
 }

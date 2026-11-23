@@ -23,6 +23,7 @@ catalog:
   lucide-react: ^1.70.0
   motion: ^14.10.1
   peerjs: ^1.5.4
+  posthog-js: 1.447.3
   react: ^19.3.1
   react-dom: ^19.3.1
   shadcn: ^4.23.0
@@ -47,3 +48,6 @@ minimumReleaseAgeExclude:
   - "@tanstack/router-generator@1.168.0"
   - "@tanstack/router-plugin@1.169.0"
   - "@tanstack/router-utils@1.163.0"
+
+allowBuilds:
+  core-js: false
