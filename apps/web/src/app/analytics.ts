@@ -95,8 +95,9 @@ export function initAnalytics() {
     api_host: "/ingest",
     ui_host: POSTHOG_UI_HOST,
     person_profiles: "always",
-    // Hash routes (`/#/kitchen/quiz`) change through history.pushState.
-    capture_pageview: "history_change",
+    // Hash routes (`/#/kitchen/quiz`) leave the path unchanged, so PostHog
+    // can't see them; `trackPageview` is called by the router instead.
+    capture_pageview: false,
     capture_pageleave: true,
     session_recording: { maskAllInputs: false, maskInputOptions: { password: true } },
   });
@@ -113,4 +114,9 @@ export function initAnalytics() {
 export function track(event: string, properties: Record<string, unknown> = {}) {
   if (!enabled) return;
   posthog.capture(event, properties);
+}
+
+/** One page view per route the learner lands on (see `main.tsx`). */
+export function trackPageview() {
+  track("$pageview");
 }
