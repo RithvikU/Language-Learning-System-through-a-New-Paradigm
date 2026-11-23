@@ -88,6 +88,21 @@ export function saveLearner(learner: Learner) {
   track("learner_registered", learnerProperties(learner));
 }
 
+/**
+ * Hands this device to someone else: forgets the learner and their progress,
+ * starts a fresh PostHog identity, and reloads so the welcome dialog asks again.
+ * The tester flag stays.
+ */
+export function startNewLearner() {
+  try {
+    for (const key of [LEARNER_KEY, "mh.progress", "mh.activity"]) localStorage.removeItem(key);
+  } catch {
+    // Nothing stored to clear.
+  }
+  if (enabled) posthog.reset();
+  location.reload();
+}
+
 export function initAnalytics() {
   if (typeof window === "undefined" || isLocalHost(location.hostname)) return;
   const tester = readTesterFlag();
