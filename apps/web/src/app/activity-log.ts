@@ -1,4 +1,5 @@
 import type { ActivityEvent, ActivityInput, ActivityLog } from "@mh/core";
+import { track } from "./analytics.ts";
 
 const STORAGE_KEY = "mh.activity";
 /** Keeps the browser copy bounded; a real backend has no such limit. */
@@ -49,7 +50,25 @@ export function createBrowserActivityLog(
   };
 }
 
+/**
+ * Passes every event on to `send` as well as to `log`, so learner answers
+ * reach the analytics service while the browser copy stays as it was.
+ */
+export function withAnalytics(
+  log: ActivityLog,
+  send: (event: string, properties: Record<string, unknown>) => void,
+): ActivityLog {
+  return {
+    record(input: ActivityInput) {
+      log.record(input);
+      const { type, ...properties } = input;
+      send(type, properties);
+    },
+    list: () => log.list(),
+  };
+}
+
 /** Composition root for the activity log; see content.ts for the same pattern. */
 export function createActivityLog(): ActivityLog {
-  return createBrowserActivityLog();
+  return withAnalytics(createBrowserActivityLog(), track);
 }

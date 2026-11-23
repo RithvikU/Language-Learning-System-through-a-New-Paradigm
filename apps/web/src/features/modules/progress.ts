@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { cheer, promptStageComplete } from "@/features/celebrate/cheer.ts";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { track } from "@/app/analytics.ts";
 
 /**
  * The learner's progress through the stages, kept in this browser only (like
@@ -86,7 +87,9 @@ export const useProgress = create<ProgressState>()(
  */
 export function recordStageComplete(moduleId: string, level: number): number {
   const state = useProgress.getState();
-  if (state.completed.includes(stageKey(moduleId, level))) return 0;
+  const firstTime = !state.completed.includes(stageKey(moduleId, level));
+  track("stage_completed", { moduleId, stage: level, firstTime });
+  if (!firstTime) return 0;
   state.complete(moduleId, level);
   state.addPoints(POINTS.stage);
   return POINTS.stage;
