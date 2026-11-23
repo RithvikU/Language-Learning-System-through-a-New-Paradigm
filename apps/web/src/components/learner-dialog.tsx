@@ -48,7 +48,7 @@ export function LearnerDialog() {
     <Dialog open={open} disablePointerDismissal>
       <DialogContent
         showCloseButton={false}
-        className="gap-5 rounded-[2rem] p-6 shadow-2xl sm:max-w-md sm:p-7"
+        className="max-h-[calc(100svh-2rem)] gap-5 overflow-y-auto rounded-[2rem] p-6 shadow-2xl sm:max-w-md sm:p-7"
       >
         <div className="flex flex-col items-center gap-2 text-center">
           <div className="size-20">

@@ -15,6 +15,8 @@ export const PRODUCTION_HOST = "cse472-language-learning.vercel.app";
 
 const TESTER_KEY = "mh.tester";
 const LEARNER_KEY = "mh.learner";
+/** Set by "New learner"; the next page load starts a fresh PostHog identity. */
+const NEW_IDENTITY_KEY = "mh.newIdentity";
 
 export const ENGLISH_LEVELS = ["none", "beginner", "intermediate", "advanced"] as const;
 export type EnglishLevel = (typeof ENGLISH_LEVELS)[number];
@@ -28,6 +30,9 @@ export interface Learner {
 }
 
 let enabled = false;
+/** Marks both people and events, so testers and previews can be left out of either export. */
+let flags = { is_tester: false, is_production: false };
+let lastPage: string | undefined;
 
 function isLocalHost(hostname: string) {
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
@@ -74,7 +79,7 @@ function learnerProperties(learner: Learner) {
 function applyLearner(learner: Learner) {
   if (!enabled) return;
   const properties = learnerProperties(learner);
-  posthog.identify(learner.id, properties);
+  posthog.identify(learner.id, { ...properties, ...flags });
   posthog.register(properties);
 }
 
@@ -89,23 +94,49 @@ export function saveLearner(learner: Learner) {
 }
 
 /**
- * Hands this device to someone else: forgets the learner and their progress,
- * starts a fresh PostHog identity, and reloads so the welcome dialog asks again.
- * The tester flag stays.
+ * Hands this device to someone else: forgets the learner and their progress
+ * and reloads on the home page, where the welcome dialog asks again. The
+ * PostHog identity is replaced on that next load (so this page's last events
+ * still belong to the previous learner). The tester flag stays.
  */
 export function startNewLearner() {
   try {
     for (const key of [LEARNER_KEY, "mh.progress", "mh.activity"]) localStorage.removeItem(key);
+    localStorage.setItem(NEW_IDENTITY_KEY, "1");
   } catch {
     // Nothing stored to clear.
   }
-  if (enabled) posthog.reset();
+  // Home, not the current page: reopening Stage 1 on its last word would
+  // count it as finished for the next learner.
+  history.replaceState(null, "", `${location.pathname}${location.search}#/`);
   location.reload();
 }
 
+function takeNewIdentityFlag(): boolean {
+  try {
+    const set = localStorage.getItem(NEW_IDENTITY_KEY) === "1";
+    localStorage.removeItem(NEW_IDENTITY_KEY);
+    return set;
+  } catch {
+    return false;
+  }
+}
+
 export function initAnalytics() {
+  try {
+    setUpAnalytics();
+  } catch {
+    // The app works without analytics.
+    enabled = false;
+  }
+}
+
+function setUpAnalytics() {
   if (typeof window === "undefined" || isLocalHost(location.hostname)) return;
-  const tester = readTesterFlag();
+  flags = {
+    is_tester: readTesterFlag(),
+    is_production: location.hostname === PRODUCTION_HOST,
+  };
   posthog.init(POSTHOG_TOKEN, {
     api_host: "/ingest",
     ui_host: POSTHOG_UI_HOST,
@@ -117,21 +148,31 @@ export function initAnalytics() {
     session_recording: { maskAllInputs: false, maskInputOptions: { password: true } },
   });
   enabled = true;
-  posthog.register({
-    is_tester: tester,
-    is_production: location.hostname === PRODUCTION_HOST,
-  });
+  if (takeNewIdentityFlag()) posthog.reset();
+  posthog.register(flags);
+  posthog.setPersonProperties(flags);
   const learner = loadLearner();
   if (learner) applyLearner(learner);
 }
 
-/** Sends one event; a no-op on localhost. */
+/** Sends one event; a no-op on localhost, and never breaks the page. */
 export function track(event: string, properties: Record<string, unknown> = {}) {
   if (!enabled) return;
-  posthog.capture(event, properties);
+  try {
+    posthog.capture(event, properties);
+  } catch {
+    // Losing one event is better than losing the learner's click.
+  }
 }
 
-/** One page view per route the learner lands on (see `main.tsx`). */
+/**
+ * One page view per route the learner lands on (see `main.tsx`). Changes to
+ * the query alone (Stage 1's `?at=word` as the learner steps through words)
+ * are not new pages.
+ */
 export function trackPageview() {
+  const page = location.hash.split("?")[0] || "#/";
+  if (page === lastPage) return;
+  lastPage = page;
   track("$pageview");
 }
