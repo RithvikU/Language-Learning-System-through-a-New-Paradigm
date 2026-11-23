@@ -30,34 +30,9 @@ Golf has Stage 1 so far.
 
 Every answer is recorded (which word, what the learner chose, right or wrong,
 which try, how long it took) through the activity log in
-`apps/web/src/app/activity-log.ts`. A copy stays in the browser's localStorage
-(`JSON.parse(localStorage.getItem("mh.activity"))` in the console).
-
-## Learner data
-
-For learner testing, the live site also sends its data to PostHog
-(`apps/web/src/app/analytics.ts`):
-
-- **Learner details:** on the first visit a learner gives a nickname, their
-  native language and their English level. Each learner gets a generated id,
-  and every event carries these details (`learner_id`, `nickname`,
-  `native_language`, `english_level`).
-- **Answers:** every activity-log event (`quiz_answer`, `match_attempt`,
-  `order_check`, `phrase_match`, `interactive_answer`, `game_step`, …) with
-  the same fields as above, plus `stage_completed` when a stage is finished.
-- **Use:** page views (which stage), time on page, clicks, and session
-  replays (screen recordings of each visit).
-- **Feedback:** short surveys, set up in PostHog.
-
-Requests go through `/ingest` on our own domain (see `vercel.json`) so ad
-blockers don't drop them. Nothing is sent from `localhost`.
-
-Our own testing is kept apart from learners': opening the site once with
-`?tester=1` (e.g. `https://cse472-language-learning.vercel.app/?tester=1`)
-marks that browser for good, and its events carry `is_tester: true`
-(`?tester=0` clears it). Events from PR previews carry `is_production: false`.
-Leave both out when analysing learner data. Events and people can be exported
-as CSV from PostHog.
+`apps/web/src/app/activity-log.ts`. For now the records stay in the browser's
+localStorage; see the browser console with
+`JSON.parse(localStorage.getItem("mh.activity"))`.
 
 ## Quick start
 
