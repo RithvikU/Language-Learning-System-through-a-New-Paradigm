@@ -1,6 +1,7 @@
 import { cn } from "@mh/ui/lib/utils";
-import { LockIcon, LockOpenIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
+import { LockIcon, LockOpenIcon, SlidersHorizontalIcon, UserPlusIcon, XIcon } from "lucide-react";
 import { useId, useState } from "react";
+import { startNewLearner } from "@/app/analytics.ts";
 import { useProgress } from "@/features/modules/progress.ts";
 
 /**
@@ -66,6 +67,28 @@ export function PrototypePanel() {
               />
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (
+                window.confirm(
+                  "Start as a new learner? This clears the progress saved on this device.",
+                )
+              ) {
+                startNewLearner();
+              }
+            }}
+            className="mt-2 flex w-full items-center gap-2 rounded-xl border bg-background/70 p-2.5 text-left transition-colors outline-none hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <UserPlusIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-sm leading-tight font-bold">New learner</span>
+              <span className="text-xs leading-snug text-muted-foreground">
+                Hand this device to someone else
+              </span>
+            </span>
+          </button>
         </div>
       ) : (
         <button
