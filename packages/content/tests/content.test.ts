@@ -50,6 +50,18 @@ describe("bundled content", () => {
     expect(matched.sort()).toEqual(kitchen.items.map((item) => item.id).sort());
   });
 
+  test("Stage 3 shows what each verb acts on in the learner's own language", async () => {
+    const source = createBundledContentSource();
+    for (const id of ["kitchen", "kitchen-zh"]) {
+      const pairs = (await source.getModule(id)).matching?.groups.flatMap((g) => g.pairs) ?? [];
+      expect(pairs.every((pair) => pair.translation)).toBe(true);
+    }
+    const zh = (await source.getModule("kitchen")).matching!.groups[0]!.pairs[0]!;
+    expect(zh).toMatchObject({ itemId: "mix", translation: "所有材料" });
+    const en = (await source.getModule("kitchen-zh")).matching!.groups[0]!.pairs[0]!;
+    expect(en).toMatchObject({ itemId: "mix", translation: "all the ingredients" });
+  });
+
   test("kitchen sequences X and Y each have 10 steps", async () => {
     const kitchen = await createBundledContentSource().getModule("kitchen");
     expect(kitchen.ordering?.sets.map((set) => [set.id, set.steps.length])).toEqual([

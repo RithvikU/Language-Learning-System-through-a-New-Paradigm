@@ -437,6 +437,10 @@
                     "phrase": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "translation": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [

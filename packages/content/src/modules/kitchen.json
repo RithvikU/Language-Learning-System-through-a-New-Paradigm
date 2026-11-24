@@ -351,23 +351,28 @@
         "pairs": [
           {
             "itemId": "mix",
-            "phrase": "it all together"
+            "phrase": "it all together",
+            "translation": "所有材料"
           },
           {
             "itemId": "wash",
-            "phrase": "the glasses"
+            "phrase": "the glasses",
+            "translation": "杯子"
           },
           {
             "itemId": "close",
-            "phrase": "the fridge door"
+            "phrase": "the fridge door",
+            "translation": "冰箱门"
           },
           {
             "itemId": "open",
-            "phrase": "the sugar container"
+            "phrase": "the sugar container",
+            "translation": "糖罐"
           },
           {
             "itemId": "push",
-            "phrase": "the blender button"
+            "phrase": "the blender button",
+            "translation": "搅拌机按钮"
           }
         ]
       },
@@ -376,23 +381,28 @@
         "pairs": [
           {
             "itemId": "unplug",
-            "phrase": "the blender"
+            "phrase": "the blender",
+            "translation": "搅拌机"
           },
           {
             "itemId": "unscrew",
-            "phrase": "the jar lid"
+            "phrase": "the jar lid",
+            "translation": "罐子的盖子"
           },
           {
             "itemId": "peel",
-            "phrase": "the banana"
+            "phrase": "the banana",
+            "translation": "香蕉"
           },
           {
             "itemId": "stir",
-            "phrase": "the ingredients"
+            "phrase": "the ingredients",
+            "translation": "配料"
           },
           {
             "itemId": "add",
-            "phrase": "some sugar"
+            "phrase": "some sugar",
+            "translation": "一些糖"
           }
         ]
       },
@@ -401,23 +411,28 @@
         "pairs": [
           {
             "itemId": "screw",
-            "phrase": "the lid back on"
+            "phrase": "the lid back on",
+            "translation": "盖子"
           },
           {
             "itemId": "enjoy",
-            "phrase": "yourself"
+            "phrase": "yourself",
+            "translation": "自己"
           },
           {
             "itemId": "drink",
-            "phrase": "the milkshake"
+            "phrase": "the milkshake",
+            "translation": "奶昔"
           },
           {
             "itemId": "blend",
-            "phrase": "the fruit and milk"
+            "phrase": "the fruit and milk",
+            "translation": "水果和牛奶"
           },
           {
             "itemId": "cut",
-            "phrase": "the strawberries"
+            "phrase": "the strawberries",
+            "translation": "草莓"
           }
         ]
       },
@@ -426,27 +441,33 @@
         "pairs": [
           {
             "itemId": "scrape",
-            "phrase": "the bowl"
+            "phrase": "the bowl",
+            "translation": "碗"
           },
           {
             "itemId": "pour",
-            "phrase": "it into the glasses"
+            "phrase": "it into the glasses",
+            "translation": "到杯子里"
           },
           {
             "itemId": "plug-in",
-            "phrase": "the power cord"
+            "phrase": "the power cord",
+            "translation": "电源线"
           },
           {
             "itemId": "defrost",
-            "phrase": "the frozen berries"
+            "phrase": "the frozen berries",
+            "translation": "冷冻莓果"
           },
           {
             "itemId": "put",
-            "phrase": "the ice cream in"
+            "phrase": "the ice cream in",
+            "translation": "冰淇淋"
           },
           {
             "itemId": "make",
-            "phrase": "a milkshake"
+            "phrase": "a milkshake",
+            "translation": "一杯奶昔"
           }
         ]
       }

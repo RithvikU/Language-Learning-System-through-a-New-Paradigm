@@ -70,7 +70,10 @@ export const ModuleSchema = z
             message: `"${pair.itemId}" is matched twice`,
           });
         }
-        if (phrases.has(pair.phrase)) {
+        if (
+          phrases.has(pair.phrase) ||
+          (pair.translation && phrases.has(`t:${pair.translation}`))
+        ) {
           ctx.addIssue({
             code: "custom",
             path: [...path, "phrase"],
@@ -79,6 +82,7 @@ export const ModuleSchema = z
         }
         matched.add(pair.itemId);
         phrases.add(pair.phrase);
+        if (pair.translation) phrases.add(`t:${pair.translation}`);
       });
     });
 

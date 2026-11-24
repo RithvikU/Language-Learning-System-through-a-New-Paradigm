@@ -97,6 +97,20 @@ describe("buildRounds", () => {
     expect(round!.words[0]).toEqual({ itemId: "mix", text: "mix" });
     expect(round!.phrases.find((p) => p.itemId === "mix")?.text).toBe("it all together");
   });
+
+  test("phrases show their translation when there is one", () => {
+    const translated = ModuleSchema.parse({
+      ...base,
+      matching: {
+        groups: base.matching!.groups.map((g) => ({
+          ...g,
+          pairs: g.pairs.map((p) => ({ ...p, translation: `${p.phrase} (zh)` })),
+        })),
+      },
+    });
+    const [round] = buildRounds(translated.matching!.groups, translated.items, seeded(2));
+    expect(round!.phrases.find((p) => p.itemId === "mix")?.text).toBe("it all together (zh)");
+  });
 });
 
 test("isMatch compares the word with the phrase's word", () => {
