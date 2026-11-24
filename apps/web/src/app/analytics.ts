@@ -63,23 +63,31 @@ function readTesterFlag(): boolean {
   }
 }
 
+/**
+ * The ID and nickname of whoever used this browser before, even from an older
+ * version of the app, so the welcome screen can keep them as the same learner.
+ */
+export function previousLearner(): { id: string; nickname: string } | null {
+  try {
+    const parsed = JSON.parse(
+      localStorage.getItem(LEARNER_KEY) ?? "null",
+    ) as Partial<Learner> | null;
+    return parsed?.id && parsed.nickname ? { id: parsed.id, nickname: parsed.nickname } : null;
+  } catch {
+    return null;
+  }
+}
+
 export function loadLearner(): Learner | null {
   try {
     const raw = localStorage.getItem(LEARNER_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<Learner> & { englishLevel?: Level };
+    const parsed = JSON.parse(raw) as Partial<Learner>;
     if (!parsed.id || !parsed.nickname) return null;
-    // Learners saved before the language choice were all learning English.
-    const native = parsed.nativeLanguage ?? "";
-    return {
-      id: parsed.id,
-      nickname: parsed.nickname,
-      nativeLanguage: native,
-      uiLanguage:
-        parsed.uiLanguage ?? (/chin|mandarin|中文|汉语|普通话|國語/i.test(native) ? "zh" : "en"),
-      targetLanguage: parsed.targetLanguage ?? "en",
-      level: parsed.level ?? parsed.englishLevel ?? "none",
-    };
+    // Saved before the language choice existed: ask again, so every learner
+    // sees the current welcome screen and picks their languages.
+    if (!parsed.uiLanguage || !parsed.targetLanguage || !parsed.level) return null;
+    return parsed as Learner;
   } catch {
     return null;
   }
