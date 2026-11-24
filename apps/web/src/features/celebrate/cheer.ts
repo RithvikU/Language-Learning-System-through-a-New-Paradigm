@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import { create } from "zustand";
 
 /**
@@ -17,7 +18,7 @@ export interface StagePrompt {
   bonusPoints: number;
 }
 
-const RIGHT_WORDS = ["Nice!", "Great!", "You got it!", "Yes!", "Well done!"];
+const RIGHT_WORDS = () => ["Nice!", "Great!", "You got it!", "Yes!", "Well done!"].map((w) => t(w));
 
 /** How long a right-answer speech bubble stays on screen. */
 const RIGHT_SHOW_MS = 1400;
@@ -37,7 +38,8 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 export function cheer(text?: string, prefix?: string) {
   next += 1;
   const id = next;
-  const said = text ?? RIGHT_WORDS[id % RIGHT_WORDS.length]!;
+  const options = RIGHT_WORDS();
+  const said = text ?? options[id % options.length]!;
   const words = prefix ? `${prefix} ${said}` : said;
   useCheer.setState({ current: { id, text: words } });
   clearTimeout(timer);

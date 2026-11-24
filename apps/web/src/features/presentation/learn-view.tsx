@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import type { Module } from "@mh/core";
 import { Progress } from "@mh/ui/components/progress";
 import { MotionConfig } from "motion/react";
@@ -79,10 +80,10 @@ export function LearnView({
             <Progress
               value={(revealed / length) * 100}
               className="flex-1"
-              aria-label="Words seen"
+              aria-label={t("Words seen")}
             />
             <span className="text-base font-medium whitespace-nowrap tabular-nums">
-              {revealed}/{length} seen
+              {t("{a}/{b} seen", { a: revealed, b: length })}
             </span>
           </div>
         </div>

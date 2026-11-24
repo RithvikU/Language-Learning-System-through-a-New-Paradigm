@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import { interactive, type PartnerRole } from "@mh/core";
 import Peer, { type DataConnection, type MediaConnection } from "peerjs";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -332,14 +333,14 @@ export function usePartnerSession({
     for (let slot = 1; slot <= interactive.LOBBY_SLOT_COUNT; slot++) {
       if (cancelledRef.current) return;
       const targetId = interactive.hostPeerId(moduleId, slot);
-      const outcome = await tryConnectTarget(targetId, `Lobby ${slot}`);
+      const outcome = await tryConnectTarget(targetId, t("Lobby {n}", { n: slot }));
       if (outcome === "hosted" || outcome === "joined") return;
       if (outcome === "failed") break;
     }
 
     if (!cancelledRef.current) {
       setStatus("error");
-      setErrorText("Could not reach the voice pairing service right now. Please try again.");
+      setErrorText(t("Could not reach the voice pairing service right now. Please try again."));
     }
   }, [cleanup, moduleId, requestMicInBackground, tryConnectTarget]);
 
@@ -356,13 +357,20 @@ export function usePartnerSession({
       void requestMicInBackground();
 
       const targetId = interactive.hostPeerId(moduleId, clean);
-      const outcome = await tryConnectTarget(targetId, `Room ${clean.toUpperCase()}`);
+      const outcome = await tryConnectTarget(
+        targetId,
+        t("Room {code}", { code: clean.toUpperCase() }),
+      );
       if (outcome === "busy") {
         setStatus("error");
-        setErrorText(`Room "${clean.toUpperCase()}" already has two learners. Pick another code.`);
+        setErrorText(
+          t("Room “{code}” already has two learners. Pick another code.", {
+            code: clean.toUpperCase(),
+          }),
+        );
       } else if (outcome === "failed") {
         setStatus("error");
-        setErrorText("Could not connect to the pairing service. Please try again.");
+        setErrorText(t("Could not connect to the pairing service. Please try again."));
       }
     },
     [cleanup, moduleId, requestMicInBackground, tryConnectTarget],

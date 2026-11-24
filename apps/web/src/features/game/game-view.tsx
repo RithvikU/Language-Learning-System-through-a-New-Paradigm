@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import {
   type ActivityLog,
   game,
@@ -116,7 +117,7 @@ export function GameView({ module, activity }: { module: Module; activity: Activ
     setMistakes(nextMistakes);
     setActiveMishap({
       kind: choice.mishap ?? "mess",
-      caption: choice.caption ?? "Wrong step in the sequence — try another command!",
+      caption: choice.caption ?? t("Wrong step in the sequence — try another command!"),
     });
     setShakeChoice(choice.text);
     setTriedTexts((prev) => [...prev, choice.text]);
@@ -139,13 +140,13 @@ export function GameView({ module, activity }: { module: Module; activity: Activ
         <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-sm font-semibold">
-              Step {Math.min(stepIndex + 1, steps.length)} of {steps.length}
+              {t("Step {a} of {b}", { a: Math.min(stepIndex + 1, steps.length), b: steps.length })}
             </span>
             <span className="text-xs font-medium text-muted-foreground">
-              Follow the highlighted target in the kitchen!
+              {t("Follow the highlighted target in the kitchen!")}
             </span>
           </div>
-          <Progress value={progressValue} aria-label="Milkshake sequence progress" />
+          <Progress value={progressValue} aria-label={t("Milkshake sequence progress")} />
         </div>
       )}
 
@@ -160,19 +161,19 @@ export function GameView({ module, activity }: { module: Module; activity: Activ
         <div className="flex flex-col items-center gap-4 rounded-3xl border border-emerald-500/40 bg-emerald-500/10 p-6 text-center">
           <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-200">
             <SparklesIcon className="size-3.5" aria-hidden="true" />
-            Milkshake ready!
+            {t("Milkshake ready!")}
           </span>
           <h2 className="font-display text-3xl font-extrabold">
-            Delicious! You made the milkshake in sequence!
+            {t("Delicious! You made the milkshake in sequence!")}
           </h2>
           <p className="text-sm text-muted-foreground">
             {mistakes === 0
-              ? "Spotless kitchen — zero mishaps!"
-              : `Finished with ${mistakes} funny kitchen ${mistakes === 1 ? "mishap" : "mishaps"} along the way.`}
+              ? t("Spotless kitchen — zero mishaps!")
+              : t("Finished with {n} funny kitchen mishaps along the way.", { n: mistakes })}
           </p>
           <Button size="lg" onClick={playAgain}>
             <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
-            Make another milkshake
+            {t("Make another milkshake")}
           </Button>
         </div>
       ) : (
@@ -185,7 +186,7 @@ export function GameView({ module, activity }: { module: Module; activity: Activ
             <div
               className="flex flex-col gap-2.5"
               role="group"
-              aria-label={`What should Chef Koda do in step ${currentStep.number}?`}
+              aria-label={t("What should Chef Koda do in step {n}?", { n: currentStep.number })}
             >
               {currentStep.choices.map((choice) => {
                 const isWrong = triedTexts.includes(choice.text);

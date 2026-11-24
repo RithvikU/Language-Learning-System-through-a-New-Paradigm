@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import { type ActivityLog, type Module, type PhraseRow, phrasal } from "@mh/core";
 import { Button } from "@mh/ui/components/button";
 import { Progress } from "@mh/ui/components/progress";
@@ -204,25 +205,26 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
     const verbs = rounds.reduce((sum, r) => sum + r.rows.length, 0);
     return (
       <section className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center">
-        <p className="text-sm text-muted-foreground">All groups done</p>
-        <p className="text-3xl font-semibold tabular-nums">All {verbs} verbs matched!</p>
+        <p className="text-sm text-muted-foreground">{t("All groups done")}</p>
+        <p className="text-3xl font-semibold tabular-nums">
+          {t("All {n} verbs matched!", { n: verbs })}
+        </p>
         <ul className="flex w-full flex-col divide-y rounded-2xl border bg-card px-4 text-left">
           {results.map((r, i) => (
             <li
               key={r.groupId}
               className="flex flex-wrap items-baseline justify-between gap-2 py-3"
             >
-              <span className="font-medium">Group {i + 1}</span>
+              <span className="font-medium">{t("Group {n}", { n: i + 1 })}</span>
               <span className="text-sm text-muted-foreground tabular-nums">
-                {r.mistakes} {r.mistakes === 1 ? "mistake" : "mistakes"} · {r.tries}{" "}
-                {r.tries === 1 ? "try" : "tries"}
+                {t("{a} mistakes · {b} tries", { a: r.mistakes, b: r.tries })}
               </span>
             </li>
           ))}
         </ul>
         <Button size="lg" onClick={restart}>
           <RotateCcwIcon data-icon="inline-start" />
-          Start over
+          {t("Start over")}
         </Button>
       </section>
     );
@@ -240,13 +242,16 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-sm font-medium">
-            Group {index + 1} of {rounds.length}
+            {t("Group {a} of {b}", { a: index + 1, b: rounds.length })}
           </span>
           <span
             className="flex items-center gap-2 text-sm text-muted-foreground"
-            aria-label={`${mistakes} of ${phrasal.MISTAKE_LIMIT} mistakes; the last one restarts the group`}
+            aria-label={t("{a} of {b} mistakes; the last one restarts the group", {
+              a: mistakes,
+              b: phrasal.MISTAKE_LIMIT,
+            })}
           >
-            Mistakes
+            {t("Mistakes")}
             <span className="flex gap-1">
               {Array.from({ length: phrasal.MISTAKE_LIMIT }, (_, i) => (
                 <span
@@ -262,20 +267,25 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
             </span>
           </span>
         </div>
-        <Progress value={progress} aria-label="Progress in this group" />
+        <Progress value={progress} aria-label={t("Progress in this group")} />
       </div>
 
       {/* What to do, in its own box, as on Stage 4 (Michael, 11/18). */}
       <Instruction alert={restarted && !done}>
         {done
-          ? "Every verb is matched."
+          ? t("Every verb is matched.")
           : restarted
-            ? `That was ${phrasal.MISTAKE_LIMIT} mistakes, so this group started again.`
-            : `Choose each verb's preposition, then tap a verb and the object it goes with. ${phrasal.MISTAKE_LIMIT} mistakes and the group starts again.`}
+            ? t("That was {n} mistakes, so this group started again.", { n: phrasal.MISTAKE_LIMIT })
+            : t(
+                module.targetLanguage === "zh"
+                  ? "Choose the word that completes each verb (放 + 进), then tap a verb and the object it goes with. {n} mistakes and the group starts again."
+                  : "Choose each verb's preposition, then tap a verb and the object it goes with. {n} mistakes and the group starts again.",
+                { n: phrasal.MISTAKE_LIMIT },
+              )}
       </Instruction>
 
       <div className="grid items-start gap-5 md:grid-cols-2">
-        <Panel title="Verbs" note={`${matched.size}/${round.rows.length}`}>
+        <Panel title={t("Verbs")} note={`${matched.size}/${round.rows.length}`}>
           <ul className="flex flex-col gap-2">
             {round.rows.map((row) => (
               <li key={row.itemId}>
@@ -301,17 +311,19 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
           </ul>
         </Panel>
 
-        <Panel title="Objects" note={`${objects.length} left`}>
+        <Panel title={t("Objects")} note={t("{n} left", { n: objects.length })}>
           {objects.length === 0 ? (
             <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">
-              All matched.
+              {t("All matched.")}
             </p>
           ) : (
             <>
               <p className="text-sm font-medium text-module-foreground">
                 {selected
-                  ? `Which one goes with "${phrasal.phraseText(round.rows.find((r) => r.itemId === selected)!)}"?`
-                  : "Tap a verb first."}
+                  ? t("Which one goes with “{verb}”?", {
+                      verb: phrasal.phraseText(round.rows.find((r) => r.itemId === selected)!),
+                    })
+                  : t("Tap a verb first.")}
               </p>
               <ul className="flex flex-col gap-2">
                 {objects.map((object) => (
@@ -340,7 +352,7 @@ export function PhrasalView({ module, activity }: { module: Module; activity: Ac
       <div className="flex min-h-10 justify-center">
         {done && (
           <Button onClick={nextGroup}>
-            {index + 1 < rounds.length ? "Next group" : "See results"}
+            {index + 1 < rounds.length ? t("Next group") : t("See results")}
             <ArrowRightIcon data-icon="inline-end" />
           </Button>
         )}
@@ -410,11 +422,15 @@ function VerbRow({
       <p className="flex items-baseline gap-2">
         <span className="font-semibold">{row.verb}</span>
         <span
-          aria-label="blank"
+          aria-label={t("blank")}
           className="inline-block w-12 translate-y-0.5 border-b-2 border-primary"
         />
       </p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={`Preposition for ${row.verb}`}>
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label={t("Choices for {verb}", { verb: row.verb })}
+      >
         {row.particle!.choices.map((choice) => {
           const wrong = tried.includes(choice);
           return (

@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import { Button } from "@mh/ui/components/button";
 import { cn } from "@mh/ui/lib/utils";
 import { RotateCcwIcon } from "lucide-react";
@@ -36,17 +37,17 @@ export function BuildUpMode({ module, items, controller }: PresentationModeProps
         </AnimatePresence>
         <SequenceNav
           controller={controller}
-          nextLabel={atFrontier ? "Add next" : "Next"}
+          nextLabel={atFrontier ? t("Add next") : t("Next")}
           onFinish={() => completeStage(module.id, 1)}
         />
       </div>
 
       <aside
-        aria-label="Revealed so far"
+        aria-label={t("Revealed so far")}
         className="flex flex-col gap-3 rounded-2xl border border-module-soft bg-module-soft/35 p-3.5"
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-module-foreground">Revealed so far</h3>
+          <h3 className="text-sm font-semibold text-module-foreground">{t("Revealed so far")}</h3>
           {allRevealed && (
             <Button
               variant="secondary"
@@ -55,7 +56,7 @@ export function BuildUpMode({ module, items, controller }: PresentationModeProps
               className="rounded-full border border-border bg-card font-semibold"
             >
               <RotateCcwIcon data-icon="inline-start" />
-              Start over
+              {t("Start over")}
             </Button>
           )}
         </div>

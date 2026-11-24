@@ -81,9 +81,30 @@ describe("bundled content", () => {
     expect(kitchen.game?.steps.at(-1)?.scene).toBe("served");
   });
 
+  test("the Chinese kitchen teaches the same 21 verbs, each with pinyin and English", async () => {
+    const source = createBundledContentSource();
+    const [en, zh] = await Promise.all([
+      source.getModule("kitchen"),
+      source.getModule("kitchen-zh"),
+    ]);
+    expect(zh.targetLanguage).toBe("zh");
+    expect(zh.items.map((i) => i.id)).toEqual(en.items.map((i) => i.id));
+    for (const item of zh.items) {
+      expect(item.romanization, item.id).toBeTruthy();
+      expect(item.translation?.language, item.id).toBe("en");
+      expect(item.translation?.text, item.id).toBe(en.items.find((e) => e.id === item.id)?.lemma);
+    }
+    // Every stage the English kitchen has, the Chinese one has too.
+    expect(zh.matching?.groups.flatMap((g) => g.pairs)).toHaveLength(21);
+    expect(zh.ordering?.sets.map((set) => set.steps.length)).toEqual([10, 10]);
+    expect(zh.phrasal?.groups.flatMap((g) => g.items)).toHaveLength(21);
+    expect(zh.interactive?.rounds.map((r) => r.turns.length)).toEqual([10, 10]);
+    expect(zh.game?.steps).toHaveLength(10);
+  });
+
   test("lists the bundled modules", async () => {
     const list = await createBundledContentSource().listModules();
-    expect(list.map((m) => m.id)).toEqual(["kitchen", "golf"]);
+    expect(list.map((m) => m.id)).toEqual(["kitchen", "kitchen-zh", "golf"]);
   });
 
   test("unknown modules reject with ContentNotFoundError", async () => {

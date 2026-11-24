@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import { cn } from "@mh/ui/lib/utils";
 import { LockIcon, LockOpenIcon, SlidersHorizontalIcon, UserPlusIcon, XIcon } from "lucide-react";
 import { useId, useState } from "react";
@@ -17,7 +18,7 @@ export function PrototypePanel() {
 
   return (
     <aside
-      aria-label="Prototype controls"
+      aria-label={t("Prototype controls")}
       className="fixed right-4 bottom-16 z-40 flex flex-col items-end sm:bottom-4"
     >
       {open ? (
@@ -25,11 +26,11 @@ export function PrototypePanel() {
           <div className="mb-2.5 flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-muted-foreground uppercase">
               <SlidersHorizontalIcon className="size-3.5" aria-hidden="true" />
-              Prototype
+              {t("Prototype")}
             </span>
             <button
               type="button"
-              aria-label="Close prototype panel"
+              aria-label={t("Close prototype panel")}
               onClick={() => setOpen(false)}
               className="flex min-h-7 min-w-7 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
@@ -40,10 +41,10 @@ export function PrototypePanel() {
           <div className="flex items-center justify-between gap-3 rounded-xl border bg-background/70 p-2.5">
             <div className="flex flex-col gap-0.5">
               <span id={labelId} className="text-sm leading-tight font-bold">
-                Unlock all stages
+                {t("Unlock all stages")}
               </span>
               <span id={descId} className="text-xs leading-snug text-muted-foreground">
-                Bypass stage locks for testing
+                {t("Bypass stage locks for testing")}
               </span>
             </div>
             <button
@@ -73,7 +74,7 @@ export function PrototypePanel() {
             onClick={() => {
               if (
                 window.confirm(
-                  "Start as a new learner? This clears the progress saved on this device.",
+                  t("Start as a new learner? This clears the progress saved on this device."),
                 )
               ) {
                 startNewLearner();
@@ -83,9 +84,9 @@ export function PrototypePanel() {
           >
             <UserPlusIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span className="flex flex-col gap-0.5">
-              <span className="text-sm leading-tight font-bold">New learner</span>
+              <span className="text-sm leading-tight font-bold">{t("New learner")}</span>
               <span className="text-xs leading-snug text-muted-foreground">
-                Hand this device to someone else
+                {t("Hand this device to someone else")}
               </span>
             </span>
           </button>
@@ -110,7 +111,7 @@ export function PrototypePanel() {
           ) : (
             <LockIcon className="size-3.5" aria-hidden="true" />
           )}
-          <span>Prototype</span>
+          <span>{t("Prototype")}</span>
           <span
             aria-hidden="true"
             className={cn(
@@ -118,7 +119,7 @@ export function PrototypePanel() {
               unlockAll ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground",
             )}
           >
-            {unlockAll ? "Unlocked" : "Locked"}
+            {unlockAll ? t("Unlocked") : t("Locked")}
           </span>
         </button>
       )}

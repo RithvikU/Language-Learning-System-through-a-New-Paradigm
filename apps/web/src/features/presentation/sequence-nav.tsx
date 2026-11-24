@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import type { LexicalItem } from "@mh/core";
 import { Button } from "@mh/ui/components/button";
 import { cn } from "@mh/ui/lib/utils";
@@ -22,7 +23,11 @@ export function SequenceDots({
         <button
           key={item.id}
           type="button"
-          aria-label={`Go to “${item.lemma}” (${i + 1} of ${items.length})`}
+          aria-label={t("Go to “{word}” ({a} of {b})", {
+            word: item.lemma,
+            a: i + 1,
+            b: items.length,
+          })}
           aria-current={i === index ? "step" : undefined}
           onClick={() => controller.goTo(i)}
           className={cn(
@@ -42,7 +47,7 @@ export function SequenceDots({
 /** Previous / next buttons (←/→ also work). `nextLabel` lets modes rename "Next". */
 export function SequenceNav({
   controller,
-  nextLabel = "Next",
+  nextLabel,
   onFinish,
   children,
 }: {
@@ -65,12 +70,12 @@ export function SequenceNav({
         className="rounded-full border border-primary/25 bg-module-soft px-4 font-semibold text-module-foreground shadow-xs hover:bg-primary/15 disabled:opacity-45"
       >
         <ArrowLeftIcon data-icon="inline-start" />
-        Previous
+        {t("Previous")}
       </Button>
       <div className="min-w-0 flex-1">{children}</div>
       {atEnd && onFinish ? (
         <Button size="lg" onClick={onFinish} className="rounded-full px-4 font-semibold shadow-xs">
-          Finish
+          {t("Finish")}
           <CheckIcon data-icon="inline-end" />
         </Button>
       ) : (
@@ -81,7 +86,7 @@ export function SequenceNav({
           aria-keyshortcuts="ArrowRight"
           className="rounded-full px-4 font-semibold shadow-xs"
         >
-          {nextLabel}
+          {nextLabel ?? t("Next")}
           <ArrowRightIcon data-icon="inline-end" />
         </Button>
       )}

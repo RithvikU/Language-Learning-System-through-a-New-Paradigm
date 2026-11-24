@@ -33,6 +33,8 @@ export const LexicalItemSchema = z.object({
   id: SlugSchema,
   /** Citation form, as it should be displayed: "tee up", "swing". */
   lemma: z.string().min(1),
+  /** How to read the lemma when its script isn't Latin, e.g. pinyin "dǎ kāi" for 打开. */
+  romanization: z.string().min(1).optional(),
   partOfSpeech: PartOfSpeechSchema,
   variants: z.array(VariantSchema).default([]),
   /** Omitted until the client supplies one; learners then see only the diagram. */

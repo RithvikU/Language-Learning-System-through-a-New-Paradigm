@@ -80,7 +80,10 @@ export function redealPhrasal(round: PhrasalRound, random: Random = Math.random)
 
 /** "put in", or just "defrost" when there is no preposition. */
 export function phraseText(row: PhraseRow): string {
-  return row.particle ? `${row.verb} ${row.particle.answer}` : row.verb;
+  if (!row.particle) return row.verb;
+  // Chinese writes a verb and its complement together (放进); English spaces them (put in).
+  const gap = /[\u3400-\u9fff]$/.test(row.verb) ? "" : " ";
+  return `${row.verb}${gap}${row.particle.answer}`;
 }
 
 /** True once a group reaches the mistake limit and must start again. */

@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import { type ActivityLog, type Module, type RoundScore, matching } from "@mh/core";
 import { Diagram } from "@mh/diagrams";
 import { Button } from "@mh/ui/components/button";
@@ -201,16 +202,16 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
     const firstTry = scores.reduce((sum, s) => sum + s.firstTry, 0);
     return (
       <section className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center">
-        <p className="text-sm text-muted-foreground">All groups matched</p>
+        <p className="text-sm text-muted-foreground">{t("All groups matched")}</p>
         <p className="text-6xl font-semibold tabular-nums">
           {firstTry}
           <span className="text-muted-foreground">/{total}</span>
         </p>
-        <p className="text-muted-foreground">right on the first try</p>
+        <p className="text-muted-foreground">{t("right on the first try")}</p>
         <ul className="flex w-full flex-col divide-y rounded-2xl border bg-card px-4 text-left">
           {rounds.map((r, i) => (
             <li key={r.groupId} className="flex justify-between py-2">
-              <span>Group {i + 1}</span>
+              <span>{t("Group {n}", { n: i + 1 })}</span>
               <span className="text-muted-foreground tabular-nums">
                 {scores[i]?.firstTry ?? 0}/{scores[i]?.total ?? r.words.length}
               </span>
@@ -219,13 +220,16 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
         </ul>
         <Button size="lg" onClick={restart}>
           <RotateCcwIcon data-icon="inline-start" />
-          Start over
+          {t("Start over")}
         </Button>
       </section>
     );
   }
 
   if (!round) return null;
+  // Chinese runs words together; English puts a space between verb and phrase.
+  const gap = module.targetLanguage === "zh" ? "" : " ";
+  const pinyin = (itemId: string) => module.items.find((item) => item.id === itemId)?.romanization;
 
   const wordNumber = (itemId: string) => round.words.findIndex((w) => w.itemId === itemId) + 1;
   const score = roundDone ? matching.scoreRound(round, misses) : null;
@@ -237,13 +241,16 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-sm font-semibold whitespace-nowrap">
-            Group {index + 1} of {rounds.length}
+            {t("Group {a} of {b}", { a: index + 1, b: rounds.length })}
           </span>
           <span
             className="flex items-center gap-2 text-sm text-muted-foreground"
-            aria-label={`${mistakes} of ${matching.MISTAKE_LIMIT} mistakes; the last one restarts the group`}
+            aria-label={t("{a} of {b} mistakes; the last one restarts the group", {
+              a: mistakes,
+              b: matching.MISTAKE_LIMIT,
+            })}
           >
-            Mistakes
+            {t("Mistakes")}
             <span className="flex gap-1">
               {Array.from({ length: matching.MISTAKE_LIMIT }, (_, i) => (
                 <span
@@ -263,7 +270,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
           <Progress
             value={(matched.length / round.words.length) * 100}
             className="flex-1"
-            aria-label="Pairs matched in this group"
+            aria-label={t("Pairs matched in this group")}
           />
           <span className="font-mono text-xs text-muted-foreground tabular-nums">
             {matched.length}/{round.words.length}
@@ -273,10 +280,12 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
 
       <Instruction alert={restarted && !roundDone}>
         {roundDone
-          ? "Every pair in this group is matched!"
+          ? t("Every pair in this group is matched!")
           : restarted
-            ? `That was ${matching.MISTAKE_LIMIT} mistakes, so this group started again.`
-            : "Tap a word, then the phrase that goes with it."}
+            ? t("That was {n} mistakes, so this group started again.", {
+                n: matching.MISTAKE_LIMIT,
+              })
+            : t("Tap a word, then the phrase that goes with it.")}
       </Instruction>
 
       <div className="grid gap-6 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:items-start">
@@ -285,7 +294,12 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
           <figure className="flex flex-col items-center gap-1.5">
             <div className="aspect-video w-full overflow-hidden rounded-xl border border-primary/20 bg-module-soft/45 p-1">
               {clip ? (
-                <Diagram key={clip.id} spec={clip.diagram} playing label={`Clip: ${clip.lemma}`} />
+                <Diagram
+                  key={clip.id}
+                  spec={clip.diagram}
+                  playing
+                  label={t("Clip: {word}", { word: clip.lemma })}
+                />
               ) : (
                 <div
                   aria-hidden
@@ -303,19 +317,19 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
           </figure>
 
           <div
-            aria-label="Groups completed"
+            aria-label={t("Groups completed")}
             className="flex flex-col gap-2.5 rounded-2xl border border-module-soft bg-module-soft/35 p-3.5"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xs font-bold tracking-wide text-module-foreground uppercase">
-                Groups completed
+                {t("Groups completed")}
               </h2>
               <span className="font-mono text-xs font-semibold text-module-foreground tabular-nums">
                 {completedGroups.length}/{rounds.length}
               </span>
             </div>
 
-            <ol className="grid grid-cols-4 gap-1.5" aria-label="Group progress">
+            <ol className="grid grid-cols-4 gap-1.5" aria-label={t("Group progress")}>
               {rounds.map((r, i) => {
                 const isDone = completedGroups.some((g) => g.groupId === r.groupId);
                 const isCurrent = i === index;
@@ -348,10 +362,10 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
                   >
                     <p className="mb-1 flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400">
                       <CheckIcon className="size-3.5" />
-                      Group {group.roundNumber}
+                      {t("Group {n}", { n: group.roundNumber })}
                     </p>
                     <p className="leading-relaxed text-muted-foreground">
-                      {group.pairs.map((p) => `${p.verb} ${p.phrase}`).join(" · ")}
+                      {group.pairs.map((p) => `${p.verb}${gap}${p.phrase}`).join(" · ")}
                     </p>
                   </li>
                 ))}
@@ -362,7 +376,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
 
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 sm:grid-cols-[10rem_19rem] sm:justify-center sm:gap-4">
-            <ul className="flex flex-col gap-2" aria-label="Words">
+            <ul className="flex flex-col gap-2" aria-label={t("Words")}>
               {round.words.map((word, i) => {
                 const isMatched = matched.includes(word.itemId);
                 return (
@@ -383,7 +397,14 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
                       <span className="w-5 font-mono text-xs text-muted-foreground tabular-nums">
                         {i + 1}.
                       </span>
-                      <span className="flex-1 text-lg font-medium">{word.text}</span>
+                      <span className="flex flex-1 flex-col leading-tight">
+                        <span className="text-lg font-medium">{word.text}</span>
+                        {pinyin(word.itemId) && (
+                          <span className="text-xs text-muted-foreground">
+                            {pinyin(word.itemId)}
+                          </span>
+                        )}
+                      </span>
                       {isMatched && <CheckIcon className="size-4 text-emerald-500" />}
                     </Card>
                   </li>
@@ -391,7 +412,7 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
               })}
             </ul>
 
-            <ul className="flex flex-col gap-2" aria-label="Phrases">
+            <ul className="flex flex-col gap-2" aria-label={t("Phrases")}>
               {round.phrases.map((phrase) => {
                 const isMatched = matched.includes(phrase.itemId);
                 return (
@@ -435,16 +456,16 @@ export function MatchView({ module, activity }: { module: Module; activity: Acti
         {roundDone && score ? (
           <>
             <span className="text-sm text-muted-foreground">
-              {score.firstTry}/{score.total} on the first try
+              {t("{a}/{b} on the first try", { a: score.firstTry, b: score.total })}
             </span>
             <Button onClick={nextGroup}>
-              {index + 1 < rounds.length ? "Next group" : "See results"}
+              {index + 1 < rounds.length ? t("Next group") : t("See results")}
               <ArrowRightIcon data-icon="inline-end" />
             </Button>
           </>
         ) : (
           <span className="text-sm text-muted-foreground" aria-live="polite">
-            {wrong ? "Not quite — try another pair." : ""}
+            {wrong ? t("Not quite — try another pair.") : ""}
           </span>
         )}
       </div>
