@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import type { GameMishapKind, GameSceneState } from "@mh/core";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 
@@ -65,7 +66,7 @@ export function MilkshakeScene({
       <div className="relative overflow-hidden rounded-3xl border border-black/5 bg-[oklch(0.97_0.02_75)] shadow-inner dark:border-white/10 dark:bg-[oklch(0.24_0.03_260)]">
         <svg
           role="img"
-          aria-label={`Milkshake kitchen counter scene (${scene.replace("-", " ")})`}
+          aria-label={t("Milkshake kitchen counter scene")}
           viewBox="0 0 680 315"
           className="block h-auto w-full select-none"
         >

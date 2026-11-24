@@ -1,3 +1,4 @@
+import { t, translationLanguage, useLanguageName } from "@/app/i18n.ts";
 import { type ActivityLog, type Module, type QuestionOutcome, quiz } from "@mh/core";
 import { Button } from "@mh/ui/components/button";
 import { Kbd } from "@mh/ui/components/kbd";
@@ -25,6 +26,8 @@ interface Run {
  * with many errors. Every click is logged.
  */
 export function QuizView({ module, activity }: { module: Module; activity: ActivityLog }) {
+  const languageName = useLanguageName();
+  const answerLanguage = translationLanguage(module);
   const newRun = useCallback(
     (): Run => ({
       id: newId(),
@@ -177,7 +180,7 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
       <section className="mx-auto flex max-w-xl flex-col items-center gap-6 py-6 text-center">
         {score.total === 1 ? (
           <p className="text-3xl font-semibold">
-            {score.firstTry === 1 ? "Right on the first try!" : "Got it!"}
+            {score.firstTry === 1 ? t("Right on the first try!") : t("Got it!")}
           </p>
         ) : (
           <>
@@ -185,12 +188,12 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
               {score.firstTry}
               <span className="text-muted-foreground">/{score.total}</span>
             </p>
-            <p className="text-muted-foreground">right on the first try</p>
+            <p className="text-muted-foreground">{t("right on the first try")}</p>
           </>
         )}
         {score.missed.length > 0 && (
           <div className="w-full rounded-2xl border bg-card p-4 text-left">
-            <p className="mb-3 text-sm font-medium">Worth another look</p>
+            <p className="mb-3 text-sm font-medium">{t("Worth another look")}</p>
             <ul className="flex flex-col divide-y">
               {score.missed.map((id) => {
                 const item = lemma(id);
@@ -211,13 +214,14 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
         )}
         <Button size="lg" onClick={restart}>
           <RotateCcwIcon data-icon="inline-start" />
-          {score.total === 1 ? "Another word" : "Try again"}
+          {score.total === 1 ? t("Another word") : t("Try again")}
         </Button>
       </section>
     );
   }
 
   if (!question) return null;
+  const promptRomanization = module.items.find((item) => item.id === question.itemId)?.romanization;
 
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-5">
@@ -228,14 +232,14 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
             {run.questions.length > 1 && (
               <span
                 className="text-base font-semibold whitespace-nowrap tabular-nums"
-                aria-label={`Word ${index + 1} of ${run.questions.length}`}
+                aria-label={t("Word {a} of {b}", { a: index + 1, b: run.questions.length })}
               >
                 {index + 1}/{run.questions.length}
               </span>
             )}
             {tally.answered > 0 && (
               <span className="rounded-full border bg-muted/60 px-2.5 py-0.5 text-xs font-medium">
-                Score{" "}
+                {t("Score")}{" "}
                 <span className="font-semibold tabular-nums">
                   {tally.firstTry}/{tally.answered}
                 </span>
@@ -244,15 +248,18 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
             {tally.streak >= 2 && (
               <span className="flex items-center gap-1 rounded-full bg-module-soft px-2.5 py-0.5 text-xs font-semibold text-module-foreground">
                 <FlameIcon className="size-3.5" />
-                {tally.streak} in a row
+                {t("{n} in a row", { n: tally.streak })}
               </span>
             )}
           </div>
           <span
             className="flex items-center gap-2 text-sm text-muted-foreground"
-            aria-label={`${mistakes} of ${quiz.MISTAKE_LIMIT} mistakes; the last one restarts the round`}
+            aria-label={t("{a} of {b} mistakes; the last one restarts the round", {
+              a: mistakes,
+              b: quiz.MISTAKE_LIMIT,
+            })}
           >
-            Mistakes
+            {t("Mistakes")}
             <span className="flex gap-1">
               {Array.from({ length: quiz.MISTAKE_LIMIT }, (_, i) => (
                 <span
@@ -269,18 +276,26 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
           </span>
         </div>
         {run.questions.length > 1 && (
-          <Progress value={(index / run.questions.length) * 100} aria-label="Words answered" />
+          <Progress value={(index / run.questions.length) * 100} aria-label={t("Words answered")} />
         )}
       </div>
 
       <Instruction alert={restarted}>
         {restarted
-          ? `That was ${quiz.MISTAKE_LIMIT} mistakes, so this round started again.`
-          : "Match the English and Chinese"}
+          ? t("That was {n} mistakes, so this round started again.", { n: quiz.MISTAKE_LIMIT })
+          : t("Pick the {language} for this word.", { language: languageName(answerLanguage) })}
       </Instruction>
 
       <div className="flex flex-col items-center py-2 text-center">
-        <h2 className="text-5xl font-semibold tracking-tight sm:text-6xl">{question.prompt}</h2>
+        <h2
+          lang={module.targetLanguage}
+          className="text-5xl font-semibold tracking-tight sm:text-6xl"
+        >
+          {question.prompt}
+        </h2>
+        {promptRomanization && (
+          <p className="mt-2 text-lg text-muted-foreground">{promptRomanization}</p>
+        )}
       </div>
 
       <ul className="grid gap-3 sm:grid-cols-3" aria-live="polite">
@@ -292,7 +307,7 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
             <li key={option.itemId}>
               <button
                 type="button"
-                lang="zh"
+                lang={answerLanguage}
                 disabled={state === "wrong" || solved}
                 onClick={() => choose(option.itemId)}
                 aria-label={`${option.text} ${option.romanization ?? ""}`}
@@ -325,7 +340,7 @@ export function QuizView({ module, activity }: { module: Module; activity: Activ
       </ul>
 
       <p className="h-5 text-center text-sm text-muted-foreground">
-        {solved ? "Correct!" : tried.length > 0 ? "Not quite — try another one." : ""}
+        {solved ? t("Correct!") : tried.length > 0 ? t("Not quite — try another one.") : ""}
       </p>
     </section>
   );

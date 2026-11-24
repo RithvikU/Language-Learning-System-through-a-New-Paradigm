@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import { Button } from "@mh/ui/components/button";
 import { Kbd } from "@mh/ui/components/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@mh/ui/components/tooltip";
@@ -17,7 +18,7 @@ export function ThemeToggle() {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+            aria-label={isDark ? t("Switch to light theme") : t("Switch to dark theme")}
             onClick={() => setTheme(isDark ? "light" : "dark")}
           />
         }

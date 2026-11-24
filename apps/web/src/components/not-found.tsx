@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import { Button } from "@mh/ui/components/button";
 import {
   Empty,
@@ -17,12 +18,12 @@ export function NotFound() {
         <EmptyMedia variant="icon">
           <CompassIcon />
         </EmptyMedia>
-        <EmptyTitle>Page not found</EmptyTitle>
-        <EmptyDescription>There&apos;s nothing at this address.</EmptyDescription>
+        <EmptyTitle>{t("Page not found")}</EmptyTitle>
+        <EmptyDescription>{t("There’s nothing at this address.")}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button nativeButton={false} render={<Link to="/" />}>
-          Go back
+          {t("Go back")}
         </Button>
       </EmptyContent>
     </Empty>

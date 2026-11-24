@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import { GalleryHorizontalIcon, LayoutGridIcon, ListPlusIcon, TableIcon } from "lucide-react";
 import type { PresentationMode } from "../types.ts";
 import { BuildUpMode } from "./build-up-mode.tsx";
@@ -13,29 +14,45 @@ import { WordsMode } from "./words-mode.tsx";
 export const presentationModes: readonly [PresentationMode, ...PresentationMode[]] = [
   {
     id: "words",
-    label: "Word grid",
-    description: "See every word in a numbered grid; click one to play its clip.",
+    get label() {
+      return t("Word grid");
+    },
+    get description() {
+      return t("See every word in a numbered grid; click one to play its clip.");
+    },
     icon: TableIcon,
     render: (props) => <WordsMode {...props} />,
   },
   {
     id: "focus",
-    label: "One at a time",
-    description: "Show one word at a time; step forward when ready.",
+    get label() {
+      return t("One at a time");
+    },
+    get description() {
+      return t("Show one word at a time; step forward when ready.");
+    },
     icon: GalleryHorizontalIcon,
     render: (props) => <FocusMode {...props} />,
   },
   {
     id: "overview",
-    label: "All at once",
-    description: "See every word together; open any one to look closer.",
+    get label() {
+      return t("All at once");
+    },
+    get description() {
+      return t("See every word together; open any one to look closer.");
+    },
     icon: LayoutGridIcon,
     render: (props) => <OverviewMode {...props} />,
   },
   {
     id: "build-up",
-    label: "Build up",
-    description: "Add one word at a time while the earlier ones stay on screen.",
+    get label() {
+      return t("Build up");
+    },
+    get description() {
+      return t("Add one word at a time while the earlier ones stay on screen.");
+    },
     icon: ListPlusIcon,
     render: (props) => <BuildUpMode {...props} />,
   },

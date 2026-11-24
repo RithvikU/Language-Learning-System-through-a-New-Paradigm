@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import {
   type ActivityLog,
   interactive,
@@ -31,11 +32,11 @@ import { usePartnerSession, type WireMessage } from "./use-partner-session.ts";
 
 const SHAKE_MS = 550;
 
-function speakAloud(text: string) {
+function speakAloud(text: string, language: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-US";
+  utterance.lang = language === "zh" ? "zh-CN" : "en-US";
   utterance.rate = 0.95;
   window.speechSynthesis.speak(utterance);
 }
@@ -258,7 +259,9 @@ export function InteractiveView({ module, activity }: { module: Module; activity
       <div className="mx-auto flex max-w-xl flex-col gap-5 py-2">
         <Instruction alert={session.status === "error"}>
           {session.errorText ??
-            "Connect with a partner over live voice! Student A reads each question aloud while Student B listens and picks the right answer — then swap roles for Part 2."}
+            t(
+              "Connect with a partner over live voice! Student A reads each question aloud while Student B listens and picks the right answer — then swap roles for Part 2.",
+            )}
         </Instruction>
 
         <div className="flex flex-col items-center gap-4 rounded-3xl border border-module-soft bg-module-soft/40 p-6 text-center">
@@ -266,10 +269,11 @@ export function InteractiveView({ module, activity }: { module: Module; activity
             <UsersIcon className="size-7" aria-hidden="true" />
           </span>
           <div className="flex max-w-md flex-col gap-1.5">
-            <h2 className="font-display text-2xl font-extrabold">Live Partner Voice</h2>
+            <h2 className="font-display text-2xl font-extrabold">{t("Live Partner Voice")}</h2>
             <p className="text-sm text-muted-foreground">
-              Tap below to pair automatically with the next learner waiting in Stage 6 over
-              browser-to-browser WebRTC audio.
+              {t(
+                "Tap below to pair automatically with the next learner waiting in Stage 6 over browser-to-browser WebRTC audio.",
+              )}
             </p>
           </div>
           <Button size="lg" disabled={busy} onClick={session.startLobby} className="min-w-52">
@@ -280,12 +284,12 @@ export function InteractiveView({ module, activity }: { module: Module; activity
                   data-icon="inline-start"
                   aria-hidden="true"
                 />
-                Connecting…
+                {t("Connecting…")}
               </>
             ) : (
               <>
                 <RadioIcon data-icon="inline-start" aria-hidden="true" />
-                Find a Partner
+                {t("Find a Partner")}
               </>
             )}
           </Button>
@@ -295,11 +299,11 @@ export function InteractiveView({ module, activity }: { module: Module; activity
           {!showRoomForm ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-sm text-muted-foreground">
-                Pairing with a specific classmate or across two devices?
+                {t("Pairing with a specific classmate or across two devices?")}
               </span>
               <Button variant="ghost" size="sm" onClick={() => setShowRoomForm(true)}>
                 <KeyRoundIcon data-icon="inline-start" aria-hidden="true" />
-                Use a room code
+                {t("Use a room code")}
               </Button>
             </div>
           ) : (
@@ -312,7 +316,7 @@ export function InteractiveView({ module, activity }: { module: Module; activity
             >
               <div className="flex flex-1 flex-col gap-1.5">
                 <label htmlFor={roomInputId} className="text-sm font-semibold">
-                  Private room code
+                  {t("Private room code")}
                 </label>
                 <input
                   id={roomInputId}
@@ -321,16 +325,16 @@ export function InteractiveView({ module, activity }: { module: Module; activity
                   maxLength={12}
                   value={roomInput}
                   onChange={(e) => setRoomInput(e.target.value)}
-                  placeholder="e.g. milk42"
+                  placeholder={t("e.g. milk42")}
                   className="h-10 rounded-xl border bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 />
               </div>
               <div className="flex gap-2">
                 <Button type="submit" disabled={busy || !roomInput.trim()}>
-                  Join room
+                  {t("Join room")}
                 </Button>
                 <Button type="button" variant="ghost" onClick={() => setShowRoomForm(false)}>
-                  Cancel
+                  {t("Cancel")}
                 </Button>
               </div>
             </form>
@@ -349,31 +353,35 @@ export function InteractiveView({ module, activity }: { module: Module; activity
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="mx-auto w-fit rounded-full bg-module-soft px-3 py-1 text-xs font-bold tracking-wide text-module-foreground uppercase">
-            {session.slotLabel} · You are Student A
+            {session.slotLabel} · {t("You are Student A")}
           </span>
           <h2 className="font-display text-2xl font-extrabold">
-            {partnerLeftNotice ? "Your partner left — waiting…" : "Waiting for a partner…"}
+            {partnerLeftNotice ? t("Your partner left — waiting…") : t("Waiting for a partner…")}
           </h2>
           <p className="text-sm text-muted-foreground">
             {session.mode === "room"
-              ? `Have your partner open Stage 6 and enter room code ${session.slotLabel.replace("Room ", "")}.`
-              : "As soon as another learner taps Find a Partner on their device, live voice and questions start automatically."}
+              ? t("Have your partner open Stage 6 and enter room code {code}.", {
+                  code: session.slotLabel.split(" ").pop() ?? "",
+                })
+              : t(
+                  "As soon as another learner taps Find a Partner on their device, live voice and questions start automatically.",
+                )}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
           <span className="rounded-full border bg-card px-3 py-1 font-medium">
             {session.micStatus === "active"
-              ? "Microphone ready"
+              ? t("Microphone ready")
               : session.micStatus === "prompting"
-                ? "Allow microphone in your browser for voice"
-                : "Mic off — answer sync still active"}
+                ? t("Allow microphone in your browser for voice")
+                : t("Mic off — answer sync still active")}
           </span>
         </div>
 
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Button variant="outline" onClick={session.leave}>
-            Cancel
+            {t("Cancel")}
           </Button>
         </div>
       </div>
@@ -385,22 +393,25 @@ export function InteractiveView({ module, activity }: { module: Module; activity
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-6 py-8 text-center">
         <span className="rounded-full bg-emerald-500/15 px-3.5 py-1 text-xs font-bold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
-          Both rounds complete
+          {t("Both rounds complete")}
         </span>
         <h2 className="font-display text-3xl font-extrabold">
-          All {totalTurns} partner questions solved!
+          {t("All {n} partner questions solved!", { n: totalTurns })}
         </h2>
         <p className="text-muted-foreground">
-          {firstTryCount} of {totalTurns} answered on the first try. Stage 7 is now unlocked!
+          {t("{a} of {b} answered on the first try. Stage 7 is now unlocked!", {
+            a: firstTryCount,
+            b: totalTurns,
+          })}
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button size="lg" onClick={restartSession}>
             <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
-            Play again
+            {t("Play again")}
           </Button>
           <Button size="lg" variant="outline" onClick={session.leave}>
             <PhoneOffIcon data-icon="inline-start" aria-hidden="true" />
-            Leave session
+            {t("Leave session")}
           </Button>
         </div>
       </div>
@@ -424,11 +435,15 @@ export function InteractiveView({ module, activity }: { module: Module; activity
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">
-              You are Student {session.role}
+              {t("You are Student {role}", { role: session.role })}
             </span>
             <span className="text-sm font-semibold">
-              Part {roundIndex + 1} of {rounds.length} · Question {activeTurn.number} of{" "}
-              {activeRound.turns.length}
+              {t("Part {a} of {b} · Question {c} of {d}", {
+                a: roundIndex + 1,
+                b: rounds.length,
+                c: activeTurn.number,
+                d: activeRound.turns.length,
+              })}
             </span>
           </div>
 
@@ -448,7 +463,7 @@ export function InteractiveView({ module, activity }: { module: Module; activity
                   session.remoteStream ? "bg-emerald-500" : "bg-amber-500",
                 )}
               />
-              {session.remoteStream ? "Live voice" : "Connected"}
+              {session.remoteStream ? t("Live voice") : t("Connected")}
             </span>
 
             {session.micStatus === "active" ? (
@@ -463,21 +478,21 @@ export function InteractiveView({ module, activity }: { module: Module; activity
                 ) : (
                   <MicIcon data-icon="inline-start" aria-hidden="true" />
                 )}
-                Mute mic
+                {t("Mute mic")}
               </Button>
             ) : session.micStatus === "denied" || session.micStatus === "idle" ? (
               <Button size="sm" variant="outline" onClick={() => void session.enableMic()}>
                 <MicIcon data-icon="inline-start" aria-hidden="true" />
-                Enable mic
+                {t("Enable mic")}
               </Button>
             ) : null}
 
             <Button size="sm" variant="ghost" onClick={session.leave}>
-              Exit
+              {t("Exit")}
             </Button>
           </div>
         </div>
-        <Progress value={progressValue} aria-label="Partner Q&A progress" />
+        <Progress value={progressValue} aria-label={t("Partner Q&A progress")} />
       </div>
 
       {/* Role swap announcement at the start of Part 2 */}
@@ -488,8 +503,10 @@ export function InteractiveView({ module, activity }: { module: Module; activity
         >
           <ArrowLeftRightIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
           <span>
-            Roles swapped for Part 2! Student {activeRound.asker} now reads the questions aloud and
-            Student {activeRound.responder} chooses the answers.
+            {t(
+              "Roles swapped for Part 2! Student {a} now reads the questions aloud and Student {b} chooses the answers.",
+              { a: activeRound.asker, b: activeRound.responder },
+            )}
           </span>
         </div>
       )}
@@ -499,11 +516,15 @@ export function InteractiveView({ module, activity }: { module: Module; activity
         <div className="flex flex-col gap-4 rounded-3xl border border-module-soft bg-module-soft/40 p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold tracking-wider text-module-foreground uppercase">
-              Your turn to speak · Ask Student {activeRound.responder}
+              {t("Your turn to speak · Ask Student {b}", { b: activeRound.responder })}
             </span>
-            <Button size="sm" variant="outline" onClick={() => speakAloud(activeTurn.question)}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => speakAloud(activeTurn.question, module.targetLanguage)}
+            >
               <Volume2Icon data-icon="inline-start" aria-hidden="true" />
-              Play pronunciation
+              {t("Play pronunciation")}
             </Button>
           </div>
 
@@ -512,8 +533,10 @@ export function InteractiveView({ module, activity }: { module: Module; activity
           </p>
 
           <p className="text-sm text-muted-foreground">
-            Read this question out loud! Student {activeRound.responder} cannot see the question —
-            they only see three possible responses on their screen.
+            {t(
+              "Read this question out loud! Student {b} cannot see the question — they only see three possible responses on their screen.",
+              { b: activeRound.responder },
+            )}
           </p>
 
           <div
@@ -531,25 +554,32 @@ export function InteractiveView({ module, activity }: { module: Module; activity
               <>
                 <span className="flex items-center gap-2 font-bold">
                   <CheckIcon className="size-5 shrink-0 text-emerald-600" aria-hidden="true" />
-                  Correct! Student {activeRound.responder} picked “{solvedChoice}”.
+                  {t("Correct! Student {b} picked “{choice}”.", {
+                    b: activeRound.responder,
+                    choice: solvedChoice,
+                  })}
                 </span>
                 <Button onClick={advanceTurn}>
                   {turnIndex + 1 < activeRound.turns.length
-                    ? "Next question"
+                    ? t("Next question")
                     : roundIndex + 1 < rounds.length
-                      ? "Swap roles (Part 2)"
-                      : "Finish stage"}
+                      ? t("Swap roles (Part 2)")
+                      : t("Finish stage")}
                   <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
                 </Button>
               </>
             ) : partnerFeedback && !partnerFeedback.correct ? (
               <span className="font-medium">
-                Student {activeRound.responder} tried “{partnerFeedback.choice}” — repeat the
-                question so they can try again!
+                {t("Student {b} tried “{choice}” — repeat the question so they can try again!", {
+                  b: activeRound.responder,
+                  choice: partnerFeedback.choice,
+                })}
               </span>
             ) : (
               <span className="text-sm">
-                Waiting for Student {activeRound.responder} to pick the matching response…
+                {t("Waiting for Student {b} to pick the matching response…", {
+                  b: activeRound.responder,
+                })}
               </span>
             )}
           </div>
@@ -560,12 +590,15 @@ export function InteractiveView({ module, activity }: { module: Module; activity
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-module-soft bg-module-soft/40 p-5">
             <div className="flex flex-col gap-1">
               <span className="text-xs font-bold tracking-wider text-module-foreground uppercase">
-                Your turn to listen &amp; choose
+                {t("Your turn to listen & choose")}
               </span>
               <p className="font-display text-xl font-extrabold sm:text-2xl">
                 {peekQuestion
                   ? `${activeTurn.number}. ${activeTurn.question}`
-                  : `Listen to Student ${activeRound.asker} ask Question ${activeTurn.number}…`}
+                  : t("Listen to Student {a} ask Question {n}…", {
+                      a: activeRound.asker,
+                      n: activeTurn.number,
+                    })}
               </p>
             </div>
             {!hasVoiceLink && (
@@ -576,7 +609,7 @@ export function InteractiveView({ module, activity }: { module: Module; activity
                 aria-pressed={peekQuestion}
               >
                 <EyeIcon data-icon="inline-start" aria-hidden="true" />
-                Show question
+                {t("Show question")}
               </Button>
             )}
           </div>
@@ -584,7 +617,7 @@ export function InteractiveView({ module, activity }: { module: Module; activity
           <div
             className="grid gap-3 sm:grid-cols-3"
             role="group"
-            aria-label={`Choices for question ${activeTurn.number}`}
+            aria-label={t("Choices for question {n}", { n: activeTurn.number })}
           >
             {activeTurn.choices.map((choice) => {
               const isWrong = tried.includes(choice);
@@ -618,20 +651,20 @@ export function InteractiveView({ module, activity }: { module: Module; activity
             {solvedChoice ? (
               <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/50 bg-emerald-500/10 px-4 py-3">
                 <span className="font-bold text-emerald-800 dark:text-emerald-200">
-                  Correct response! “{solvedChoice}”
+                  {t("Correct response! “{choice}”", { choice: solvedChoice })}
                 </span>
                 <Button onClick={advanceTurn}>
                   {turnIndex + 1 < activeRound.turns.length
-                    ? "Next question"
+                    ? t("Next question")
                     : roundIndex + 1 < rounds.length
-                      ? "Swap roles (Part 2)"
-                      : "Finish stage"}
+                      ? t("Swap roles (Part 2)")
+                      : t("Finish stage")}
                   <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
                 </Button>
               </div>
             ) : tried.length > 0 ? (
               <p className="text-sm font-medium text-destructive">
-                Not that one — listen again and try another option!
+                {t("Not that one — listen again and try another option!")}
               </p>
             ) : null}
           </div>

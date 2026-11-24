@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import { ToggleGroup, ToggleGroupItem } from "@mh/ui/components/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@mh/ui/components/tooltip";
 import { presentationModes } from "./modes/registry.tsx";
@@ -12,7 +13,7 @@ export function ModeSwitcher({
 }) {
   return (
     <ToggleGroup
-      aria-label="Display mode"
+      aria-label={t("Display mode")}
       variant="outline"
       spacing={0}
       value={[value]}

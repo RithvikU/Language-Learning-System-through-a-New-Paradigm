@@ -18,15 +18,23 @@ const LEARNER_KEY = "mh.learner";
 /** Set by "New learner"; the next page load starts a fresh PostHog identity. */
 const NEW_IDENTITY_KEY = "mh.newIdentity";
 
-export const ENGLISH_LEVELS = ["none", "beginner", "intermediate", "advanced"] as const;
-export type EnglishLevel = (typeof ENGLISH_LEVELS)[number];
+export const LEVELS = ["none", "beginner", "intermediate", "advanced"] as const;
+export type Level = (typeof LEVELS)[number];
+/** The two languages the app works in (see `i18n.ts`). */
+type Lang = "en" | "zh";
 
 export interface Learner {
   /** Generated, so two learners with the same nickname stay apart. */
   id: string;
   nickname: string;
+  /** Their native language: "English" or "Chinese" (older records: free text). */
   nativeLanguage: string;
-  englishLevel: EnglishLevel;
+  /** The interface language, from their native language. */
+  uiLanguage: Lang;
+  /** The language they are learning. */
+  targetLanguage: Lang;
+  /** Their level in the language they are learning. */
+  level: Level;
 }
 
 let enabled = false;
@@ -59,8 +67,19 @@ export function loadLearner(): Learner | null {
   try {
     const raw = localStorage.getItem(LEARNER_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<Learner>;
-    return parsed.id && parsed.nickname ? (parsed as Learner) : null;
+    const parsed = JSON.parse(raw) as Partial<Learner> & { englishLevel?: Level };
+    if (!parsed.id || !parsed.nickname) return null;
+    // Learners saved before the language choice were all learning English.
+    const native = parsed.nativeLanguage ?? "";
+    return {
+      id: parsed.id,
+      nickname: parsed.nickname,
+      nativeLanguage: native,
+      uiLanguage:
+        parsed.uiLanguage ?? (/chin|mandarin|中文|汉语|普通话|國語/i.test(native) ? "zh" : "en"),
+      targetLanguage: parsed.targetLanguage ?? "en",
+      level: parsed.level ?? parsed.englishLevel ?? "none",
+    };
   } catch {
     return null;
   }
@@ -71,7 +90,11 @@ function learnerProperties(learner: Learner) {
     learner_id: learner.id,
     nickname: learner.nickname,
     native_language: learner.nativeLanguage,
-    english_level: learner.englishLevel,
+    ui_language: learner.uiLanguage,
+    target_language: learner.targetLanguage,
+    target_level: learner.level,
+    // Kept for learners of English, so earlier analysis still lines up.
+    ...(learner.targetLanguage === "en" ? { english_level: learner.level } : {}),
   };
 }
 

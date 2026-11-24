@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import {
   type ActivityLog,
   type BrokenRuleHint,
@@ -48,6 +49,9 @@ const blankKey = (cardId: string, blank: number) => `${cardId}:${blank}`;
  *      sequence, highlights any out-of-order pair, and never wipes the learner's
  *      placed steps or sends them back to part 1.
  */
+/** The time now; read in event handlers only. */
+const clock = () => Date.now();
+
 export function OrderingView({ module, activity }: { module: Module; activity: ActivityLog }) {
   const build = useCallback(
     () => ordering.buildOrderingRounds(module.ordering?.sets ?? []),
@@ -237,7 +241,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
     const correctCount = Object.values(result).filter(Boolean).length;
     const passed = ordering.allInPlace(result);
     const attempt = orderChecks + 1;
-    const now = Date.now();
+    const now = clock();
     setOrderChecks(attempt);
     setSelectedSlot(null);
     activity.record({
@@ -322,25 +326,30 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
   if (finished) {
     return (
       <section className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center">
-        <p className="text-sm text-muted-foreground">Both parts complete</p>
-        <p className="text-3xl font-semibold">All {moduleVerbCount} verbs in sequence!</p>
+        <p className="text-sm text-muted-foreground">{t("Both parts complete")}</p>
+        <p className="text-3xl font-semibold">
+          {t("All {n} verbs in sequence!", { n: moduleVerbCount })}
+        </p>
         <ul className="flex w-full flex-col divide-y rounded-2xl border bg-card px-4 text-left">
           {results.map((r, i) => (
             <li key={r.setId} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
               <span className="font-medium">
-                Part {i + 1}
+                {t("Part {n}", { n: i + 1 })}
                 {rounds[i]?.label ? ` · ${rounds[i]!.label}` : ""}
               </span>
               <span className="text-sm text-muted-foreground tabular-nums">
-                verbs {r.verbFirstTry}/{r.verbTotal} first try · order in {r.orderChecks}{" "}
-                {r.orderChecks === 1 ? "check" : "checks"}
+                {t("verbs {a}/{b} first try · order in {n} checks", {
+                  a: r.verbFirstTry,
+                  b: r.verbTotal,
+                  n: r.orderChecks,
+                })}
               </span>
             </li>
           ))}
         </ul>
         <Button size="lg" onClick={restart}>
           <RotateCcwIcon data-icon="inline-start" />
-          Start over
+          {t("Start over")}
         </Button>
       </section>
     );
@@ -382,8 +391,8 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
                   )}
                 >
                   {isDone && <CheckIcon className="size-3.5" />}
-                  Part {i + 1} of {rounds.length}
-                  {r.label ? ` · ${r.label}` : ""} ({r.cards.length} steps)
+                  {t("Part {a} of {b}", { a: i + 1, b: rounds.length })}
+                  {r.label ? ` · ${r.label}` : ""} {t("({n} steps)", { n: r.cards.length })}
                 </span>
               );
             })}
@@ -393,9 +402,12 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
             {phase === "verbs" && (
               <span
                 className="flex items-center gap-2 text-sm text-muted-foreground"
-                aria-label={`${verbMistakes} of ${ordering.MISTAKE_LIMIT} mistakes; the last one restarts the verbs`}
+                aria-label={t("{a} of {b} mistakes; the last one restarts the verbs", {
+                  a: verbMistakes,
+                  b: ordering.MISTAKE_LIMIT,
+                })}
               >
-                Mistakes
+                {t("Mistakes")}
                 <span className="flex gap-1">
                   {Array.from({ length: ordering.MISTAKE_LIMIT }, (_, i) => (
                     <span
@@ -427,7 +439,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
                     )}
                   >
                     {complete ? <CheckIcon className="size-3.5" /> : <span>{i + 1}.</span>}
-                    {step === "verbs" ? "Choose the verbs" : "Put them in order"}
+                    {step === "verbs" ? t("Choose the verbs") : t("Put them in order")}
                   </li>
                 );
               })}
@@ -440,8 +452,8 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
           {phase !== "done" && (
             <span className="text-sm font-medium whitespace-nowrap tabular-nums">
               {phase === "verbs"
-                ? `${solved.size}/${blankTotal} verbs`
-                : `${Object.keys(numbers).length}/${round.cards.length} steps`}
+                ? t("{a}/{b} verbs", { a: solved.size, b: blankTotal })
+                : t("{a}/{b} steps", { a: Object.keys(numbers).length, b: round.cards.length })}
             </span>
           )}
         </div>
@@ -452,15 +464,30 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       >
         {phase === "verbs" &&
           (verbsRestarted
-            ? `That was ${ordering.MISTAKE_LIMIT} wrong verbs, so the verbs started again.`
-            : `Choose the right verb for each step — Part ${index + 1} of ${rounds.length} (all ${moduleVerbCount} verbs are covered across both parts).`)}
+            ? t("That was {n} wrong verbs, so the verbs started again.", {
+                n: ordering.MISTAKE_LIMIT,
+              })
+            : t(
+                "Choose the right verb for each step — Part {a} of {b} (all {n} verbs are covered across both parts).",
+                { a: index + 1, b: rounds.length, n: moduleVerbCount },
+              ))}
         {phase === "order" &&
           (brokenHint
-            ? `Almost there! “${brokenHint.beforeText}” should come before “${brokenHint.afterText}”. Swap or move it with ↑/↓ and check again.`
+            ? t(
+                "Almost there! “{a}” should come before “{b}”. Swap or move it with ↑/↓ and check again.",
+                { a: brokenHint.beforeText, b: brokenHint.afterText },
+              )
             : checkedMap !== null
-              ? `${wrongCount} ${wrongCount === 1 ? "step needs" : "steps need"} adjusting — move the highlighted ${wrongCount === 1 ? "step" : "steps"} and check again.`
-              : "Tap steps on the left to place them in a sensible order. Use ↑/↓ or tap two placed steps to swap them anytime.")}
-        {phase === "done" && "Great sequence — every step makes sense!"}
+              ? t(
+                  wrongCount === 1
+                    ? "1 step needs adjusting — move the highlighted step and check again."
+                    : "{n} steps need adjusting — move the highlighted steps and check again.",
+                  { n: wrongCount },
+                )
+              : t(
+                  "Tap steps on the left to place them in a sensible order. Use ↑/↓ or tap two placed steps to swap them anytime.",
+                ))}
+        {phase === "done" && t("Great sequence — every step makes sense!")}
       </Instruction>
 
       {phase === "verbs" && (
@@ -481,11 +508,12 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
 
       {phase === "order" && (
         <div className="grid items-start gap-5 md:grid-cols-2">
-          <Panel title="Steps" note={`${pool.length} left`}>
+          <Panel title={t("Steps")} note={t("{n} left", { n: pool.length })}>
             {pool.length === 0 ? (
               <p className="rounded-xl border border-dashed bg-card/60 p-4 text-center text-sm text-muted-foreground">
-                Every step is placed. Adjust with ↑/↓ or tap two steps to swap, then check your
-                order.
+                {t(
+                  "Every step is placed. Adjust with ↑/↓ or tap two steps to swap, then check your order.",
+                )}
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
@@ -505,7 +533,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
             )}
           </Panel>
 
-          <Panel title="Your order" note={`${bySlot.size}/${round.cards.length}`}>
+          <Panel title={t("Your order")} note={`${bySlot.size}/${round.cards.length}`}>
             <ol className="flex flex-col gap-2">
               {round.cards.map((_, i) => {
                 const slot = i + 1;
@@ -551,7 +579,10 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
                       type="button"
                       onClick={() => handleSlotTap(slot)}
                       aria-pressed={isSelected}
-                      aria-label={`Step ${slot}: ${ordering.stepText(card)} — tap to select and swap`}
+                      aria-label={t("Step {n}: {text} — tap to select and swap", {
+                        n: slot,
+                        text: ordering.stepText(card),
+                      })}
                       className="flex min-w-0 flex-1 items-center gap-2.5 py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                     >
                       <SlotNumber value={slot} state={checkState} />
@@ -565,7 +596,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
                         type="button"
                         disabled={slot === 1}
                         onClick={() => swapSlots(slot, slot - 1)}
-                        aria-label={`Move step ${slot} up`}
+                        aria-label={t("Move step {n} up", { n: slot })}
                         className="flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
                       >
                         <ArrowUpIcon className="size-3.5" />
@@ -574,7 +605,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
                         type="button"
                         disabled={slot === round.cards.length}
                         onClick={() => swapSlots(slot, slot + 1)}
-                        aria-label={`Move step ${slot} down`}
+                        aria-label={t("Move step {n} down", { n: slot })}
                         className="flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
                       >
                         <ArrowDownIcon className="size-3.5" />
@@ -582,7 +613,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
                       <button
                         type="button"
                         onClick={() => removeCard(card.id)}
-                        aria-label={`Remove step ${slot}`}
+                        aria-label={t("Remove step {n}", { n: slot })}
                         className="flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive"
                       >
                         <XIcon className="size-3.5" />
@@ -597,7 +628,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
       )}
 
       {phase === "done" && (
-        <Panel title="Your completed sequence">
+        <Panel title={t("Your completed sequence")}>
           <ol className="flex flex-col gap-2">
             {Object.entries(numbers)
               .sort(([, a], [, b]) => a - b)
@@ -621,17 +652,17 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
         {phase === "verbs" && (
           <Button size="lg" onClick={() => setPhase("order")} disabled={!allVerbs}>
             <ListOrderedIcon data-icon="inline-start" />
-            Now put them in order
+            {t("Now put them in order")}
           </Button>
         )}
         {phase === "order" && (
           <Button size="lg" onClick={check} disabled={!allPlaced || checkedMap !== null}>
-            Check order
+            {t("Check order")}
           </Button>
         )}
         {phase === "done" && (
           <Button size="lg" onClick={nextSet}>
-            {index + 1 < rounds.length ? "Continue to Part 2" : "Finish Stage 4"}
+            {index + 1 < rounds.length ? t("Continue to Part 2") : t("Finish Stage 4")}
             <ArrowRightIcon data-icon="inline-end" />
           </Button>
         )}
@@ -703,7 +734,7 @@ function VerbCard({
                 : "border-primary/40 bg-primary/10 text-primary",
             )}
           >
-            {solvedCount}/{blanks.length} answers
+            {t("{a}/{b} answers", { a: solvedCount, b: blanks.length })}
           </span>
         )}
         {done && !multi && <CheckIcon className="mt-2 size-4 shrink-0 text-emerald-500" />}
@@ -713,7 +744,11 @@ function VerbCard({
         <div
           className="flex flex-wrap gap-2"
           role="group"
-          aria-label={multi ? `Choose verb ${active + 1} of ${blanks.length}` : "Choose a verb"}
+          aria-label={
+            multi
+              ? t("Choose verb {a} of {b}", { a: active + 1, b: blanks.length })
+              : t("Choose a verb")
+          }
         >
           {current.choices.map((choice) => {
             const key = blankKey(card.id, active);

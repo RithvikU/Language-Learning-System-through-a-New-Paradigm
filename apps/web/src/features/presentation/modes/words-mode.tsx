@@ -47,8 +47,15 @@ export function WordsMode({ module, items, controller }: PresentationModeProps) 
               <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
                 {pad(i + 1)}
               </span>
-              <span className="min-w-0 text-lg font-semibold tracking-tight sm:text-2xl">
-                {item.lemma}
+              <span className="flex min-w-0 flex-col leading-tight">
+                <span className="text-lg font-semibold tracking-tight sm:text-2xl">
+                  {item.lemma}
+                </span>
+                {item.romanization && (
+                  <span className="text-xs text-muted-foreground sm:text-sm">
+                    {item.romanization}
+                  </span>
+                )}
               </span>
             </button>
           </li>

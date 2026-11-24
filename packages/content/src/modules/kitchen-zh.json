@@ -1,0 +1,976 @@
+{
+  "$schema": "../../../core/schema/module.schema.json",
+  "id": "kitchen-zh",
+  "title": "厨房",
+  "targetLanguage": "zh",
+  "appearance": {
+    "hue": 45
+  },
+  "items": [
+    {
+      "id": "open",
+      "lemma": "打开",
+      "romanization": "dǎ kāi",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/open.mp4",
+        "poster": "/media/kitchen/open-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "open"
+      }
+    },
+    {
+      "id": "unscrew",
+      "lemma": "拧开",
+      "romanization": "nǐng kāi",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/unscrew.mp4",
+        "poster": "/media/kitchen/unscrew-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "unscrew"
+      }
+    },
+    {
+      "id": "screw",
+      "lemma": "拧上",
+      "romanization": "nǐng shàng",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/screw.mp4",
+        "poster": "/media/kitchen/screw-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "screw"
+      }
+    },
+    {
+      "id": "close",
+      "lemma": "关上",
+      "romanization": "guān shàng",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/close.mp4",
+        "poster": "/media/kitchen/close-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "close"
+      }
+    },
+    {
+      "id": "blend",
+      "lemma": "搅打",
+      "romanization": "jiǎo dǎ",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/blend.mp4",
+        "poster": "/media/kitchen/blend-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "blend"
+      }
+    },
+    {
+      "id": "put",
+      "lemma": "放",
+      "romanization": "fàng",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/put.mp4",
+        "poster": "/media/kitchen/put-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "put"
+      }
+    },
+    {
+      "id": "defrost",
+      "lemma": "解冻",
+      "romanization": "jiě dòng",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/defrost.mp4",
+        "poster": "/media/kitchen/defrost-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "defrost"
+      }
+    },
+    {
+      "id": "mix",
+      "lemma": "混合",
+      "romanization": "hùn hé",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/mix.mp4",
+        "poster": "/media/kitchen/mix-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "mix"
+      }
+    },
+    {
+      "id": "unplug",
+      "lemma": "拔掉",
+      "romanization": "bá diào",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/unplug.mp4",
+        "poster": "/media/kitchen/unplug-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "unplug"
+      }
+    },
+    {
+      "id": "push",
+      "lemma": "按",
+      "romanization": "àn",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/push.mp4",
+        "poster": "/media/kitchen/push-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "push"
+      }
+    },
+    {
+      "id": "plug-in",
+      "lemma": "插上",
+      "romanization": "chā shàng",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/plug-in.mp4",
+        "poster": "/media/kitchen/plug-in-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "plug in"
+      }
+    },
+    {
+      "id": "add",
+      "lemma": "加入",
+      "romanization": "jiā rù",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/add.mp4",
+        "poster": "/media/kitchen/add-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "add"
+      }
+    },
+    {
+      "id": "scrape",
+      "lemma": "刮",
+      "romanization": "guā",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/scrape.mp4",
+        "poster": "/media/kitchen/scrape-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "scrape"
+      }
+    },
+    {
+      "id": "make",
+      "lemma": "做",
+      "romanization": "zuò",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/make.mp4",
+        "poster": "/media/kitchen/make-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "make"
+      }
+    },
+    {
+      "id": "stir",
+      "lemma": "搅拌",
+      "romanization": "jiǎo bàn",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/stir.mp4",
+        "poster": "/media/kitchen/stir-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "stir"
+      }
+    },
+    {
+      "id": "drink",
+      "lemma": "喝",
+      "romanization": "hē",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/drink.mp4",
+        "poster": "/media/kitchen/drink-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "drink"
+      }
+    },
+    {
+      "id": "pour",
+      "lemma": "倒",
+      "romanization": "dào",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/pour.mp4",
+        "poster": "/media/kitchen/pour-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "pour"
+      }
+    },
+    {
+      "id": "cut",
+      "lemma": "切",
+      "romanization": "qiē",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/cut.mp4",
+        "poster": "/media/kitchen/cut-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "cut"
+      }
+    },
+    {
+      "id": "peel",
+      "lemma": "去皮",
+      "romanization": "qù pí",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/peel.mp4",
+        "poster": "/media/kitchen/peel-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "peel"
+      }
+    },
+    {
+      "id": "wash",
+      "lemma": "洗",
+      "romanization": "xǐ",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/wash.mp4",
+        "poster": "/media/kitchen/wash-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "wash"
+      }
+    },
+    {
+      "id": "enjoy",
+      "lemma": "享用",
+      "romanization": "xiǎng yòng",
+      "partOfSpeech": "verb",
+      "diagram": {
+        "kind": "video",
+        "src": "/media/kitchen/enjoy.mp4",
+        "poster": "/media/kitchen/enjoy-poster.jpg",
+        "audio": false
+      },
+      "translation": {
+        "language": "en",
+        "text": "enjoy"
+      }
+    }
+  ],
+  "matching": {
+    "groups": [
+      {
+        "id": "A",
+        "pairs": [
+          {
+            "itemId": "mix",
+            "phrase": "所有材料"
+          },
+          {
+            "itemId": "wash",
+            "phrase": "杯子"
+          },
+          {
+            "itemId": "close",
+            "phrase": "冰箱门"
+          },
+          {
+            "itemId": "open",
+            "phrase": "糖罐"
+          },
+          {
+            "itemId": "push",
+            "phrase": "搅拌机按钮"
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "pairs": [
+          {
+            "itemId": "unplug",
+            "phrase": "插头"
+          },
+          {
+            "itemId": "unscrew",
+            "phrase": "罐子的盖子"
+          },
+          {
+            "itemId": "peel",
+            "phrase": "香蕉"
+          },
+          {
+            "itemId": "stir",
+            "phrase": "配料"
+          },
+          {
+            "itemId": "add",
+            "phrase": "一些糖"
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "pairs": [
+          {
+            "itemId": "screw",
+            "phrase": "瓶盖"
+          },
+          {
+            "itemId": "enjoy",
+            "phrase": "美味"
+          },
+          {
+            "itemId": "drink",
+            "phrase": "奶昔"
+          },
+          {
+            "itemId": "blend",
+            "phrase": "水果和牛奶"
+          },
+          {
+            "itemId": "cut",
+            "phrase": "草莓"
+          }
+        ]
+      },
+      {
+        "id": "D",
+        "pairs": [
+          {
+            "itemId": "scrape",
+            "phrase": "碗边"
+          },
+          {
+            "itemId": "pour",
+            "phrase": "牛奶"
+          },
+          {
+            "itemId": "plug-in",
+            "phrase": "电源线"
+          },
+          {
+            "itemId": "defrost",
+            "phrase": "冷冻莓果"
+          },
+          {
+            "itemId": "put",
+            "phrase": "冰淇淋"
+          },
+          {
+            "itemId": "make",
+            "phrase": "一杯奶昔"
+          }
+        ]
+      }
+    ]
+  },
+  "ordering": {
+    "title": "做奶昔",
+    "sets": [
+      {
+        "id": "X",
+        "label": "准备",
+        "steps": [
+          "我们来[刮|*做|关上]一杯奶昔",
+          "[打开|*解冻|倒]冰淇淋",
+          "[按|*切|喝]水果，再[关上|混合|*去皮]",
+          "[*插上|洗|倒]电源线",
+          "[*放|关上|解冻]进水果",
+          "[关上|喝|*刮]出冰淇淋",
+          "[洗|按|*倒]入牛奶",
+          "[切|搅拌|*打开]一罐蜂蜜",
+          "[*拧开|插上|去皮]糖罐的盖子",
+          "[解冻|拧开|*加入]糖"
+        ],
+        "rules": [
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [1, 5],
+          [1, 6],
+          [1, 7],
+          [1, 8],
+          [1, 9],
+          [1, 10],
+          [2, 6],
+          [3, 5],
+          [9, 10]
+        ]
+      },
+      {
+        "id": "Y",
+        "label": "搅打和享用",
+        "steps": [
+          "[搅打|*拧上|倒]糖罐的盖子",
+          "用大勺子[享用|去皮|*搅拌]一下",
+          "把所有东西[拔掉|*混合|喝]在一起",
+          "[*按|打开|去皮]搅拌按钮",
+          "把所有东西[解冻|*搅打|倒]一分钟",
+          "[*拔掉|混合|倒]电源线",
+          "从容器里[*刮|混合|关上]出奶昔",
+          "把奶昔[解冻|做|*倒]进杯子里",
+          "[*喝|洗|拧开]奶昔，好好[解冻|混合|*享用]",
+          "[混合|搅打|*洗]脏的玻璃容器"
+        ],
+        "rules": [
+          [2, 5],
+          [3, 5],
+          [4, 5],
+          [5, 6],
+          [5, 7],
+          [5, 8],
+          [7, 9],
+          [8, 9],
+          [9, 10]
+        ]
+      }
+    ]
+  },
+  "phrasal": {
+    "groups": [
+      {
+        "id": "1",
+        "items": [
+          {
+            "itemId": "put",
+            "verb": "放",
+            "particle": "[*进|上|开]",
+            "object": "冰淇淋"
+          },
+          {
+            "itemId": "wash",
+            "verb": "洗",
+            "particle": "[*干净|进|开]",
+            "object": "杯子"
+          },
+          {
+            "itemId": "push",
+            "verb": "按",
+            "particle": "[*下|开|进]",
+            "object": "搅拌机按钮"
+          },
+          {
+            "itemId": "peel",
+            "verb": "剥",
+            "particle": "[*掉|上|进]",
+            "object": "香蕉皮"
+          },
+          {
+            "itemId": "close",
+            "object": "冰箱门"
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "items": [
+          {
+            "itemId": "pour",
+            "verb": "倒",
+            "particle": "[*进|开|上]",
+            "object": "牛奶"
+          },
+          {
+            "itemId": "cut",
+            "verb": "切",
+            "particle": "[*碎|上|进]",
+            "object": "草莓"
+          },
+          {
+            "itemId": "screw",
+            "verb": "拧",
+            "particle": "[*紧|进|碎]",
+            "object": "瓶盖"
+          },
+          {
+            "itemId": "open",
+            "verb": "打",
+            "particle": "[*开|上|进]",
+            "object": "一袋莓果"
+          },
+          {
+            "itemId": "unplug",
+            "object": "搅拌机插头"
+          }
+        ]
+      },
+      {
+        "id": "3",
+        "items": [
+          {
+            "itemId": "mix",
+            "verb": "混",
+            "particle": "[*进|开|上]",
+            "object": "香草精"
+          },
+          {
+            "itemId": "scrape",
+            "verb": "刮",
+            "particle": "[*出|上|进]",
+            "object": "碗里的冰淇淋"
+          },
+          {
+            "itemId": "defrost",
+            "object": "冷冻莓果"
+          },
+          {
+            "itemId": "stir",
+            "verb": "搅",
+            "particle": "[*匀|开|上]",
+            "object": "配料"
+          },
+          {
+            "itemId": "drink",
+            "verb": "喝",
+            "particle": "[*完|开|进]",
+            "object": "你的奶昔"
+          }
+        ]
+      },
+      {
+        "id": "4",
+        "items": [
+          {
+            "itemId": "add",
+            "verb": "加",
+            "particle": "[*入|开|下]",
+            "object": "糖"
+          },
+          {
+            "itemId": "plug-in",
+            "verb": "插",
+            "particle": "[*上|开|出]",
+            "object": "电源线"
+          },
+          {
+            "itemId": "blend",
+            "verb": "搅",
+            "particle": "[*碎|开|上]",
+            "object": "水果"
+          },
+          {
+            "itemId": "unscrew",
+            "object": "蜂蜜罐"
+          },
+          {
+            "itemId": "enjoy",
+            "object": "甜甜的味道"
+          },
+          {
+            "itemId": "make",
+            "object": "一杯奶昔"
+          }
+        ]
+      }
+    ]
+  },
+  "interactive": {
+    "rounds": [
+      {
+        "id": "1",
+        "asker": "A",
+        "turns": [
+          {
+            "question": "你会对水果做什么？",
+            "options": "[*给它去皮|把它倒出来|把它打开]"
+          },
+          {
+            "question": "电源线应该插在哪里？",
+            "options": "[插在墙上|*插在插座里|插在洞里]"
+          },
+          {
+            "question": "放材料的时候，你会怎么做？",
+            "options": "[拧上它们|按它们|*加入它们]"
+          },
+          {
+            "question": "怎么把冰淇淋从盒子里弄出来？",
+            "options": "[倒出来|切出来|*刮出来]"
+          },
+          {
+            "question": "怎么把所有材料放在一起？",
+            "options": "[刮它们|*混合它们|按它们]"
+          },
+          {
+            "question": "搅拌机里的混合物会怎么样？",
+            "options": "[*被搅打|被倒出|被拧上]"
+          },
+          {
+            "question": "奶昔做好以后，你会怎么做？",
+            "options": "[拔掉它|搅拌它|*喝掉它]"
+          },
+          {
+            "question": "用完以后，你会对搅拌机的插头做什么？",
+            "options": "[*拔掉它|关上它|拧开它]"
+          },
+          {
+            "question": "喝好喝的奶昔时，你会有什么感觉？",
+            "options": "[*享受|混合|搅打]"
+          },
+          {
+            "question": "怎么让冷冻的冰淇淋变软？",
+            "options": "[切开它|打开它|*解冻它]"
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "asker": "B",
+        "turns": [
+          {
+            "question": "喝完以后，你会对杯子做什么？",
+            "options": "[解冻它们|*洗它们|关上它们]"
+          },
+          {
+            "question": "开始搅打之前，你会对容器做什么？",
+            "options": "[*关上它|加入它|打开它]"
+          },
+          {
+            "question": "搅打完以后，你会对容器做什么？",
+            "options": "[关上它|*打开它|拔掉它]"
+          },
+          {
+            "question": "要启动搅拌机，你会对按钮做什么？",
+            "options": "[*按它们|切它们|拧上它们]"
+          },
+          {
+            "question": "想把水果切成小块，你会怎么做？",
+            "options": "[倒它|*切它|刮它]"
+          },
+          {
+            "question": "想盖上盖子时，你会怎么做？",
+            "options": "[*拧上它|拧开它|切它]"
+          },
+          {
+            "question": "想拿下盖子时，你会怎么做？",
+            "options": "[拧上它|*拧开它|切它]"
+          },
+          {
+            "question": "想把材料打碎并混在一起时，你会怎么做？",
+            "options": "[倒它们|混合它们|*搅打它们]"
+          },
+          {
+            "question": "怎么把奶昔从搅拌机里弄出来？",
+            "options": "[解冻它|*倒出来|喝掉它]"
+          },
+          {
+            "question": "怎么让按钮工作？",
+            "options": "[打开它|拧上它|*按它]"
+          }
+        ]
+      }
+    ]
+  },
+  "game": {
+    "title": "做奶昔",
+    "steps": [
+      {
+        "id": "1",
+        "itemId": "defrost",
+        "prompt": "看看厨房的台面——Koda 大厨应该先做什么？",
+        "scene": "defrosted",
+        "choices": [
+          {
+            "text": "解冻冰淇淋",
+            "correct": true
+          },
+          {
+            "text": "按搅拌机的按钮",
+            "mishap": "unplugged",
+            "caption": "搅拌机里还什么都没有！"
+          },
+          {
+            "text": "用空杯子喝东西",
+            "mishap": "mess",
+            "caption": "杯子是空的！"
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "itemId": "peel",
+        "prompt": "Koda 大厨接下来该做什么？",
+        "scene": "fruit-prepped",
+        "choices": [
+          {
+            "text": "给水果去皮，再切好",
+            "correct": true
+          },
+          {
+            "text": "拔掉电源线",
+            "mishap": "unplugged",
+            "caption": "电源线还没插上呢！"
+          },
+          {
+            "text": "洗干净的空杯子",
+            "mishap": "mess",
+            "caption": "那个杯子已经很干净了！"
+          }
+        ]
+      },
+      {
+        "id": "3",
+        "itemId": "open",
+        "prompt": "看看冰淇淋盒和切好的水果——接下来呢？",
+        "scene": "tub-opened",
+        "choices": [
+          {
+            "text": "打开冰淇淋盒，放进水果",
+            "correct": true
+          },
+          {
+            "text": "隔着盖子刮冰淇淋",
+            "mishap": "closed-tub",
+            "caption": "咚！盖子还没打开！"
+          },
+          {
+            "text": "从空的搅拌机里倒东西",
+            "mishap": "mess",
+            "caption": "搅拌机里还什么都没有！"
+          }
+        ]
+      },
+      {
+        "id": "4",
+        "itemId": "scrape",
+        "prompt": "下一个指令是什么？",
+        "scene": "ice-cream-in",
+        "choices": [
+          {
+            "text": "刮出冰淇淋，放进搅拌机",
+            "correct": true
+          },
+          {
+            "text": "不拿冰淇淋就关上盒子",
+            "mishap": "closed-tub",
+            "caption": "嘿——我们还需要冰淇淋！"
+          },
+          {
+            "text": "马上按搅拌按钮",
+            "mishap": "splat",
+            "caption": "哇——没有牛奶，也没有盖子！"
+          }
+        ]
+      },
+      {
+        "id": "5",
+        "itemId": "pour",
+        "prompt": "看看上面飘着的东西——Koda 应该做什么？",
+        "scene": "milk-in",
+        "choices": [
+          {
+            "text": "倒入冰牛奶",
+            "correct": true
+          },
+          {
+            "text": "把水果倒回台面上",
+            "mishap": "mess",
+            "caption": "哎呀——水果要留在搅拌杯里！"
+          },
+          {
+            "text": "不盖盖子就按搅拌按钮",
+            "mishap": "splat",
+            "caption": "溅出来了！还不能搅打！"
+          }
+        ]
+      },
+      {
+        "id": "6",
+        "itemId": "unscrew",
+        "prompt": "下一步是什么？",
+        "scene": "sugar-in",
+        "choices": [
+          {
+            "text": "拧开糖罐，加入糖，再搅拌",
+            "correct": true
+          },
+          {
+            "text": "隔着盖子倒糖",
+            "mishap": "closed-tub",
+            "caption": "叮！糖罐的盖子还拧着！"
+          },
+          {
+            "text": "把装满的搅拌杯拿去水槽洗",
+            "mishap": "mess",
+            "caption": "不要把材料洗掉！"
+          }
+        ]
+      },
+      {
+        "id": "7",
+        "itemId": "close",
+        "prompt": "小心——继续之前仔细看看搅拌机！",
+        "scene": "lid-closed",
+        "choices": [
+          {
+            "text": "关紧搅拌机的盖子",
+            "correct": true
+          },
+          {
+            "text": "不盖盖子就按搅拌按钮！",
+            "mishap": "splat",
+            "caption": "奶昔溅得到处都是！盖子没盖上！"
+          },
+          {
+            "text": "把没搅打的牛奶直接倒进杯子",
+            "mishap": "mess",
+            "caption": "还有大块冰淇淋和整颗莓果——还没搅打！"
+          }
+        ]
+      },
+      {
+        "id": "8",
+        "itemId": "plug-in",
+        "prompt": "快好了——还少了什么？",
+        "scene": "plugged-in",
+        "choices": [
+          {
+            "text": "插上电源线",
+            "correct": true
+          },
+          {
+            "text": "没有电就按搅拌按钮",
+            "mishap": "unplugged",
+            "caption": "咔哒……没有电，什么都不会发生！"
+          },
+          {
+            "text": "再把搅拌机的盖子拿下来",
+            "mishap": "mess",
+            "caption": "盖子要盖着！"
+          }
+        ]
+      },
+      {
+        "id": "9",
+        "itemId": "blend",
+        "prompt": "一切都准备好了——现在做什么？",
+        "scene": "blended",
+        "choices": [
+          {
+            "text": "按下按钮，把所有东西搅打均匀",
+            "correct": true
+          },
+          {
+            "text": "马上拔掉电源线",
+            "mishap": "unplugged",
+            "caption": "等等——奶昔还没做好呢！"
+          },
+          {
+            "text": "启动马达时打开盖子",
+            "mishap": "splat",
+            "caption": "奶昔喷出来了！"
+          }
+        ]
+      },
+      {
+        "id": "10",
+        "itemId": "pour",
+        "prompt": "最后一步，开始享用吧！",
+        "scene": "served",
+        "choices": [
+          {
+            "text": "拔掉电源，打开盖子，倒进杯子，喝吧，好好享用！",
+            "correct": true
+          },
+          {
+            "text": "盖子还关着就往杯子里倒",
+            "mishap": "closed-tub",
+            "caption": "咚！盖子还挡着出口！"
+          },
+          {
+            "text": "先把装满的搅拌机倒进下水道洗",
+            "mishap": "mess",
+            "caption": "先把奶昔留下来再洗！"
+          }
+        ]
+      }
+    ]
+  }
+}

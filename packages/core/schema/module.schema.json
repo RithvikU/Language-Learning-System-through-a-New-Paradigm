@@ -44,6 +44,10 @@
             "type": "string",
             "minLength": 1
           },
+          "romanization": {
+            "type": "string",
+            "minLength": 1
+          },
           "partOfSpeech": {
             "type": "string",
             "enum": [

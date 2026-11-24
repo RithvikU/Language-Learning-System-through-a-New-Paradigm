@@ -1,3 +1,4 @@
+import { MODULE_FOR, t, useLanguage, useLanguageName } from "@/app/i18n.ts";
 import type { Module } from "@mh/core";
 import { cn } from "@mh/ui/lib/utils";
 import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
@@ -8,7 +9,6 @@ import {
   hueStyle,
   isComplete,
   isUnlocked,
-  LEVEL_WORD,
   levelsFor,
   type LevelEntry,
 } from "@/features/modules/levels.tsx";
@@ -38,13 +38,15 @@ function HomePage() {
     queries: summaries.map((s) => moduleQuery(content, s.id)),
   }).map((q) => q.data);
 
+  const target = useLanguage((s) => s.target);
+  const languageName = useLanguageName();
   const last = useProgress((state) => state.last);
   const completed = useProgress((state) => state.completed);
   const rightAnswers = useProgress((state) => state.rightAnswers);
   const points = useProgress((state) => state.points);
   const unlockAll = useProgress((state) => state.unlockAll);
-  // Home shows one set of stages: the first module's.
-  const lastModule = modules[0];
+  // Home shows one set of stages: the module that teaches the learner's chosen language.
+  const lastModule = modules.find((m) => m.id === MODULE_FOR[target]) ?? modules[0];
   if (!lastModule) return null;
 
   const lastLevels = levelsFor(lastModule);
@@ -69,15 +71,17 @@ function HomePage() {
           <Wolf />
         </span>
         <div className="flex flex-col leading-tight">
-          <span className="text-sm font-semibold text-muted-foreground">Welcome back</span>
-          <span className="font-display text-xl font-extrabold">Let's learn some verbs</span>
+          <span className="text-sm font-semibold text-muted-foreground">{t("Welcome back")}</span>
+          <span className="font-display text-xl font-extrabold">
+            {t("Let's learn some verbs in {language}", { language: languageName(target) })}
+          </span>
         </div>
         <span
           style={hueStyle(65)}
           className="stage-soft ml-auto flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold whitespace-nowrap"
         >
           <StarIcon className="size-4 fill-current" />
-          {points} pts
+          {t("{n} pts", { n: points })}
         </span>
       </header>
 
@@ -89,7 +93,7 @@ function HomePage() {
       />
 
       <section className="flex flex-col gap-4">
-        <h2 className="font-display text-2xl font-extrabold">{LEVEL_WORD}s</h2>
+        <h2 className="font-display text-2xl font-extrabold">{t("Stages")}</h2>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           {lastLevels.map((entry) => (
             <li key={entry.level}>
@@ -134,13 +138,15 @@ function ContinueCard({
     >
       <div className="flex items-center gap-3 rounded-2xl bg-white/85 p-3 dark:bg-white/10">
         <div className="flex flex-1 flex-col">
-          <span className="font-bold">{started ? "Pick up where you left off" : "Start here"}</span>
-          <span className="text-sm opacity-75">{module.items.length} verbs</span>
+          <span className="font-bold">
+            {started ? t("Pick up where you left off") : t("Start here")}
+          </span>
+          <span className="text-sm opacity-75">{t("{n} verbs", { n: module.items.length })}</span>
         </div>
         <svg
           viewBox="0 0 56 56"
           className="size-14 -rotate-90"
-          aria-label={`${percent}% of ${LEVEL_WORD.toLowerCase()}s done`}
+          aria-label={t("{n}% of stages done", { n: percent })}
           role="img"
         >
           <circle
@@ -179,7 +185,7 @@ function ContinueCard({
       <div className="flex items-end justify-between gap-3">
         <div className="flex flex-col">
           <span className="text-sm font-semibold opacity-75">
-            {LEVEL_WORD} {level.level}
+            {t("Stage {n}", { n: level.level })}
           </span>
           <span className="font-display text-3xl font-extrabold tracking-tight">{level.label}</span>
         </div>
@@ -218,7 +224,7 @@ function StageTile({
         {done && (
           <span className="flex items-center gap-1 rounded-full bg-white/85 px-2 py-0.5 text-xs font-bold dark:bg-white/10">
             <CheckIcon className="size-3.5" />
-            Done
+            {t("Done")}
           </span>
         )}
       </div>
@@ -226,7 +232,7 @@ function StageTile({
       <div className="flex flex-col">
         <span className="font-display text-xl font-extrabold">{entry.label}</span>
         <span className="text-xs font-medium opacity-75 sm:text-sm">
-          {locked ? `Finish ${LEVEL_WORD} ${entry.level - 1} to unlock` : entry.blurb}
+          {locked ? t("Finish Stage {n} to unlock", { n: entry.level - 1 }) : entry.blurb}
         </span>
       </div>
     </>
@@ -235,7 +241,7 @@ function StageTile({
     return (
       <div
         aria-disabled
-        aria-label={`${LEVEL_WORD} ${entry.level}: ${entry.label} (locked)`}
+        aria-label={t("Stage {n}: {label} (locked)", { n: entry.level, label: entry.label })}
         style={hueStyle(entry.hue)}
         className={cn(tile, "opacity-55 grayscale-[0.6]")}
       >
@@ -270,10 +276,13 @@ function Badges({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-2xl font-extrabold">My badges</h2>
+        <h2 className="font-display text-2xl font-extrabold">{t("My badges")}</h2>
         <span className="text-sm font-semibold text-muted-foreground">
-          {earned}/{BADGES.length} earned · {rightAnswers} right{" "}
-          {rightAnswers === 1 ? "answer" : "answers"}
+          {t("{a}/{b} earned · {n} right answers", {
+            a: earned,
+            b: BADGES.length,
+            n: rightAnswers,
+          })}
         </span>
       </div>
       <ul className="grid grid-cols-3 gap-3 rounded-[2rem] bg-card p-4 shadow-sm ring-1 ring-black/8 sm:grid-cols-5 sm:gap-4 sm:p-5 dark:ring-white/10">
@@ -284,7 +293,7 @@ function Badges({
             <li
               key={badge.id}
               title={has ? badge.name : badge.how}
-              aria-label={`${badge.name}: ${has ? "earned" : badge.how}`}
+              aria-label={`${badge.name}: ${has ? t("earned") : badge.how}`}
               className="flex flex-col items-center gap-1.5 text-center"
             >
               <span

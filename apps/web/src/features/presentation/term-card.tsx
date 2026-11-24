@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import type { LexicalItem } from "@mh/core";
 import { Diagram } from "@mh/diagrams";
 import { cn } from "@mh/ui/lib/utils";
@@ -36,7 +37,11 @@ export function TermCard({
           size === "lg" ? "rounded-xl p-1" : "rounded-lg p-0.5",
         )}
       >
-        <Diagram spec={item.diagram} playing={playing} label={`Diagram: ${item.lemma}`} />
+        <Diagram
+          spec={item.diagram}
+          playing={playing}
+          label={t("Clip: {word}", { word: item.lemma })}
+        />
       </div>
 
       <div className={cn("flex flex-col", size === "lg" ? "gap-2.5" : "gap-1.5")}>
@@ -50,10 +55,20 @@ export function TermCard({
         >
           {item.lemma}
         </h2>
+        {item.romanization && (
+          <p
+            className={cn(
+              "text-muted-foreground",
+              size === "lg" ? "text-2xl" : size === "md" ? "text-base" : "text-sm",
+            )}
+          >
+            {item.romanization}
+          </p>
+        )}
 
         {item.variants.length > 0 && (
           <p className="text-sm text-muted-foreground">
-            also{" "}
+            {t("also")}{" "}
             {item.variants.map((variant, i) => (
               <span key={variant.form}>
                 {i > 0 && ", "}

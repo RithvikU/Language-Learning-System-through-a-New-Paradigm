@@ -1,3 +1,4 @@
+import { t } from "@/app/i18n.ts";
 import type { Module } from "@mh/core";
 import { Button } from "@mh/ui/components/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@mh/ui/components/dialog";
@@ -47,59 +48,87 @@ export const LEVEL_WORD = "Stage";
 export const LEVELS = [
   {
     level: 1,
-    label: "Learn",
+    get label() {
+      return t("Learn");
+    },
     to: "/$moduleId",
     hue: 245,
     icon: BookOpenIcon,
-    blurb: "Watch each verb in action",
+    get blurb() {
+      return t("Watch each verb in action");
+    },
   },
   {
     level: 2,
-    label: "Translate",
+    get label() {
+      return t("Translate");
+    },
     to: "/$moduleId/quiz",
     hue: 58,
     icon: LanguagesIcon,
-    blurb: "Match the English and Chinese",
+    get blurb() {
+      return t("Match each word with its translation");
+    },
   },
   {
     level: 3,
-    label: "Match",
+    get label() {
+      return t("Match");
+    },
     to: "/$moduleId/match",
     hue: 288,
     icon: PuzzleIcon,
-    blurb: "Pair verbs with what they act on",
+    get blurb() {
+      return t("Pair verbs with what they act on");
+    },
   },
   {
     level: 4,
-    label: "Sequence",
+    get label() {
+      return t("Sequence");
+    },
     to: "/$moduleId/sequence",
     hue: 192,
     icon: ListOrderedIcon,
-    blurb: "Choose the verbs, then order the steps",
+    get blurb() {
+      return t("Choose the verbs, then order the steps");
+    },
   },
   {
     level: 5,
-    label: "Phrases",
+    get label() {
+      return t("Phrases");
+    },
     to: "/$moduleId/phrases",
     hue: 148,
     icon: MessageSquareTextIcon,
-    blurb: "Add the preposition and the object",
+    get blurb() {
+      return t("Add the preposition and the object");
+    },
   },
   {
     level: 6,
-    label: "Speak",
+    get label() {
+      return t("Speak");
+    },
     to: "/$moduleId/interactive",
     hue: 28,
     icon: MicIcon,
-    blurb: "Ask a partner aloud, then swap roles",
+    get blurb() {
+      return t("Ask a partner aloud, then swap roles");
+    },
   },
   {
     level: 7,
-    label: "Make It",
+    get label() {
+      return t("Make It");
+    },
     to: "/$moduleId/game",
     hue: 108,
     icon: CupSodaIcon,
-    blurb: "Guide Koda step by step to make a shake",
+    get blurb() {
+      return t("Guide Koda step by step to make a shake");
+    },
   },
 ] as const satisfies readonly {
   level: number;
@@ -236,7 +265,7 @@ export function LevelPage({
         >
           <Link
             to="/"
-            aria-label="Home"
+            aria-label={t("Home")}
             className="relative z-10 flex size-10 shrink-0 items-center justify-center self-start rounded-full bg-white/85 transition-colors outline-none hover:bg-white focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-white/10 dark:hover:bg-white/20"
           >
             <ArrowLeftIcon className="size-5" />
@@ -244,14 +273,14 @@ export function LevelPage({
           <div className="relative z-10 flex min-w-0 flex-1 flex-col gap-1">
             <span className="flex flex-wrap items-center gap-1.5">
               <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase dark:bg-white/10">
-                {LEVEL_WORD} {here.level}
+                {t("Stage {n}", { n: here.level })}
               </span>
               <span
-                aria-label={`${points} points`}
+                aria-label={t("{n} points", { n: points })}
                 className="flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-bold tabular-nums dark:bg-white/10"
               >
                 <StarIcon className="size-3 fill-current" />
-                {points} pts
+                {t("{n} pts", { n: points })}
               </span>
             </span>
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
@@ -284,11 +313,11 @@ export function LevelPage({
             <span className="flex flex-1 flex-col">
               <span className="text-sm font-semibold opacity-80">
                 {next
-                  ? `${LEVEL_WORD} ${here.level} done · ${LEVEL_WORD} ${next.level} unlocked`
-                  : `${LEVEL_WORD} ${here.level} done · Module complete`}
+                  ? t("Stage {a} done · Stage {b} unlocked", { a: here.level, b: next.level })
+                  : t("Stage {n} done · Module complete", { n: here.level })}
               </span>
               <span className="font-display text-xl font-extrabold">
-                {next ? `Next: ${next.label}` : "Back to Home"}
+                {next ? t("Next: {label}", { label: next.label }) : t("Back to Home")}
               </span>
             </span>
             <span className="flex size-11 items-center justify-center rounded-full bg-foreground text-background">
@@ -366,24 +395,25 @@ function StageCompleteDialog({
               style={hueStyle(here.hue)}
               className="stage-soft rounded-full px-3 py-1 text-xs font-extrabold tracking-wide uppercase"
             >
-              {LEVEL_WORD} {here.level} complete
+              {t("Stage {n} complete", { n: here.level })}
             </span>
             {(stagePrompt?.bonusPoints ?? 0) > 0 && (
               <span
                 style={hueStyle(65)}
                 className="stage-soft flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold tabular-nums"
               >
-                <StarIcon className="size-3.5 fill-current" />+{stagePrompt?.bonusPoints} pts
+                <StarIcon className="size-3.5 fill-current" />
+                {t("+{n} pts", { n: stagePrompt?.bonusPoints ?? 0 })}
               </span>
             )}
           </span>
           <DialogTitle className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
-            {next ? `Move onto next ${LEVEL_WORD.toLowerCase()}?` : "All stages complete!"}
+            {next ? t("Move onto the next stage?") : t("All stages complete!")}
           </DialogTitle>
           <DialogDescription className="text-base font-medium text-muted-foreground">
             {next
-              ? `Next up: ${LEVEL_WORD} ${next.level} · ${next.label}`
-              : "Return to the home screen?"}
+              ? t("Next up: Stage {n} · {label}", { n: next.level, label: next.label })
+              : t("Return to the home screen?")}
           </DialogDescription>
         </div>
 
@@ -394,7 +424,7 @@ function StageCompleteDialog({
             onClick={handleStay}
             className="h-11 rounded-full border border-border px-5 text-base font-bold"
           >
-            No
+            {t("No")}
           </Button>
           <Button
             size="lg"
@@ -402,7 +432,7 @@ function StageCompleteDialog({
             style={hueStyle(next?.hue ?? 165)}
             className="stage-chip h-11 rounded-full border-0 px-5 text-base font-bold hover:opacity-90"
           >
-            Yes
+            {t("Yes")}
             <ArrowRightIcon data-icon="inline-end" />
           </Button>
         </div>
@@ -419,12 +449,13 @@ function Locked({ module, previous }: { module: Module; previous?: LevelEntry })
         <LockIcon className="size-7" />
       </span>
       <div className="flex flex-col gap-1">
-        <p className="font-display text-2xl font-extrabold">
-          This {LEVEL_WORD.toLowerCase()} is locked
-        </p>
+        <p className="font-display text-2xl font-extrabold">{t("This stage is locked")}</p>
         {previous && (
           <p className="text-muted-foreground">
-            Finish {LEVEL_WORD} {previous.level}: {previous.label} to open it.
+            {t("Finish Stage {n}: {label} to open it.", {
+              n: previous.level,
+              label: previous.label,
+            })}
           </p>
         )}
       </div>
@@ -435,7 +466,7 @@ function Locked({ module, previous }: { module: Module; previous?: LevelEntry })
           style={hueStyle(previous.hue)}
           className="stage-chip flex items-center gap-2 rounded-full px-5 py-2.5 font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          Go to {LEVEL_WORD} {previous.level}
+          {t("Go to Stage {n}", { n: previous.level })}
           <ArrowRightIcon className="size-4" />
         </Link>
       )}
@@ -445,7 +476,7 @@ function Locked({ module, previous }: { module: Module; previous?: LevelEntry })
 
 /** A stage in a menu that is not open yet: shown, but not a link. */
 function lockedLabel(entry: LevelEntry) {
-  return `${LEVEL_WORD} ${entry.level}: ${entry.label} (locked)`;
+  return t("Stage {n}: {label} (locked)", { n: entry.level, label: entry.label });
 }
 
 /** Wide screens: the stages as a vertical list of coloured chips. */
@@ -464,7 +495,7 @@ function StageList({
 }) {
   return (
     <nav
-      aria-label={`${LEVEL_WORD}s`}
+      aria-label={`${t("Stages")}`}
       className="flex flex-col gap-1 rounded-[1.75rem] bg-card p-2 shadow-sm ring-1 ring-black/8 dark:ring-white/10"
     >
       <Link
@@ -474,7 +505,7 @@ function StageList({
         <span className="flex size-10 items-center justify-center rounded-2xl bg-muted">
           <HouseIcon className="size-5" />
         </span>
-        <span className="font-semibold">Home</span>
+        <span className="font-semibold">{t("Home")}</span>
       </Link>
       <ol className="flex flex-col gap-1">
         {levels.map((entry) => {
@@ -493,7 +524,7 @@ function StageList({
                   </span>
                   <span className="flex flex-col text-left leading-tight">
                     <span className="text-xs font-semibold">
-                      {LEVEL_WORD} {entry.level}
+                      {t("Stage {n}", { n: entry.level })}
                     </span>
                     <span className="font-bold">{entry.label}</span>
                   </span>
@@ -523,7 +554,7 @@ function StageList({
                 </span>
                 <span className="flex flex-1 flex-col text-left leading-tight">
                   <span className="text-xs font-semibold opacity-75">
-                    {LEVEL_WORD} {entry.level}
+                    {t("Stage {n}", { n: entry.level })}
                   </span>
                   <span className="font-bold">{entry.label}</span>
                 </span>
@@ -553,7 +584,7 @@ function StageBar({
 }) {
   return (
     <nav
-      aria-label={`${LEVEL_WORD}s`}
+      aria-label={`${t("Stages")}`}
       className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-card p-1 text-sm shadow-sm ring-1 ring-black/8 dark:ring-white/10"
     >
       {levels.map((entry) => {
@@ -611,18 +642,18 @@ export function BottomNav({
     "flex h-9 min-w-8 shrink-0 items-center justify-center gap-1 rounded-full px-2 text-xs font-bold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("Main")}
       className="fixed inset-x-2.5 bottom-3 z-40 flex [scrollbar-width:none] items-center justify-between gap-0.5 overflow-x-auto rounded-full bg-card/95 p-1.5 shadow-[0_10px_30px_-10px_oklch(0.3_0.05_265/0.35)] ring-1 ring-black/8 backdrop-blur sm:hidden dark:ring-white/10 [&::-webkit-scrollbar]:hidden"
     >
       <Link
         to="/"
-        aria-label="Home"
+        aria-label={t("Home")}
         aria-current={current === "home" ? "page" : undefined}
         style={hueStyle(165)}
         className={cn(tab, current === "home" ? "stage-chip" : "text-muted-foreground")}
       >
         <HouseIcon className="size-5" />
-        {current === "home" && <span>Home</span>}
+        {current === "home" && <span>{t("Home")}</span>}
       </Link>
       {module &&
         levels.map((entry) => {
@@ -645,7 +676,7 @@ export function BottomNav({
               key={entry.level}
               to={entry.to}
               params={{ moduleId: module.id }}
-              aria-label={`${LEVEL_WORD} ${entry.level}: ${entry.label}`}
+              aria-label={`${t("Stage {n}", { n: entry.level })}: ${entry.label}`}
               aria-current={active ? "page" : undefined}
               style={hueStyle(entry.hue)}
               className={cn(tab, active ? "stage-chip" : "stage-ink")}
