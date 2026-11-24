@@ -55,7 +55,11 @@ export function buildRounds(
       itemId: pair.itemId,
       text: lemma.get(pair.itemId) ?? pair.itemId,
     }));
-    const phrases = group.pairs.map((pair) => ({ itemId: pair.itemId, text: pair.phrase }));
+    // The thing acted on is shown in the learner's own language when there is a translation.
+    const phrases = group.pairs.map((pair) => ({
+      itemId: pair.itemId,
+      text: pair.translation ?? pair.phrase,
+    }));
     return { groupId: group.id, words, phrases: shufflePhrases(phrases, random) };
   });
 }

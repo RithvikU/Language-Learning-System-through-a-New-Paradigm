@@ -351,23 +351,28 @@
         "pairs": [
           {
             "itemId": "mix",
-            "phrase": "所有材料"
+            "phrase": "所有材料",
+            "translation": "all the ingredients"
           },
           {
             "itemId": "wash",
-            "phrase": "杯子"
+            "phrase": "杯子",
+            "translation": "the glasses"
           },
           {
             "itemId": "close",
-            "phrase": "冰箱门"
+            "phrase": "冰箱门",
+            "translation": "the fridge door"
           },
           {
             "itemId": "open",
-            "phrase": "糖罐"
+            "phrase": "糖罐",
+            "translation": "the sugar container"
           },
           {
             "itemId": "push",
-            "phrase": "搅拌机按钮"
+            "phrase": "搅拌机按钮",
+            "translation": "the blender button"
           }
         ]
       },
@@ -376,23 +381,28 @@
         "pairs": [
           {
             "itemId": "unplug",
-            "phrase": "插头"
+            "phrase": "插头",
+            "translation": "the plug"
           },
           {
             "itemId": "unscrew",
-            "phrase": "罐子的盖子"
+            "phrase": "罐子的盖子",
+            "translation": "the jar lid"
           },
           {
             "itemId": "peel",
-            "phrase": "香蕉"
+            "phrase": "香蕉",
+            "translation": "the banana"
           },
           {
             "itemId": "stir",
-            "phrase": "配料"
+            "phrase": "配料",
+            "translation": "the ingredients"
           },
           {
             "itemId": "add",
-            "phrase": "一些糖"
+            "phrase": "一些糖",
+            "translation": "some sugar"
           }
         ]
       },
@@ -401,23 +411,28 @@
         "pairs": [
           {
             "itemId": "screw",
-            "phrase": "瓶盖"
+            "phrase": "瓶盖",
+            "translation": "the bottle cap"
           },
           {
             "itemId": "enjoy",
-            "phrase": "美味"
+            "phrase": "美味",
+            "translation": "the delicious food"
           },
           {
             "itemId": "drink",
-            "phrase": "奶昔"
+            "phrase": "奶昔",
+            "translation": "the milkshake"
           },
           {
             "itemId": "blend",
-            "phrase": "水果和牛奶"
+            "phrase": "水果和牛奶",
+            "translation": "the fruit and milk"
           },
           {
             "itemId": "cut",
-            "phrase": "草莓"
+            "phrase": "草莓",
+            "translation": "the strawberries"
           }
         ]
       },
@@ -426,27 +441,33 @@
         "pairs": [
           {
             "itemId": "scrape",
-            "phrase": "碗边"
+            "phrase": "碗边",
+            "translation": "the sides of the bowl"
           },
           {
             "itemId": "pour",
-            "phrase": "牛奶"
+            "phrase": "牛奶",
+            "translation": "the milk"
           },
           {
             "itemId": "plug-in",
-            "phrase": "电源线"
+            "phrase": "电源线",
+            "translation": "the power cord"
           },
           {
             "itemId": "defrost",
-            "phrase": "冷冻莓果"
+            "phrase": "冷冻莓果",
+            "translation": "the frozen berries"
           },
           {
             "itemId": "put",
-            "phrase": "冰淇淋"
+            "phrase": "冰淇淋",
+            "translation": "the ice cream"
           },
           {
             "itemId": "make",
-            "phrase": "一杯奶昔"
+            "phrase": "一杯奶昔",
+            "translation": "a milkshake"
           }
         ]
       }
