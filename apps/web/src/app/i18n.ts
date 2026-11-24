@@ -6,12 +6,12 @@ export const LANGUAGES = ["en", "zh"] as const;
 export type Lang = (typeof LANGUAGES)[number];
 
 /** Each language's name, written in that language: what a learner recognizes. */
-export const LANGUAGE_NATIVE_NAME: Record<Lang, string> = { en: "English", zh: "中文" };
+export const LANGUAGE_NATIVE_NAME: Record<Lang, string> = { en: "English", zh: "普通话" };
 
 /** Language names as written in the interface language. */
 const LANGUAGE_NAME: Record<Lang, Record<Lang, string>> = {
-  en: { en: "English", zh: "Chinese" },
-  zh: { en: "英语", zh: "中文" },
+  en: { en: "English", zh: "Mandarin" },
+  zh: { en: "英语", zh: "普通话" },
 };
 
 /** The module that teaches each language (the same 21 kitchen verbs both ways). */

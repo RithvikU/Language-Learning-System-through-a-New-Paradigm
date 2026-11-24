@@ -2,7 +2,13 @@ import { Button } from "@mh/ui/components/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@mh/ui/components/dialog";
 import { LanguagesIcon } from "lucide-react";
 import { useId, useState } from "react";
-import { LEVELS, loadLearner, updateLearnerLanguages, type Level } from "@/app/analytics.ts";
+import {
+  LEVELS,
+  loadLearner,
+  startNewLearner,
+  updateLearnerLanguages,
+  type Level,
+} from "@/app/analytics.ts";
 import {
   LANGUAGE_NATIVE_NAME,
   LANGUAGES,
@@ -42,9 +48,33 @@ export function LanguageSwitcher() {
             </span>
           </span>
         </span>
-        <Button variant="outline" size="sm" className="rounded-full" onClick={() => setOpen(true)}>
-          {t("Change languages")}
-        </Button>
+        <span className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-full"
+            onClick={() => setOpen(true)}
+          >
+            {t("Change languages")}
+          </Button>
+          {/* For shared devices: hand the app to the next learner. */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="rounded-full"
+            onClick={() => {
+              if (
+                window.confirm(
+                  t("Start as a new learner? This clears the progress saved on this device."),
+                )
+              ) {
+                startNewLearner();
+              }
+            }}
+          >
+            {t("New learner")}
+          </Button>
+        </span>
       </div>
       {open && <LanguageDialog onClose={() => setOpen(false)} />}
     </>
@@ -65,7 +95,7 @@ function LanguageDialog({ onClose }: { onClose: () => void }) {
 
   // Like the welcome screen, the dialog follows the native language as it is picked.
   const t = (text: string, vars?: Record<string, string | number>) => translate(native, text, vars);
-  const name = (lang: Lang) => t(lang === "en" ? "English" : "Chinese");
+  const name = (lang: Lang) => t(lang === "en" ? "English" : "Mandarin");
   const changed = native !== current.ui || target !== current.target;
   const ready = target !== native && level !== null;
 
