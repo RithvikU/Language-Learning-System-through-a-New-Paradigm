@@ -117,6 +117,35 @@ export function saveLearner(learner: Learner) {
 }
 
 /**
+ * The learner changes their languages from Home: same learner and ID, new
+ * interface language, new language to learn, and their level in it. Later
+ * events carry the new languages; the change itself is logged too.
+ */
+export function updateLearnerLanguages(uiLanguage: Lang, targetLanguage: Lang, level: Level) {
+  const learner = loadLearner();
+  if (!learner) return;
+  const from = { ui_language: learner.uiLanguage, target_language: learner.targetLanguage };
+  const updated: Learner = {
+    ...learner,
+    nativeLanguage: uiLanguage === "zh" ? "Chinese" : "English",
+    uiLanguage,
+    targetLanguage,
+    level,
+  };
+  try {
+    localStorage.setItem(LEARNER_KEY, JSON.stringify(updated));
+  } catch {
+    // Private browsing: the change lasts until the tab closes.
+  }
+  applyLearner(updated);
+  track("languages_changed", {
+    from_ui_language: from.ui_language,
+    from_target_language: from.target_language,
+    ...learnerProperties(updated),
+  });
+}
+
+/**
  * Hands this device to someone else: forgets the learner and their progress
  * and reloads on the home page, where the welcome dialog asks again. The
  * PostHog identity is replaced on that next load (so this page's last events

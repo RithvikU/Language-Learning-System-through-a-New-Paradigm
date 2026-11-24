@@ -1,3 +1,4 @@
+import { LanguageSwitcher } from "@/components/language-switcher.tsx";
 import { MODULE_FOR, t, useLanguage, useLanguageName } from "@/app/i18n.ts";
 import type { Module } from "@mh/core";
 import { cn } from "@mh/ui/lib/utils";
@@ -84,6 +85,8 @@ function HomePage() {
           {t("{n} pts", { n: points })}
         </span>
       </header>
+
+      <LanguageSwitcher />
 
       <ContinueCard
         module={lastModule}
