@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@mh/ui/co
 import { cn } from "@mh/ui/lib/utils";
 import { ArrowRightIcon } from "lucide-react";
 import { useId, useState } from "react";
-import { LEVELS, loadLearner, saveLearner, type Level } from "@/app/analytics.ts";
+import { LEVELS, loadLearner, previousLearner, saveLearner, type Level } from "@/app/analytics.ts";
 import { newId } from "@/app/activity-log.ts";
 import { LANGUAGE_NATIVE_NAME, LANGUAGES, translate, useLanguage, type Lang } from "@/app/i18n.ts";
 import { Wolf } from "@/features/celebrate/mascot.tsx";
@@ -60,7 +60,9 @@ export function LearnerDialog() {
   const [open, setOpen] = useState(() => loadLearner() === null);
   const [native, setNative] = useState<Lang | null>(null);
   const [target, setTarget] = useState<Lang | null>(null);
-  const [nickname, setNickname] = useState("");
+  // Someone from an older version keeps their ID and nickname.
+  const [previous] = useState(previousLearner);
+  const [nickname, setNickname] = useState(previous?.nickname ?? "");
   const [level, setLevel] = useState<Level | null>(null);
   const nicknameId = useId();
   const nativeId = useId();
@@ -89,7 +91,7 @@ export function LearnerDialog() {
     event.preventDefault();
     if (!ready) return;
     saveLearner({
-      id: newId(),
+      id: previous?.id ?? newId(),
       nickname: nickname.trim(),
       nativeLanguage: native === "zh" ? "Mandarin" : "English",
       uiLanguage: native,
