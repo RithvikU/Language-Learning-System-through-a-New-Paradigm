@@ -289,7 +289,7 @@ export const ZH: Record<string, string> = {
   "Yes!": "对了！",
   "Well done!": "做得好！",
   English: "英语",
-  Chinese: "中文",
+  Mandarin: "普通话",
   None: "零基础",
   Beginner: "初级",
   Intermediate: "中级",
@@ -300,4 +300,6 @@ export const ZH: Record<string, string> = {
   "Your progress in each language is kept, so you can switch back any time.":
     "每种语言的进度都会保留，随时可以切换回来。",
   Save: "保存",
+  "Steps in this part": "这一部分的步骤",
+  "Progress in this part": "这一部分的进度",
 };

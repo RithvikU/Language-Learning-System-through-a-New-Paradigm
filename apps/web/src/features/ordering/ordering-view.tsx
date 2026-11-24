@@ -423,7 +423,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
                 </span>
               </span>
             )}
-            <ol className="flex flex-wrap gap-2 text-sm" aria-label="Steps in this part">
+            <ol className="flex flex-wrap gap-2 text-sm" aria-label={t("Steps in this part")}>
               {(["verbs", "order"] as const).map((step, i) => {
                 const current = phase === step || (phase === "done" && step === "order");
                 const complete = step === "verbs" && phase !== "verbs";
@@ -448,7 +448,7 @@ export function OrderingView({ module, activity }: { module: Module; activity: A
         </div>
 
         <div className="flex items-center gap-3">
-          <Progress value={progress} className="flex-1" aria-label="Progress in this part" />
+          <Progress value={progress} className="flex-1" aria-label={t("Progress in this part")} />
           {phase !== "done" && (
             <span className="text-sm font-medium whitespace-nowrap tabular-nums">
               {phase === "verbs"
@@ -716,7 +716,7 @@ function VerbCard({
             return (
               <span
                 key={p}
-                aria-label="blank"
+                aria-label={t("blank")}
                 className={cn(
                   "inline-block w-16 translate-y-0.5 border-b-2",
                   b === active ? "border-primary" : "border-muted-foreground/40",

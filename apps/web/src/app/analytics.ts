@@ -27,7 +27,7 @@ export interface Learner {
   /** Generated, so two learners with the same nickname stay apart. */
   id: string;
   nickname: string;
-  /** Their native language: "English" or "Chinese" (older records: free text). */
+  /** Their native language: "English" or "Mandarin" (older records: free text). */
   nativeLanguage: string;
   /** The interface language, from their native language. */
   uiLanguage: Lang;
@@ -127,7 +127,7 @@ export function updateLearnerLanguages(uiLanguage: Lang, targetLanguage: Lang, l
   const from = { ui_language: learner.uiLanguage, target_language: learner.targetLanguage };
   const updated: Learner = {
     ...learner,
-    nativeLanguage: uiLanguage === "zh" ? "Chinese" : "English",
+    nativeLanguage: uiLanguage === "zh" ? "Mandarin" : "English",
     uiLanguage,
     targetLanguage,
     level,

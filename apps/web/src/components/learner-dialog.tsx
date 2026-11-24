@@ -70,7 +70,7 @@ export function LearnerDialog() {
   // The dialog switches language as soon as the learner picks theirs.
   const ui: Lang = native ?? "en";
   const t = (text: string, vars?: Record<string, string | number>) => translate(ui, text, vars);
-  const name = (lang: Lang) => translate(ui, lang === "en" ? "English" : "Chinese");
+  const name = (lang: Lang) => translate(ui, lang === "en" ? "English" : "Mandarin");
 
   const ready =
     native !== null &&
@@ -91,7 +91,7 @@ export function LearnerDialog() {
     saveLearner({
       id: newId(),
       nickname: nickname.trim(),
-      nativeLanguage: native === "zh" ? "Chinese" : "English",
+      nativeLanguage: native === "zh" ? "Mandarin" : "English",
       uiLanguage: native,
       targetLanguage: target,
       level,
