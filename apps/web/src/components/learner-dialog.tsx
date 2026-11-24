@@ -8,17 +8,17 @@ import { newId } from "@/app/activity-log.ts";
 import { LANGUAGE_NATIVE_NAME, LANGUAGES, translate, useLanguage, type Lang } from "@/app/i18n.ts";
 import { Wolf } from "@/features/celebrate/mascot.tsx";
 
-const LEVEL_LABELS: Record<Level, string> = {
+export const LEVEL_LABELS: Record<Level, string> = {
   none: "None",
   beginner: "Beginner",
   intermediate: "Intermediate",
   advanced: "Advanced",
 };
 
-const fieldClass =
+export const fieldClass =
   "h-10 rounded-xl border bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
-function Choice({
+export function Choice({
   selected,
   disabled,
   onClick,

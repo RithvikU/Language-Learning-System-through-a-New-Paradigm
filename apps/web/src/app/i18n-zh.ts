@@ -294,4 +294,10 @@ export const ZH: Record<string, string> = {
   Beginner: "初级",
   Intermediate: "中级",
   Advanced: "高级",
+  "Learning {language}": "正在学习{language}",
+  "App in {language}": "界面语言：{language}",
+  "Change languages": "更改语言",
+  "Your progress in each language is kept, so you can switch back any time.":
+    "每种语言的进度都会保留，随时可以切换回来。",
+  Save: "保存",
 };
