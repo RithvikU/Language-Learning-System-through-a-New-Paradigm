@@ -160,7 +160,6 @@ dist-ssr
 .DS_Store
 *.suo
 *.sw?
-.claude/worktrees/
 release
 release.zip
 .tanstack/

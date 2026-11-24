@@ -49,7 +49,6 @@ pnpm fix          # fix formatting and lint issues where possible
 pnpm test         # all package tests (Vitest)
 pnpm build        # production build of the web app
 pnpm schema       # regenerate JSON Schema for the content model
-pnpm -F @mh/diagrams playground   # gallery of every moving diagram
 ```
 
 Toolchain: [Vite+](https://viteplus.dev) (`vp`: Vite 8 / Rolldown, Vitest,

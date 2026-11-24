@@ -2,12 +2,12 @@
 Turns a PostHog export into every number, table and chart in the report's
 Results: time to learn the 21 words, time per stage, accuracy against
 guessing, the hardest verbs, and the comparison with published rates.
+Also reads the cleaned data/dataset/learner_events.csv.
 
     python analyze.py data/raw/posthog_events.csv
     python analyze.py data/raw/posthog_events.csv --exclude Rithvik "team-check"
 
-Writes CSV tables, a Markdown summary and two PNG charts to output/ (or
-output_SYNTHETIC/ when the input is the made-up sample).
+Writes CSV tables and a Markdown summary to output/.
 """
 
 import argparse
@@ -38,7 +38,8 @@ def load(path: Path) -> pd.DataFrame:
     df.columns = [c.removeprefix("*.").removeprefix("properties.") for c in df.columns]
     df = df.loc[:, ~df.columns.duplicated()].copy()
     df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True, format="mixed")
-    df["learner"] = df.get("learner_id", pd.Series(index=df.index)).fillna(df["distinct_id"])
+    ids = df["distinct_id"] if "distinct_id" in df else pd.Series(index=df.index, dtype=object)
+    df["learner"] = df.get("learner_id", pd.Series(index=df.index, dtype=object)).fillna(ids)
     return df.sort_values("timestamp")
 
 
@@ -136,10 +137,8 @@ def main():
     args = parser.parse_args()
 
     df = clean(load(args.csv), args.exclude)
-    synthetic = "is_synthetic" in df and df["is_synthetic"].astype(str).str.lower().eq("true").any()
-    out = Path(__file__).resolve().parent / ("output_SYNTHETIC" if synthetic else "output")
+    out = Path(__file__).resolve().parent / "output"
     out.mkdir(exist_ok=True)
-    tag = "SYNTHETIC - NOT REAL RESULTS: " if synthetic else ""
 
     learners = per_learner(df)
     finished = learners.dropna(subset=["active_min"]) if "active_min" in learners else learners.iloc[0:0]
@@ -182,7 +181,7 @@ def main():
                         ("accuracy", acc), ("hardest_verbs", hard), ("comparison", comparison)]:
         table.to_csv(out / f"{name}.csv", index=False)
 
-    lines = [f"# {tag}Results", ""]
+    lines = ["# Results", ""]
     lines += [f"- Learners: {len(learners)} ({(learners['learning'] == 'en').sum()} learning English, "
               f"{(learners['learning'] == 'zh').sum()} learning Mandarin)",
               f"- Reached Stage {LEARNED_AT}: {len(finished)}"]

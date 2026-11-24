@@ -8,7 +8,6 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "playground": "vp dev",
     "test": "vp test --passWithNoTests"
   },
   "dependencies": {
